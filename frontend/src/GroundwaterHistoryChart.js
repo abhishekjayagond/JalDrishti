@@ -1,12 +1,17 @@
 import React, { useState, useMemo } from 'react';
+import { useLanguage } from './LanguageContext';
 
 export default function GroundwaterHistoryChart({
   station,
   historyData = [],
   loading = false,
   wellDepth = null,
+  lang: propLang = null,
 }) {
   const [hoveredIndex, setHoveredIndex] = useState(null);
+  const { lang: contextLang, t: allT } = useLanguage();
+  const lang = propLang || contextLang || 'en';
+  const t = allT?.overview || {};
 
   // Extract the actual 5 most recent available annual pre-monsoon observations
   const { observations, trendSummary, gapYears, hasGaps } = useMemo(() => {
@@ -51,11 +56,23 @@ export default function GroundwaterHistoryChart({
       const absDelta = Math.abs(delta);
 
       if (delta > 0.05) {
-        summary = `Groundwater depth increased by ${absDelta} m between ${earliest.year} and ${latest.year} (water table declined farther underground).`;
+        summary = lang === 'kn'
+          ? (t.trendIncreased
+              ? t.trendIncreased.replace('{delta}', String(absDelta)).replace('{startYear}', String(earliest.year)).replace('{endYear}', String(latest.year))
+              : `${earliest.year} ಮತ್ತು ${latest.year} ನಡುವೆ ಅಂತರ್ಜಲದ ಆಳವು ${absDelta} ಮೀಟರ್ ಹೆಚ್ಚಾಗಿದೆ (ನೀರಿನ ಮಟ್ಟ ಇನ್ನಷ್ಟು ಆಳಕ್ಕೆ ಇಳಿದಿದೆ).`)
+          : `Groundwater depth increased by ${absDelta} m between ${earliest.year} and ${latest.year} (water table declined farther underground).`;
       } else if (delta < -0.05) {
-        summary = `Groundwater depth decreased by ${absDelta} m between ${earliest.year} and ${latest.year} (water table recovered closer to surface).`;
+        summary = lang === 'kn'
+          ? (t.trendDecreased
+              ? t.trendDecreased.replace('{delta}', String(absDelta)).replace('{startYear}', String(earliest.year)).replace('{endYear}', String(latest.year))
+              : `${earliest.year} ಮತ್ತು ${latest.year} ನಡುವೆ ಅಂತರ್ಜಲದ ಆಳವು ${absDelta} ಮೀಟರ್ ಕಡಿಮೆಯಾಗಿದೆ (ನೀರಿನ ಮಟ್ಟ ಮೇಲ್ಮೈಗೆ ಹತ್ತಿರವಾಗಿದೆ).`)
+          : `Groundwater depth decreased by ${absDelta} m between ${earliest.year} and ${latest.year} (water table recovered closer to surface).`;
       } else {
-        summary = `Groundwater depth remained stable at ${latest.depth} m bgl between ${earliest.year} and ${latest.year}.`;
+        summary = lang === 'kn'
+          ? (t.trendStable
+              ? t.trendStable.replace('{depth}', String(latest.depth)).replace('{startYear}', String(earliest.year)).replace('{endYear}', String(latest.year))
+              : `${earliest.year} ಮತ್ತು ${latest.year} ನಡುವೆ ಅಂತರ್ಜಲ ಮಟ್ಟವು ${latest.depth} ಮೀ. ಬಿ.ಜಿ.ಎಲ್ ನಲ್ಲಿ ಸ್ಥಿರವಾಗಿದೆ.`)
+          : `Groundwater depth remained stable at ${latest.depth} m bgl between ${earliest.year} and ${latest.year}.`;
       }
     }
 
@@ -65,14 +82,14 @@ export default function GroundwaterHistoryChart({
       gapYears: gaps,
       hasGaps: gaps.length > 0,
     };
-  }, [historyData]);
+  }, [historyData, lang, t]);
 
   if (loading) {
     return (
       <div style={{ padding: '32px', textAlign: 'center', display: 'flex', flexDirection: 'column', alignItems: 'center', gap: '10px' }}>
         <div className="spinner-ring" />
         <span className="font-mono" style={{ fontSize: '12px', color: 'var(--text-muted)' }}>
-          Loading historical observations from database...
+          {t.loadingHistory || 'Loading historical observations from database...'}
         </span>
       </div>
     );
@@ -81,13 +98,13 @@ export default function GroundwaterHistoryChart({
   if (observations.length === 0) {
     return (
       <div style={{ padding: '32px', textAlign: 'center', display: 'flex', flexDirection: 'column', alignItems: 'center', gap: '8px' }}>
-        <div style={{ fontSize: '14px', fontWeight: 600, color: 'var(--color-primary)' }}>
-          Historical Annual Series Unavailable
+        <div style={{ fontSize: '14px', fontWeight: 600, color: 'var(--color-neutral)' }}>
+          {t.historyUnavailable || 'Historical Annual Series Unavailable'}
         </div>
         <p style={{ fontSize: '12px', color: 'var(--text-muted)', maxWidth: '420px', lineHeight: 1.5 }}>
-          Continuous multi-year pre-monsoon observations (1994–2025) are recorded for 390 verified Central Ground Water Board (CGWB) observation wells across Karnataka.
+          {t.historyUnavailableDesc || 'Continuous multi-year pre-monsoon observations (1994–2025) are recorded for 390 verified Central Ground Water Board (CGWB) observation wells across Karnataka.'}
           {station?.is_benchmark && (
-            <span> This station is a national calibration benchmark reference node.</span>
+            <span>{t.benchmarkNodeNote || ' This station is a national calibration benchmark reference node.'}</span>
           )}
         </p>
       </div>
@@ -143,31 +160,33 @@ export default function GroundwaterHistoryChart({
     <div className="gwh-chart-wrap font-sans">
       <div style={{ display: 'flex', alignItems: 'flex-start', justifyContent: 'space-between', flexWrap: 'wrap', gap: '8px' }}>
         <div>
-          <span className="eyebrow">5-Year Historical Groundwater Telemetry</span>
-          <h3 style={{ fontSize: '16px', fontWeight: 600, color: 'var(--color-primary)', margin: '2px 0 0 0' }}>
-            Annual Pre-Monsoon Static Water Level History
+          <span className="eyebrow">{t.historyEyebrow || '5-Year Historical Groundwater Telemetry'}</span>
+          <h3 style={{ fontSize: '18px', fontWeight: 400, color: 'var(--color-neutral)', margin: '2px 0 0 0', fontFamily: 'var(--font-serif)' }}>
+            {t.historyTitle || 'Annual Pre-Monsoon Static Water Level History'}
           </h3>
         </div>
         {activeObs && (
-          <div className="font-mono" style={{ fontSize: '12px', background: '#000000', border: '1px solid var(--color-border)', borderRadius: 'var(--radius-sm)', padding: '4px 10px', display: 'flex', gap: '6px' }}>
-            <span style={{ color: 'var(--text-muted)' }}>{activeObs.year} Reading:</span>
-            <strong style={{ color: 'var(--color-primary)' }}>{activeObs.depth} m bgl</strong>
+          <div className="font-mono" style={{ fontSize: '12px', background: 'var(--bg-card-alt)', border: '1px solid var(--color-border)', borderRadius: 'var(--radius-md)', padding: '4px 10px', display: 'flex', gap: '6px' }}>
+            <span style={{ color: 'var(--text-muted)' }}>
+              {t.readingLabel ? t.readingLabel.replace('{year}', String(activeObs.year)) : `${activeObs.year} Reading:`}
+            </span>
+            <strong style={{ color: 'var(--color-neutral)' }}>{activeObs.depth} m bgl</strong>
           </div>
         )}
       </div>
 
       {trendSummary && (
-        <div style={{ fontSize: '12px', color: 'var(--color-secondary)', background: '#000000', border: '1px solid var(--color-border)', borderRadius: 'var(--radius-sm)', padding: '8px 12px', lineHeight: 1.5 }}>
+        <div style={{ fontSize: '12px', color: 'var(--text-secondary)', background: 'var(--bg-card-alt)', border: '1px solid var(--color-border)', borderRadius: 'var(--radius-md)', padding: '8px 12px', lineHeight: 1.5, fontFamily: 'var(--font-sans)' }}>
           <span>{trendSummary}</span>
           {hasGaps && (
-            <span style={{ color: 'var(--text-subtle)', marginLeft: '6px' }}>
-              (Dashed segment indicates years with no recorded field survey).
+            <span style={{ color: 'var(--color-muted)', marginLeft: '6px' }}>
+              {t.gapNote || '(Dashed segment indicates years with no recorded field survey).'}
             </span>
           )}
         </div>
       )}
 
-      <div style={{ width: '100%', height: `${svgHeight}px`, background: '#000000', borderRadius: 'var(--radius-md)', border: '1px solid var(--color-border)', position: 'relative', overflow: 'hidden' }}>
+      <div style={{ width: '100%', height: `${svgHeight}px`, background: 'var(--bg-card-alt)', borderRadius: 'var(--radius-md)', border: '1px solid var(--color-border)', position: 'relative', overflow: 'hidden' }}>
         <svg
           viewBox={`0 0 ${svgWidth} ${svgHeight}`}
           preserveAspectRatio="none"
@@ -210,8 +229,9 @@ export default function GroundwaterHistoryChart({
                     fontSize="8.5"
                     fill="#22c55e"
                     fontWeight="600"
+                    fontFamily="var(--font-farmer)"
                   >
-                    Shallower ↑
+                    {t.shallower || 'Shallower ↑'}
                   </text>
                 )}
                 {isBottom && (
@@ -222,8 +242,9 @@ export default function GroundwaterHistoryChart({
                     fontSize="8.5"
                     fill="#ef4444"
                     fontWeight="600"
+                    fontFamily="var(--font-farmer)"
                   >
-                    Deeper ↓
+                    {t.deeper || 'Deeper ↓'}
                   </text>
                 )}
               </g>
@@ -242,7 +263,7 @@ export default function GroundwaterHistoryChart({
                 y1={prev.y}
                 x2={pt.x}
                 y2={pt.y}
-                stroke="var(--color-primary)"
+                stroke="var(--color-neutral)"
                 strokeWidth="2"
                 strokeDasharray={isGap ? "4 3" : "none"}
                 strokeLinecap="round"
@@ -267,7 +288,7 @@ export default function GroundwaterHistoryChart({
                     cy={pt.y}
                     r="8"
                     fill="none"
-                    stroke="var(--color-primary)"
+                    stroke="var(--color-neutral)"
                     strokeWidth="1"
                     opacity="0.5"
                   />
@@ -276,8 +297,8 @@ export default function GroundwaterHistoryChart({
                   cx={pt.x}
                   cy={pt.y}
                   r={isHovered ? "5" : "3.5"}
-                  fill="#000000"
-                  stroke="var(--color-primary)"
+                  fill="var(--bg-card-alt)"
+                  stroke="var(--color-neutral)"
                   strokeWidth="2"
                 />
               </g>
@@ -292,7 +313,7 @@ export default function GroundwaterHistoryChart({
               y={svgHeight - 14}
               textAnchor="middle"
               fontSize="10"
-              fill={hoveredIndex === i ? 'var(--color-primary)' : 'var(--text-subtle)'}
+              fill={hoveredIndex === i ? 'var(--color-neutral)' : 'var(--text-subtle)'}
               fontWeight={hoveredIndex === i ? '600' : '400'}
               fontFamily="var(--font-mono)"
             >
@@ -319,8 +340,8 @@ export default function GroundwaterHistoryChart({
               whiteSpace: 'nowrap'
             }}
           >
-            <span style={{ color: 'var(--text-subtle)' }}>{points[hoveredIndex].year}: </span>
-            <strong style={{ color: 'var(--color-primary)' }}>{points[hoveredIndex].depth} m</strong>
+            <span style={{ color: 'var(--color-on-surface)' }}>{points[hoveredIndex].year}: </span>
+            <strong style={{ color: 'var(--color-on-surface)' }}>{points[hoveredIndex].depth} m</strong>
           </div>
         )}
       </div>

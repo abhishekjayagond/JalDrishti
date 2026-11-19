@@ -460,18 +460,18 @@ export const IndiaStateBorders = memo(function IndiaStateBorders({
         // Count stations for this state
         const count = stationCounts[state.name] || 0;
 
-        let fill = '#0A0A0A';
+        let fill = '#1f2024';
         let stroke = '#374151';
         let strokeWidth = '0.8';
         let opacity = 1;
 
         if (isSelected) {
-          fill = '#1c1c1c';
-          stroke = '#EAEAEB';
+          fill = '#222327';
+          stroke = '#ffffff';
           strokeWidth = '1.6';
           opacity = 1;
         } else if (isHovered) {
-          fill = '#141414';
+          fill = '#26272c';
           stroke = '#6b7280';
           strokeWidth = '1.2';
           opacity = 1;
@@ -533,7 +533,7 @@ export const IndiaStateBorders = memo(function IndiaStateBorders({
               width="90"
               height="20"
               rx="4"
-              fill="#000000"
+              fill="#222327"
               stroke="#374151"
               strokeWidth="1"
             />
@@ -541,7 +541,7 @@ export const IndiaStateBorders = memo(function IndiaStateBorders({
               x="0"
               y="2"
               textAnchor="middle"
-              fill="#EAEAEB"
+              fill="#ffffff"
               fontSize="9"
               fontWeight="600"
               letterSpacing="0.2px"

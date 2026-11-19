@@ -14,7 +14,7 @@
 }
 
 .kpi-metric-card {
-  background: var(--color-neutral);
+  background: var(--bg-card);
   border: 1px solid var(--color-border);
   border-radius: var(--rounded-md);
   padding: 16px 20px;
@@ -33,11 +33,11 @@
 .km-label {
   font-size: 12px;
   font-weight: 500;
-  color: var(--color-secondary);
+  color: var(--text-secondary);
 }
 
 .km-icon {
-  color: var(--color-secondary);
+  color: var(--text-secondary);
   display: flex;
   align-items: center;
 }
@@ -45,14 +45,14 @@
 .km-value {
   font-size: 26px;
   font-weight: 700;
-  color: var(--color-primary);
+  color: var(--text-primary);
   line-height: 1.2;
 }
 
 .km-unit {
   font-size: 13px;
   font-weight: 500;
-  color: var(--color-secondary);
+  color: var(--text-secondary);
   margin-left: 3px;
 }
 
@@ -63,7 +63,7 @@
 
 /* ── Status Distribution Strip ── */
 .status-distribution-card {
-  background: var(--color-neutral);
+  background: var(--bg-card);
   border: 1px solid var(--color-border);
   border-radius: var(--rounded-md);
   padding: 16px 20px;
@@ -82,12 +82,12 @@
 
 .sd-title {
   font-weight: 600;
-  color: var(--color-primary);
+  color: var(--text-primary);
 }
 
 .sd-total {
   font-size: 12px;
-  color: var(--color-secondary);
+  color: var(--text-secondary);
   font-family: var(--font-mono);
 }
 
@@ -96,7 +96,7 @@
   height: 8px;
   border-radius: 9999px;
   overflow: hidden;
-  background: var(--color-surface);
+  background: var(--bg-card-alt);
   border: 1px solid var(--color-border);
 }
 
@@ -126,11 +126,11 @@
 }
 
 .sd-legend-label {
-  color: var(--color-secondary);
+  color: var(--text-secondary);
 }
 
 .sd-legend-val {
-  color: var(--color-primary);
+  color: var(--text-primary);
   font-weight: 600;
 }
 
@@ -155,7 +155,7 @@
 
 /* ── Ranking Table Panel ── */
 .ranking-table-panel {
-  background: var(--color-neutral);
+  background: var(--bg-card);
   border: 1px solid var(--color-border);
   border-radius: var(--rounded-md);
   box-shadow: none;
@@ -181,7 +181,7 @@
 .rt-title {
   font-size: 14px;
   font-weight: 600;
-  color: var(--color-primary);
+  color: var(--text-primary);
 }
 
 .rt-search-wrapper {
@@ -198,7 +198,7 @@
 .meter-track {
   flex: 1;
   height: 6px;
-  background: var(--color-surface);
+  background: var(--bg-card-alt);
   border-radius: 9999px;
   overflow: hidden;
   min-width: 60px;
@@ -214,7 +214,7 @@
   user-select: none;
 }
 .sortable-th:hover {
-  color: var(--color-primary);
+  color: var(--text-primary);
 }
 
 .clickable-row {
@@ -222,10 +222,10 @@
   transition: background 0.15s ease;
 }
 .clickable-row:hover {
-  background: var(--color-surface) !important;
+  background: var(--bg-card-alt) !important;
 }
 .clickable-row.selected-row {
-  background: #f4f4f5 !important;
+  background: var(--bg-card-alt) !important;
 }
 
 /* ── Sidebar & Streamlined Tabs ── */
@@ -237,7 +237,7 @@
 
 .sidebar-tab-nav {
   display: flex;
-  background: var(--color-surface);
+  background: var(--bg-control);
   border: 1px solid var(--color-border);
   border-radius: var(--rounded-full);
   padding: 3px;
@@ -251,7 +251,7 @@
   font-family: var(--font-sans);
   font-size: 12px;
   font-weight: 500;
-  color: var(--color-secondary);
+  color: var(--text-secondary);
   padding: 6px 10px;
   border-radius: var(--rounded-full);
   cursor: pointer;
@@ -260,17 +260,17 @@
 }
 
 .sidebar-tab-btn:hover {
-  color: var(--color-primary);
+  color: var(--text-primary);
 }
 
 .sidebar-tab-btn.active {
-  background: var(--color-primary);
-  color: var(--color-neutral);
-  font-weight: 500;
+  background: var(--color-surface);
+  color: var(--color-on-surface);
+  font-weight: 600;
 }
 
 .sidebar-card {
-  background: var(--color-neutral);
+  background: var(--bg-card);
   border: 1px solid var(--color-border);
   border-radius: var(--rounded-md);
   padding: 16px;
@@ -282,12 +282,12 @@
   font-weight: 600;
   display: flex;
   align-items: center;
-  color: var(--color-primary);
+  color: var(--text-primary);
 }
 
 .sc-sub {
   font-size: 12px;
-  color: var(--color-secondary);
+  color: var(--text-secondary);
   margin-top: 2px;
   margin-bottom: 12px;
 }
@@ -304,20 +304,20 @@
   gap: 8px;
   padding: 6px 10px;
   border-radius: var(--rounded-md);
-  background: var(--color-surface);
-  border: 1px solid transparent;
+  background: var(--bg-card-alt);
+  border: 1px solid var(--color-border);
   cursor: pointer;
   transition: all 0.15s ease;
 }
 
 .stress-row:hover {
-  background: var(--color-neutral);
+  background: var(--bg-card);
   border-color: var(--color-border);
 }
 
 .stress-rank {
   font-size: 12px;
-  color: var(--color-secondary);
+  color: var(--text-secondary);
   width: 14px;
 }
 
@@ -328,12 +328,12 @@
 .stress-name {
   font-size: 13px;
   font-weight: 600;
-  color: var(--color-primary);
+  color: var(--text-primary);
 }
 
 .stress-meta {
   font-size: 11px;
-  color: var(--color-secondary);
+  color: var(--text-secondary);
 }
 
 .stress-score {
@@ -352,7 +352,7 @@
   align-items: center;
   gap: 8px;
   padding: 8px 12px;
-  background: var(--color-surface);
+  background: var(--bg-card-alt);
   border: 1px solid var(--color-border);
   border-radius: var(--rounded-md);
 }
@@ -367,10 +367,10 @@
 .cgwb-name {
   font-size: 12px;
   font-weight: 600;
-  color: var(--color-primary);
+  color: var(--text-primary);
 }
 
 .cgwb-threshold {
   font-size: 11px;
-  color: var(--color-secondary);
+  color: var(--text-secondary);
 }

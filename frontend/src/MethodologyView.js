@@ -93,7 +93,7 @@ export default function MethodologyView() {
           <article className="as-card" style={{ display: 'flex', flexDirection: 'column', gap: '20px' }}>
             <div>
               <span className="eyebrow">Section 1</span>
-              <h2 style={{ fontSize: '20px', fontWeight: 600, color: 'var(--color-primary)' }}>
+              <h2 style={{ fontSize: '20px', fontWeight: 600, color: 'var(--color-neutral)' }}>
                 Groundwater Telemetry Monitoring
               </h2>
               <p style={{ color: 'var(--text-muted)', fontSize: '13px', marginTop: '4px' }}>
@@ -102,7 +102,7 @@ export default function MethodologyView() {
             </div>
 
             <div style={{ display: 'flex', flexDirection: 'column', gap: '12px' }}>
-              <h3 style={{ fontSize: '14px', fontWeight: 600, color: 'var(--color-primary)' }}>
+              <h3 style={{ fontSize: '14px', fontWeight: 600, color: 'var(--color-neutral)' }}>
                 Understanding Static Water Depth &amp; Units
               </h3>
               <p style={{ fontSize: '13px', color: 'var(--color-secondary)', lineHeight: 1.6 }}>
@@ -111,7 +111,7 @@ export default function MethodologyView() {
               </p>
 
               <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '12px', marginTop: '6px' }}>
-                <div style={{ background: '#000000', border: '1px solid var(--color-border)', borderRadius: 'var(--radius-sm)', padding: '14px' }}>
+                <div style={{ background: 'var(--bg-card-alt)', border: '1px solid var(--color-border)', borderRadius: 'var(--radius-md)', padding: '14px' }}>
                   <div style={{ display: 'flex', alignItems: 'center', gap: '6px', marginBottom: '6px', color: '#22c55e', fontSize: '12px', fontWeight: 600 }}>
                     <IconDroplet size={14} />
                     <span>Smaller Depth Number = Shallower Water</span>
@@ -121,7 +121,7 @@ export default function MethodologyView() {
                   </p>
                 </div>
 
-                <div style={{ background: '#000000', border: '1px solid var(--color-border)', borderRadius: 'var(--radius-sm)', padding: '14px' }}>
+                <div style={{ background: 'var(--bg-card-alt)', border: '1px solid var(--color-border)', borderRadius: 'var(--radius-md)', padding: '14px' }}>
                   <div style={{ display: 'flex', alignItems: 'center', gap: '6px', marginBottom: '6px', color: '#f59e0b', fontSize: '12px', fontWeight: 600 }}>
                     <IconAlert size={14} />
                     <span>Larger Depth Number = Deeper Water</span>
@@ -135,7 +135,7 @@ export default function MethodologyView() {
 
             {/* How Government Observation Wells Work */}
             <div style={{ display: 'flex', flexDirection: 'column', gap: '8px', borderTop: '1px solid var(--color-border)', paddingTop: '16px' }}>
-              <h3 style={{ fontSize: '14px', fontWeight: 600, color: 'var(--color-primary)' }}>
+              <h3 style={{ fontSize: '14px', fontWeight: 600, color: 'var(--color-neutral)' }}>
                 Central Ground Water Board (CGWB) Observation Wells
               </h3>
               <p style={{ fontSize: '13px', color: 'var(--color-secondary)', lineHeight: 1.6 }}>
@@ -143,13 +143,13 @@ export default function MethodologyView() {
               </p>
               <ul style={{ paddingLeft: '20px', display: 'flex', flexDirection: 'column', gap: '6px', fontSize: '13px', color: 'var(--color-secondary)' }}>
                 <li>
-                  <strong style={{ color: 'var(--color-primary)' }}>Static Water Level:</strong> Readings are taken when the well is idle (no active pumping nearby) to measure the true hydrostatic water table rather than localized pumping cones.
+                  <strong style={{ color: 'var(--color-neutral)' }}>Static Water Level:</strong> Readings are taken when the well is idle (no active pumping nearby) to measure the true hydrostatic water table rather than localized pumping cones.
                 </li>
                 <li>
-                  <strong style={{ color: 'var(--color-primary)' }}>Annual Pre-Monsoon Survey (April/May):</strong> The most crucial survey of the hydrological year. It captures the aquifer at its seasonal lowest level (maximum drawdown) before monsoon replenishment.
+                  <strong style={{ color: 'var(--color-neutral)' }}>Annual Pre-Monsoon Survey (April/May):</strong> The most crucial survey of the hydrological year. It captures the aquifer at its seasonal lowest level (maximum drawdown) before monsoon replenishment.
                 </li>
                 <li>
-                  <strong style={{ color: 'var(--color-primary)' }}>Annual Post-Monsoon Survey (November):</strong> Captures the aquifer at its seasonal peak replenishment after monsoon infiltration.
+                  <strong style={{ color: 'var(--color-neutral)' }}>Annual Post-Monsoon Survey (November):</strong> Captures the aquifer at its seasonal peak replenishment after monsoon infiltration.
                 </li>
               </ul>
             </div>
@@ -171,7 +171,7 @@ export default function MethodologyView() {
           <article className="as-card" style={{ display: 'flex', flexDirection: 'column', gap: '20px' }}>
             <div>
               <span className="eyebrow">Section 2</span>
-              <h2 style={{ fontSize: '20px', fontWeight: 600, color: 'var(--color-primary)' }}>
+              <h2 style={{ fontSize: '20px', fontWeight: 600, color: 'var(--color-neutral)' }}>
                 Groundwater Trend Analysis
               </h2>
               <p style={{ color: 'var(--text-muted)', fontSize: '13px', marginTop: '4px' }}>
@@ -180,7 +180,7 @@ export default function MethodologyView() {
             </div>
 
             <div style={{ display: 'flex', flexDirection: 'column', gap: '12px' }}>
-              <h3 style={{ fontSize: '14px', fontWeight: 600, color: 'var(--color-primary)' }}>
+              <h3 style={{ fontSize: '14px', fontWeight: 600, color: 'var(--color-neutral)' }}>
                 Multi-Year Trend Evaluation
               </h3>
               <p style={{ fontSize: '13px', color: 'var(--color-secondary)', lineHeight: 1.6 }}>
@@ -189,11 +189,11 @@ export default function MethodologyView() {
               </p>
 
               <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '12px' }}>
-                <div style={{ background: '#000000', border: '1px solid var(--color-border)', borderRadius: 'var(--radius-sm)', padding: '14px' }}>
+                <div style={{ background: 'var(--bg-card-alt)', border: '1px solid var(--color-border)', borderRadius: 'var(--radius-md)', padding: '14px' }}>
                   <div style={{ fontSize: '11px', fontWeight: 600, color: '#ef4444', textTransform: 'uppercase', marginBottom: '4px' }}>
                     Increasing Depth (Water Falling)
                   </div>
-                  <div className="font-mono" style={{ fontSize: '12px', color: 'var(--color-primary)', marginBottom: '6px' }}>
+                  <div className="font-mono" style={{ fontSize: '12px', color: 'var(--color-neutral)', marginBottom: '6px' }}>
                     h_2025 (12.6m) &gt; h_2020 (9.8m)
                   </div>
                   <p style={{ fontSize: '12px', color: 'var(--text-muted)', lineHeight: 1.5 }}>
@@ -201,11 +201,11 @@ export default function MethodologyView() {
                   </p>
                 </div>
 
-                <div style={{ background: '#000000', border: '1px solid var(--color-border)', borderRadius: 'var(--radius-sm)', padding: '14px' }}>
+                <div style={{ background: 'var(--bg-card-alt)', border: '1px solid var(--color-border)', borderRadius: 'var(--radius-md)', padding: '14px' }}>
                   <div style={{ fontSize: '11px', fontWeight: 600, color: '#22c55e', textTransform: 'uppercase', marginBottom: '4px' }}>
                     Decreasing Depth (Water Rising)
                   </div>
-                  <div className="font-mono" style={{ fontSize: '12px', color: 'var(--color-primary)', marginBottom: '6px' }}>
+                  <div className="font-mono" style={{ fontSize: '12px', color: 'var(--color-neutral)', marginBottom: '6px' }}>
                     h_2025 (8.2m) &lt; h_2020 (11.4m)
                   </div>
                   <p style={{ fontSize: '12px', color: 'var(--text-muted)', lineHeight: 1.5 }}>
@@ -216,8 +216,8 @@ export default function MethodologyView() {
             </div>
 
             {/* Missing Data Policy */}
-            <div style={{ background: '#000000', border: '1px solid var(--color-border)', borderRadius: 'var(--radius-sm)', padding: '14px' }}>
-              <div style={{ display: 'flex', alignItems: 'center', gap: '6px', marginBottom: '6px', color: 'var(--color-primary)', fontSize: '13px', fontWeight: 600 }}>
+            <div style={{ background: 'var(--bg-card-alt)', border: '1px solid var(--color-border)', borderRadius: 'var(--radius-md)', padding: '14px' }}>
+              <div style={{ display: 'flex', alignItems: 'center', gap: '6px', marginBottom: '6px', color: 'var(--color-neutral)', fontSize: '13px', fontWeight: 600 }}>
                 <IconCheck size={14} style={{ color: '#22c55e' }} />
                 <span>Missing Observation Policy: Verifiable Gaps, Zero Fabrication</span>
               </div>
@@ -277,7 +277,7 @@ export default function MethodologyView() {
           <article className="as-card" style={{ display: 'flex', flexDirection: 'column', gap: '20px' }}>
             <div>
               <span className="eyebrow">Section 3</span>
-              <h2 style={{ fontSize: '20px', fontWeight: 600, color: 'var(--color-primary)' }}>
+              <h2 style={{ fontSize: '20px', fontWeight: 600, color: 'var(--color-neutral)' }}>
                 Groundwater Resource Classification
               </h2>
               <p style={{ color: 'var(--text-muted)', fontSize: '13px', marginTop: '4px' }}>
@@ -285,7 +285,7 @@ export default function MethodologyView() {
               </p>
             </div>
 
-            <div style={{ background: '#000000', border: '1px solid var(--color-border)', borderRadius: 'var(--radius-sm)', padding: '14px' }}>
+            <div style={{ background: 'var(--bg-card-alt)', border: '1px solid var(--color-border)', borderRadius: 'var(--radius-md)', padding: '14px' }}>
               <div style={{ display: 'flex', alignItems: 'center', gap: '6px', marginBottom: '6px', color: '#f59e0b', fontSize: '13px', fontWeight: 600 }}>
                 <IconAlert size={14} />
                 <span>Essential Scientific Distinction</span>
@@ -301,45 +301,45 @@ export default function MethodologyView() {
             <div style={{ display: 'flex', flexDirection: 'column', gap: '10px' }}>
               <div style={{ display: 'flex', alignItems: 'center', gap: '8px' }}>
                 <span className="eyebrow" style={{ margin: 0 }}>Part A · Well-Level Heuristic</span>
-                <h3 style={{ fontSize: '14px', fontWeight: 600, color: 'var(--color-primary)' }}>
+                <h3 style={{ fontSize: '14px', fontWeight: 600, color: 'var(--color-neutral)' }}>
                   JalDrishti Depth Screening Bands
                 </h3>
               </div>
 
               <div style={{ display: 'grid', gridTemplateColumns: 'repeat(4, 1fr)', gap: '8px' }}>
-                <div style={{ background: '#000000', border: '1px solid var(--color-border)', borderRadius: 'var(--radius-sm)', padding: '12px' }}>
+                <div style={{ background: 'var(--bg-card-alt)', border: '1px solid var(--color-border)', borderRadius: 'var(--radius-md)', padding: '12px' }}>
                   <div style={{ display: 'flex', alignItems: 'center', gap: '4px', marginBottom: '4px' }}>
                     <StatusSymbol status="safe" size={10} fill="#22c55e" />
                     <span style={{ fontSize: '11px', fontWeight: 600, color: '#22c55e' }}>Safe Band</span>
                   </div>
-                  <div className="font-mono" style={{ fontSize: '12px', fontWeight: 600, color: 'var(--color-primary)', marginBottom: '4px' }}>&lt; 8.00 m bgl</div>
+                  <div className="font-mono" style={{ fontSize: '12px', fontWeight: 600, color: 'var(--color-neutral)', marginBottom: '4px' }}>&lt; 8.00 m bgl</div>
                   <p style={{ fontSize: '11px', color: 'var(--text-subtle)', lineHeight: 1.4 }}>Shallow static water table accessible by open wells and centrifugal pumps.</p>
                 </div>
 
-                <div style={{ background: '#000000', border: '1px solid var(--color-border)', borderRadius: 'var(--radius-sm)', padding: '12px' }}>
+                <div style={{ background: 'var(--bg-card-alt)', border: '1px solid var(--color-border)', borderRadius: 'var(--radius-md)', padding: '12px' }}>
                   <div style={{ display: 'flex', alignItems: 'center', gap: '4px', marginBottom: '4px' }}>
                     <StatusSymbol status="semi_critical" size={10} fill="#f59e0b" />
                     <span style={{ fontSize: '11px', fontWeight: 600, color: '#f59e0b' }}>Semi-Critical</span>
                   </div>
-                  <div className="font-mono" style={{ fontSize: '12px', fontWeight: 600, color: 'var(--color-primary)', marginBottom: '4px' }}>8.00 – 15.00 m</div>
+                  <div className="font-mono" style={{ fontSize: '12px', fontWeight: 600, color: 'var(--color-neutral)', marginBottom: '4px' }}>8.00 – 15.00 m</div>
                   <p style={{ fontSize: '11px', color: 'var(--text-subtle)', lineHeight: 1.4 }}>Moderate depth; standard submersible equipment required.</p>
                 </div>
 
-                <div style={{ background: '#000000', border: '1px solid var(--color-border)', borderRadius: 'var(--radius-sm)', padding: '12px' }}>
+                <div style={{ background: 'var(--bg-card-alt)', border: '1px solid var(--color-border)', borderRadius: 'var(--radius-md)', padding: '12px' }}>
                   <div style={{ display: 'flex', alignItems: 'center', gap: '4px', marginBottom: '4px' }}>
                     <StatusSymbol status="critical" size={10} fill="#f97316" />
                     <span style={{ fontSize: '11px', fontWeight: 600, color: '#f97316' }}>Critical Band</span>
                   </div>
-                  <div className="font-mono" style={{ fontSize: '12px', fontWeight: 600, color: 'var(--color-primary)', marginBottom: '4px' }}>15.00 – 25.00 m</div>
+                  <div className="font-mono" style={{ fontSize: '12px', fontWeight: 600, color: 'var(--color-neutral)', marginBottom: '4px' }}>15.00 – 25.00 m</div>
                   <p style={{ fontSize: '11px', color: 'var(--text-subtle)', lineHeight: 1.4 }}>Significant multi-year extraction deficit registered.</p>
                 </div>
 
-                <div style={{ background: '#000000', border: '1px solid var(--color-border)', borderRadius: 'var(--radius-sm)', padding: '12px' }}>
+                <div style={{ background: 'var(--bg-card-alt)', border: '1px solid var(--color-border)', borderRadius: 'var(--radius-md)', padding: '12px' }}>
                   <div style={{ display: 'flex', alignItems: 'center', gap: '4px', marginBottom: '4px' }}>
                     <StatusSymbol status="over_exploited" size={10} fill="#ef4444" />
                     <span style={{ fontSize: '11px', fontWeight: 600, color: '#ef4444' }}>Over-Exploited</span>
                   </div>
-                  <div className="font-mono" style={{ fontSize: '12px', fontWeight: 600, color: 'var(--color-primary)', marginBottom: '4px' }}>&gt; 25.00 m bgl</div>
+                  <div className="font-mono" style={{ fontSize: '12px', fontWeight: 600, color: 'var(--color-neutral)', marginBottom: '4px' }}>&gt; 25.00 m bgl</div>
                   <p style={{ fontSize: '11px', color: 'var(--text-subtle)', lineHeight: 1.4 }}>Severe water table depression with acute drying risk.</p>
                 </div>
               </div>
@@ -349,7 +349,7 @@ export default function MethodologyView() {
             <div style={{ display: 'flex', flexDirection: 'column', gap: '10px', borderTop: '1px solid var(--color-border)', paddingTop: '16px' }}>
               <div style={{ display: 'flex', alignItems: 'center', gap: '8px' }}>
                 <span className="eyebrow" style={{ margin: 0 }}>Part B · Statutory Benchmark</span>
-                <h3 style={{ fontSize: '14px', fontWeight: 600, color: 'var(--color-primary)' }}>
+                <h3 style={{ fontSize: '14px', fontWeight: 600, color: 'var(--color-neutral)' }}>
                   Official Central Ground Water Board GEC-2015 Framework
                 </h3>
               </div>
@@ -421,7 +421,7 @@ export default function MethodologyView() {
           <article className="as-card" style={{ display: 'flex', flexDirection: 'column', gap: '20px' }}>
             <div>
               <span className="eyebrow">Section 4</span>
-              <h2 style={{ fontSize: '20px', fontWeight: 600, color: 'var(--color-primary)' }}>
+              <h2 style={{ fontSize: '20px', fontWeight: 600, color: 'var(--color-neutral)' }}>
                 AI Groundwater Level Forecasting
               </h2>
               <p style={{ color: 'var(--text-muted)', fontSize: '13px', marginTop: '4px' }}>
@@ -430,7 +430,7 @@ export default function MethodologyView() {
             </div>
 
             <div style={{ display: 'flex', flexDirection: 'column', gap: '10px' }}>
-              <h3 style={{ fontSize: '14px', fontWeight: 600, color: 'var(--color-primary)' }}>
+              <h3 style={{ fontSize: '14px', fontWeight: 600, color: 'var(--color-neutral)' }}>
                 Prediction Target &amp; Hydrogeological Temporal Structure
               </h3>
               <p style={{ fontSize: '13px', color: 'var(--color-secondary)', lineHeight: 1.6 }}>
@@ -439,24 +439,24 @@ export default function MethodologyView() {
               </p>
 
               <div style={{ display: 'grid', gridTemplateColumns: 'repeat(4, 1fr)', gap: '8px', marginTop: '6px' }}>
-                <div style={{ background: '#000000', border: '1px solid var(--color-border)', borderRadius: 'var(--radius-sm)', padding: '12px' }}>
+                <div style={{ background: 'var(--bg-card-alt)', border: '1px solid var(--color-border)', borderRadius: 'var(--radius-md)', padding: '12px' }}>
                   <span className="eyebrow">Target Metric</span>
-                  <div style={{ fontSize: '13px', fontWeight: 600, color: 'var(--color-primary)' }}>Pre-Monsoon Depth</div>
+                  <div style={{ fontSize: '13px', fontWeight: 600, color: 'var(--color-neutral)' }}>Pre-Monsoon Depth</div>
                   <div style={{ fontSize: '11px', color: 'var(--text-subtle)', marginTop: '2px' }}>m below ground level</div>
                 </div>
-                <div style={{ background: '#000000', border: '1px solid var(--color-border)', borderRadius: 'var(--radius-sm)', padding: '12px' }}>
+                <div style={{ background: 'var(--bg-card-alt)', border: '1px solid var(--color-border)', borderRadius: 'var(--radius-md)', padding: '12px' }}>
                   <span className="eyebrow">Forecast Target</span>
-                  <div style={{ fontSize: '13px', fontWeight: 600, color: 'var(--color-primary)' }}>2026 Cycle</div>
+                  <div style={{ fontSize: '13px', fontWeight: 600, color: 'var(--color-neutral)' }}>2026 Cycle</div>
                   <div style={{ fontSize: '11px', color: 'var(--text-subtle)', marginTop: '2px' }}>Annual validation year</div>
                 </div>
-                <div style={{ background: '#000000', border: '1px solid var(--color-border)', borderRadius: 'var(--radius-sm)', padding: '12px' }}>
+                <div style={{ background: 'var(--bg-card-alt)', border: '1px solid var(--color-border)', borderRadius: 'var(--radius-md)', padding: '12px' }}>
                   <span className="eyebrow">Telemetry Cadence</span>
-                  <div style={{ fontSize: '13px', fontWeight: 600, color: 'var(--color-primary)' }}>Annual Pre-Monsoon</div>
+                  <div style={{ fontSize: '13px', fontWeight: 600, color: 'var(--color-neutral)' }}>Annual Pre-Monsoon</div>
                   <div style={{ fontSize: '11px', color: 'var(--text-subtle)', marginTop: '2px' }}>May field surveys</div>
                 </div>
-                <div style={{ background: '#000000', border: '1px solid var(--color-border)', borderRadius: 'var(--radius-sm)', padding: '12px' }}>
+                <div style={{ background: 'var(--bg-card-alt)', border: '1px solid var(--color-border)', borderRadius: 'var(--radius-md)', padding: '12px' }}>
                   <span className="eyebrow">Uncertainty</span>
-                  <div style={{ fontSize: '13px', fontWeight: 600, color: 'var(--color-primary)' }}>&plusmn;4.98 m</div>
+                  <div style={{ fontSize: '13px', fontWeight: 600, color: 'var(--color-neutral)' }}>&plusmn;4.98 m</div>
                   <div style={{ fontSize: '11px', color: 'var(--text-subtle)', marginTop: '2px' }}>90th %ile residuals</div>
                 </div>
               </div>
@@ -550,7 +550,7 @@ export default function MethodologyView() {
           <article className="as-card" style={{ display: 'flex', flexDirection: 'column', gap: '20px' }}>
             <div>
               <span className="eyebrow">Section 5</span>
-              <h2 style={{ fontSize: '20px', fontWeight: 600, color: 'var(--color-primary)' }}>
+              <h2 style={{ fontSize: '20px', fontWeight: 600, color: 'var(--color-neutral)' }}>
                 Data Sources &amp; Telemetry Provenance
               </h2>
               <p style={{ color: 'var(--text-muted)', fontSize: '13px', marginTop: '4px' }}>
@@ -559,12 +559,12 @@ export default function MethodologyView() {
             </div>
 
             <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '16px' }}>
-              <div style={{ background: '#000000', border: '1px solid var(--color-border)', borderRadius: 'var(--radius-sm)', padding: '16px' }}>
+              <div style={{ background: 'var(--bg-card-alt)', border: '1px solid var(--color-border)', borderRadius: 'var(--radius-md)', padding: '16px' }}>
                 <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '8px' }}>
                   <span className="provenance-tag-hist">Verified Series</span>
                   <span className="font-mono" style={{ fontSize: '13px', fontWeight: 600, color: '#22c55e' }}>390 Wells</span>
                 </div>
-                <h4 style={{ fontSize: '14px', fontWeight: 600, color: 'var(--color-primary)', margin: '0 0 6px 0' }}>
+                <h4 style={{ fontSize: '14px', fontWeight: 600, color: 'var(--color-neutral)', margin: '0 0 6px 0' }}>
                   Verified Karnataka CGWB Network
                 </h4>
                 <p style={{ fontSize: '12px', color: 'var(--text-muted)', lineHeight: 1.5, margin: '0 0 10px 0' }}>
@@ -577,12 +577,12 @@ export default function MethodologyView() {
                 </div>
               </div>
 
-              <div style={{ background: '#000000', border: '1px solid var(--color-border)', borderRadius: 'var(--radius-sm)', padding: '16px' }}>
+              <div style={{ background: 'var(--bg-card-alt)', border: '1px solid var(--color-border)', borderRadius: 'var(--radius-md)', padding: '16px' }}>
                 <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '8px' }}>
                   <span className="provenance-tag-bench">Calibration Reference</span>
                   <span className="font-mono" style={{ fontSize: '13px', fontWeight: 600, color: 'var(--text-muted)' }}>78 Nodes</span>
                 </div>
-                <h4 style={{ fontSize: '14px', fontWeight: 600, color: 'var(--color-primary)', margin: '0 0 6px 0' }}>
+                <h4 style={{ fontSize: '14px', fontWeight: 600, color: 'var(--color-neutral)', margin: '0 0 6px 0' }}>
                   National Benchmark Reference Nodes
                 </h4>
                 <p style={{ fontSize: '12px', color: 'var(--text-muted)', lineHeight: 1.5, margin: '0 0 10px 0' }}>
@@ -596,8 +596,8 @@ export default function MethodologyView() {
               </div>
             </div>
 
-            <div style={{ background: '#000000', border: '1px solid var(--color-border)', borderRadius: 'var(--radius-sm)', padding: '14px' }}>
-              <div style={{ display: 'flex', alignItems: 'center', gap: '6px', marginBottom: '4px', color: 'var(--color-primary)', fontSize: '13px', fontWeight: 600 }}>
+            <div style={{ background: 'var(--bg-card-alt)', border: '1px solid var(--color-border)', borderRadius: 'var(--radius-md)', padding: '14px' }}>
+              <div style={{ display: 'flex', alignItems: 'center', gap: '6px', marginBottom: '4px', color: 'var(--color-neutral)', fontSize: '13px', fontWeight: 600 }}>
                 <IconCheck size={14} style={{ color: '#22c55e' }} />
                 <span>Reconciled Database Inventory: Exactly 468 Stations</span>
               </div>
@@ -628,7 +628,7 @@ export default function MethodologyView() {
           <article className="as-card" style={{ display: 'flex', flexDirection: 'column', gap: '20px' }}>
             <div>
               <span className="eyebrow">Section 6</span>
-              <h2 style={{ fontSize: '20px', fontWeight: 600, color: 'var(--color-primary)' }}>
+              <h2 style={{ fontSize: '20px', fontWeight: 600, color: 'var(--color-neutral)' }}>
                 Geospatial Mapping &amp; Projection Calibration
               </h2>
               <p style={{ color: 'var(--text-muted)', fontSize: '13px', marginTop: '4px' }}>
@@ -637,7 +637,7 @@ export default function MethodologyView() {
             </div>
 
             <div style={{ display: 'flex', flexDirection: 'column', gap: '10px' }}>
-              <h3 style={{ fontSize: '14px', fontWeight: 600, color: 'var(--color-primary)' }}>
+              <h3 style={{ fontSize: '14px', fontWeight: 600, color: 'var(--color-neutral)' }}>
                 Conformal Web Mercator Projection Transformation
               </h3>
               <p style={{ fontSize: '13px', color: 'var(--color-secondary)', lineHeight: 1.6 }}>
@@ -646,13 +646,13 @@ export default function MethodologyView() {
               </p>
               <ul style={{ paddingLeft: '20px', display: 'flex', flexDirection: 'column', gap: '6px', fontSize: '13px', color: 'var(--color-secondary)' }}>
                 <li>
-                  <strong style={{ color: 'var(--color-primary)' }}>Coordinate Order:</strong> Strict enforcement of (longitude, latitude) prevents axis transposition.
+                  <strong style={{ color: 'var(--color-neutral)' }}>Coordinate Order:</strong> Strict enforcement of (longitude, latitude) prevents axis transposition.
                 </li>
                 <li>
-                  <strong style={{ color: 'var(--color-primary)' }}>Landmark Ground-Truth:</strong> Validated against known physical reference wells, such as Ferozabad, Kalaburagi (17.0833&deg;N, 76.7958&deg;E &rarr; SVG: 334.7, 723.1).
+                  <strong style={{ color: 'var(--color-neutral)' }}>Landmark Ground-Truth:</strong> Validated against known physical reference wells, such as Ferozabad, Kalaburagi (17.0833&deg;N, 76.7958&deg;E &rarr; SVG: 334.7, 723.1).
                 </li>
                 <li>
-                  <strong style={{ color: 'var(--color-primary)' }}>Boundary Containment:</strong> Achieves 93.8% polygon containment across all 34 state vector paths without distortion.
+                  <strong style={{ color: 'var(--color-neutral)' }}>Boundary Containment:</strong> Achieves 93.8% polygon containment across all 34 state vector paths without distortion.
                 </li>
               </ul>
             </div>

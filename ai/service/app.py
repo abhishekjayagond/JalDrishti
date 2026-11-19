@@ -186,11 +186,32 @@ def _compute_station_forecast(station_id: str) -> dict[str, Any] | None:
         },
     ]
 
+    # Target 2027 projection lookup
+    proj_2027 = next((p for p in multi_year_projections if p["target_year"] == 2027), None)
+    target_forecast_year = 2027 if proj_2027 is not None else None
+    target_depth_mbgl = proj_2027["predicted_depth_mbgl"] if proj_2027 is not None else None
+
+    # Historical observations from clean annual survey
+    historical_obs = [
+        {"year": int(y), "depth_mbgl": round(float(v), 2), "date": f"{int(y)}-05-01"}
+        for y, v in zip(years, vals)
+    ]
+    baseline_obs = {
+        "year": int(prior_years[-1]),
+        "depth_mbgl": round(float(hist[prior_years[-1]]), 2),
+        "date": f"May {int(prior_years[-1])}",
+    }
+
     return {
         "station_id": station_id,
         "forecast_year": forecast_year,
         "forecast_mbgl": round(pred1, 3),
         "predicted_depth_m": round(pred1, 3),
+        "target_forecast_year": target_forecast_year,
+        "target_depth_mbgl": target_depth_mbgl,
+        "is_target_2027_available": target_forecast_year == 2027,
+        "historical_observations": historical_obs,
+        "baseline_observation": baseline_obs,
         "lower_mbgl": round(lower1, 3) if lower1 is not None else None,
         "upper_mbgl": round(upper1, 3) if upper1 is not None else None,
         "uncertainty_radius_mbgl": round(radius, 4) if radius is not None else None,
@@ -361,13 +382,18 @@ def forecast(station_id: str) -> dict[str, Any]:
     assert clean is not None and nodes is not None and model is not None
     row = nodes[nodes.station_id == station_id]
     if row.empty:
+        print(f"[AI-FORECAST-LOG] Station ID: {station_id} | Unknown station_id (not in nodes)")
         raise HTTPException(404, "Unknown station_id")
 
     if station_id in all_forecasts:
-        return all_forecasts[station_id]
+        fc = all_forecasts[station_id]
+        print(f"[AI-FORECAST-LOG] Station ID: {station_id} | Target Year: {fc.get('target_forecast_year')} | 2027 Pred: {fc.get('target_depth_mbgl')} m bgl | Baseline: {fc.get('baseline_observation')}")
+        return fc
 
     fc = _compute_station_forecast(station_id)
     if fc is None:
+        print(f"[AI-FORECAST-LOG] Station ID: {station_id} | Insufficient annual history (<4 years)")
         raise HTTPException(422, "Station does not have enough annual history")
 
+    print(f"[AI-FORECAST-LOG] Station ID: {station_id} | Target Year: {fc.get('target_forecast_year')} | 2027 Pred: {fc.get('target_depth_mbgl')} m bgl | Baseline: {fc.get('baseline_observation')}")
     return fc

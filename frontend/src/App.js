@@ -8,6 +8,7 @@ import NotFoundView from './NotFoundView';
 import ApplicationFooter from './ApplicationFooter';
 import { Task1Detail, Task2Detail, Task3Detail } from './TaskDetail';
 import IndiaStateBorders, { projectCoordinates } from './IndiaStateBorders';
+import { LanguageProvider, useLanguage } from './LanguageContext';
 // TopoContour removed — SNP Agency redesign
 import {
   IconHome,
@@ -108,7 +109,7 @@ function StationDot({ station, onClick, selected, onHover, onLeave }) {
           cy={y}
           r={r}
           fill={hasValidForecast ? s.color : '#6b7280'}
-          stroke="#000000"
+          stroke="#292a2e"
           strokeWidth={1.4}
           opacity={0.95}
         />
@@ -117,7 +118,7 @@ function StationDot({ station, onClick, selected, onHover, onLeave }) {
         <polygon
           points={`${x},${y - r * 1.3} ${x - r * 1.15},${y + r * 0.8} ${x + r * 1.15},${y + r * 0.8}`}
           fill={hasValidForecast ? s.color : '#6b7280'}
-          stroke="#000000"
+          stroke="#292a2e"
           strokeWidth={1.4}
           opacity={0.95}
         />
@@ -129,7 +130,7 @@ function StationDot({ station, onClick, selected, onHover, onLeave }) {
           width={r * 1.7}
           height={r * 1.7}
           fill={hasValidForecast ? s.color : '#6b7280'}
-          stroke="#000000"
+          stroke="#292a2e"
           strokeWidth={1.4}
           opacity={0.95}
         />
@@ -138,7 +139,7 @@ function StationDot({ station, onClick, selected, onHover, onLeave }) {
         <polygon
           points={`${x},${y - r * 1.25} ${x + r * 1.1},${y} ${x},${y + r * 1.25} ${x - r * 1.1},${y}`}
           fill={hasValidForecast ? s.color : '#6b7280'}
-          stroke="#000000"
+          stroke="#292a2e"
           strokeWidth={1.4}
           opacity={0.95}
         />
@@ -164,6 +165,8 @@ function IndiaMap({
   onNavigateToOverview,
   onNavigateToForecast
 }) {
+  const { lang, t: allT }               = useLanguage();
+  const tMap                            = allT.map;
   const [tooltip, setTooltip]           = useState(null);
   const [zoom, setZoom]                 = useState(FIT_ZOOM);
   const [pan, setPan]                   = useState(FIT_PAN);
@@ -367,7 +370,7 @@ function IndiaMap({
           transition: isDragging ? 'none' : 'transform 0.15s ease-out',
         }}
       >
-        <rect x="0" y="0" width="1000" height="1000" fill="#000000" />
+        <rect x="0" y="0" width="1000" height="1000" fill="#292a2e" />
 
         <IndiaStateBorders
           selectedState={selectedState}
@@ -415,7 +418,7 @@ function IndiaMap({
           </div>
           <div className="mt-metrics font-mono">
             <div>
-              <span>Depth:</span>{' '}
+              <span>{tMap.tooltipDepth}</span>{' '}
               <strong>
                 {tooltip.station.current_level_m != null
                   ? `${Number(tooltip.station.current_level_m).toFixed(2)} m bgl`
@@ -424,7 +427,7 @@ function IndiaMap({
             </div>
             {tooltip.station.predicted_depth_m != null && (
               <div>
-                <span>Forecast:</span>{' '}
+                <span>{tMap.tooltipForecast}</span>{' '}
                 <strong>{Number(tooltip.station.predicted_depth_m).toFixed(2)} m bgl</strong>
               </div>
             )}
@@ -436,28 +439,28 @@ function IndiaMap({
       <div className="map-floating-overlay">
         <div className="mfo-legend">
           <div className="mfo-item">
-            <StatusSymbol status="safe" size={10} fill="#059669" /> <span>0–8 m bgl</span>
+            <StatusSymbol status="safe" size={10} fill="#059669" /> <span>{lang === 'kn' ? tMap.statusFilterSafe : '0–8 m bgl'}</span>
           </div>
           <div className="mfo-item">
-            <StatusSymbol status="semi_critical" size={10} fill="#d97706" /> <span>8–15 m bgl</span>
+            <StatusSymbol status="semi_critical" size={10} fill="#d97706" /> <span>{lang === 'kn' ? tMap.statusFilterSemi : '8–15 m bgl'}</span>
           </div>
           <div className="mfo-item">
-            <StatusSymbol status="critical" size={10} fill="#ea580c" /> <span>15–25 m bgl</span>
+            <StatusSymbol status="critical" size={10} fill="#ea580c" /> <span>{lang === 'kn' ? tMap.statusFilterCrit : '15–25 m bgl'}</span>
           </div>
           <div className="mfo-item">
-            <StatusSymbol status="over_exploited" size={10} fill="#dc2626" /> <span>&gt; 25 m bgl</span>
+            <StatusSymbol status="over_exploited" size={10} fill="#dc2626" /> <span>{lang === 'kn' ? tMap.statusFilterGt25Short : '> 25 m bgl'}</span>
           </div>
         </div>
 
         {selectedState && selectedState !== 'all' && (
           <div className="mfo-filter-active">
-            <span>Filter: <strong>{selectedState}</strong></span>
+            <span>{tMap.filterActive} <strong>{selectedState}</strong></span>
             <button
               className="mfo-clear-btn"
               onClick={() => onSelectState && onSelectState('')}
               aria-label={`Clear filter for ${selectedState}`}
             >
-              Clear <IconClose size={11} style={{ marginLeft: '3px' }} />
+              {tMap.clearFilter} <IconClose size={11} style={{ marginLeft: '3px' }} />
             </button>
           </div>
         )}
@@ -480,7 +483,7 @@ function IndiaMap({
           zIndex: 60
         }}>
           <div className="spinner-ring" />
-          <span className="font-mono" style={{ fontSize: '12px', color: 'var(--text-muted)' }}>Loading observation wells...</span>
+          <span className="font-mono" style={{ fontSize: '12px', color: 'var(--text-muted)' }}>{tMap.loadingWells}</span>
         </div>
       )}
     </div>
@@ -489,6 +492,8 @@ function IndiaMap({
 
 // Accessible Station Table View
 function AccessibleStationTable({ stations, onSelect, selected, onNavigateToOverview, onNavigateToForecast, onNavigateToMap }) {
+  const { lang, t: allT }             = useLanguage();
+  const tMap                          = allT.map;
   const [sortField, setSortField]     = useState('station_name');
   const [sortAsc, setSortAsc]         = useState(true);
   const [currentPage, setCurrentPage] = useState(1);
@@ -532,9 +537,12 @@ function AccessibleStationTable({ stations, onSelect, selected, onNavigateToOver
   return (
     <div className="accessible-table-container">
       <div className="table-caption-bar">
-        <span className="tcb-title">Station Directory Registry</span>
+        <span className="tcb-title" style={{ fontFamily: 'var(--font-farmer)' }}>{tMap.tableCaptionTitle}</span>
         <span className="tcb-count font-mono tabular-nums">
-          {sorted.length} stations found · Page {currentPage} of {totalPages}
+          {tMap.tableCaptionCount
+            .replace('{count}', String(sorted.length))
+            .replace('{page}', String(currentPage))
+            .replace('{total}', String(totalPages))}
         </span>
       </div>
 
@@ -542,32 +550,35 @@ function AccessibleStationTable({ stations, onSelect, selected, onNavigateToOver
         <table className="accessible-station-table" role="table" aria-label="Groundwater Telemetry Monitoring Wells">
           <thead>
             <tr>
-              <th scope="col" onClick={() => handleSort('station_id')} style={{ cursor: 'pointer' }}>
-                Station ID {sortField === 'station_id' && (sortAsc ? <IconArrowUp size={11} style={{ marginLeft: '4px' }} /> : <IconArrowDown size={11} style={{ marginLeft: '4px' }} />)}
+              <th scope="col" onClick={() => handleSort('station_id')} style={{ cursor: 'pointer', fontFamily: 'var(--font-farmer)' }}>
+                {tMap.colStationId} {sortField === 'station_id' && (sortAsc ? <IconArrowUp size={11} style={{ marginLeft: '4px' }} /> : <IconArrowDown size={11} style={{ marginLeft: '4px' }} />)}
               </th>
-              <th scope="col" onClick={() => handleSort('station_name')} style={{ cursor: 'pointer' }}>
-                Well Name &amp; Aquifer {sortField === 'station_name' && (sortAsc ? <IconArrowUp size={11} style={{ marginLeft: '4px' }} /> : <IconArrowDown size={11} style={{ marginLeft: '4px' }} />)}
+              <th scope="col" onClick={() => handleSort('station_name')} style={{ cursor: 'pointer', fontFamily: 'var(--font-farmer)' }}>
+                {tMap.colWellName} {sortField === 'station_name' && (sortAsc ? <IconArrowUp size={11} style={{ marginLeft: '4px' }} /> : <IconArrowDown size={11} style={{ marginLeft: '4px' }} />)}
               </th>
-              <th scope="col" onClick={() => handleSort('state')} style={{ cursor: 'pointer' }}>
-                State &amp; District {sortField === 'state' && (sortAsc ? <IconArrowUp size={11} style={{ marginLeft: '4px' }} /> : <IconArrowDown size={11} style={{ marginLeft: '4px' }} />)}
+              <th scope="col" onClick={() => handleSort('state')} style={{ cursor: 'pointer', fontFamily: 'var(--font-farmer)' }}>
+                {tMap.colStateDistrict} {sortField === 'state' && (sortAsc ? <IconArrowUp size={11} style={{ marginLeft: '4px' }} /> : <IconArrowDown size={11} style={{ marginLeft: '4px' }} />)}
               </th>
-              <th scope="col" onClick={() => handleSort('status')} style={{ cursor: 'pointer' }}>
-                CGWB Risk {sortField === 'status' && (sortAsc ? <IconArrowUp size={11} style={{ marginLeft: '4px' }} /> : <IconArrowDown size={11} style={{ marginLeft: '4px' }} />)}
+              <th scope="col" onClick={() => handleSort('status')} style={{ cursor: 'pointer', fontFamily: 'var(--font-farmer)' }}>
+                {tMap.colCgwbRisk} {sortField === 'status' && (sortAsc ? <IconArrowUp size={11} style={{ marginLeft: '4px' }} /> : <IconArrowDown size={11} style={{ marginLeft: '4px' }} />)}
               </th>
-              <th scope="col" onClick={() => handleSort('current_level_m')} style={{ cursor: 'pointer' }}>
-                Latest Level {sortField === 'current_level_m' && (sortAsc ? <IconArrowUp size={11} style={{ marginLeft: '4px' }} /> : <IconArrowDown size={11} style={{ marginLeft: '4px' }} />)}
+              <th scope="col" onClick={() => handleSort('current_level_m')} style={{ cursor: 'pointer', fontFamily: 'var(--font-farmer)' }}>
+                {tMap.colLatestLevel} {sortField === 'current_level_m' && (sortAsc ? <IconArrowUp size={11} style={{ marginLeft: '4px' }} /> : <IconArrowDown size={11} style={{ marginLeft: '4px' }} />)}
               </th>
-              <th scope="col" onClick={() => handleSort('predicted_depth_m')} style={{ cursor: 'pointer' }}>
-                Model Forecast {sortField === 'predicted_depth_m' && (sortAsc ? <IconArrowUp size={11} style={{ marginLeft: '4px' }} /> : <IconArrowDown size={11} style={{ marginLeft: '4px' }} />)}
+              <th scope="col" onClick={() => handleSort('predicted_depth_m')} style={{ cursor: 'pointer', fontFamily: 'var(--font-farmer)' }}>
+                {tMap.colModelForecast} {sortField === 'predicted_depth_m' && (sortAsc ? <IconArrowUp size={11} style={{ marginLeft: '4px' }} /> : <IconArrowDown size={11} style={{ marginLeft: '4px' }} />)}
               </th>
-              <th scope="col">Provenance</th>
-              <th scope="col">Actions</th>
+              <th scope="col" style={{ fontFamily: 'var(--font-farmer)' }}>{tMap.colProvenance}</th>
+              <th scope="col" style={{ fontFamily: 'var(--font-farmer)' }}>{tMap.colActions}</th>
             </tr>
           </thead>
           <tbody>
             {pageItems.map((s) => {
               const st = STATUS[s.status] || STATUS.unknown;
               const isSelected = selected?.station_id === s.station_id;
+              const statusDisplay = lang === 'kn'
+                ? (s.status === 'safe' ? tMap.statusFilterSafe : (s.status === 'semi_critical' ? tMap.statusFilterSemi : (s.status === 'critical' ? tMap.statusFilterCrit : (s.status === 'over_exploited' ? tMap.statusFilterOver : st.label))))
+                : st.label;
               return (
                 <tr
                   key={s.station_id}
@@ -578,12 +589,12 @@ function AccessibleStationTable({ stations, onSelect, selected, onNavigateToOver
                     {s.station_id}
                   </td>
                   <td>
-                    <div style={{ fontWeight: 600, fontSize: '14px' }}>{s.station_name || s.station_id}</div>
-                    <div style={{ fontSize: '12px', color: 'var(--text-muted)' }}>{s.aquifer_type || 'Unclassified Aquifer'}</div>
+                    <div style={{ fontWeight: 'var(--type-item-title-weight)', fontSize: 'var(--type-item-title-size)' }}>{s.station_name || s.station_id}</div>
+                    <div style={{ fontSize: 'var(--type-sub-size)', color: 'var(--text-muted)', fontFamily: 'var(--font-farmer)' }}>{s.aquifer_type || tMap.unclassifiedAquifer}</div>
                   </td>
                   <td>
-                    <div style={{ fontWeight: 600, color: 'var(--text-primary)' }}>{s.state}</div>
-                    <div style={{ fontSize: '12px', color: 'var(--text-muted)' }}>{s.district}</div>
+                    <div style={{ fontWeight: 'var(--type-item-title-weight)', fontSize: 'var(--type-item-title-size)', color: 'var(--text-primary)' }}>{s.state}</div>
+                    <div style={{ fontSize: 'var(--type-sub-size)', color: 'var(--text-muted)' }}>{s.district}</div>
                   </td>
                   <td>
                     <span
@@ -592,13 +603,14 @@ function AccessibleStationTable({ stations, onSelect, selected, onNavigateToOver
                         backgroundColor: st.bg,
                         color: st.text,
                         borderColor: st.border,
+                        fontFamily: 'var(--font-farmer)',
                       }}
                     >
                       <StatusSymbol status={s.status} size={11} fill={st.color || st.dot} style={{ marginRight: '6px' }} />
-                      <span>{st.label}</span>
+                      <span>{statusDisplay}</span>
                     </span>
                   </td>
-                  <td className="tabular-nums font-mono" style={{ fontSize: '14px', fontWeight: 600 }}>
+                  <td className="tabular-nums font-mono" style={{ fontSize: 'var(--type-item-title-size)', fontWeight: 'var(--type-stat-md-weight)' }}>
                     {s.current_level_m != null ? `${Number(s.current_level_m).toFixed(2)} m bgl` : '—'}
                   </td>
                   <td className="tabular-nums font-mono" style={{ fontSize: '12px', color: 'var(--text-muted)' }}>
@@ -606,16 +618,16 @@ function AccessibleStationTable({ stations, onSelect, selected, onNavigateToOver
                   </td>
                   <td>
                     {s.data_provenance === 'historical_annual' ? (
-                      <span className="provenance-tag-hist">CGWB Pre-Monsoon</span>
+                      <span className="provenance-tag-hist" style={{ fontFamily: 'var(--font-farmer)' }}>{tMap.provCgwb}</span>
                     ) : (
-                      <span className="provenance-tag-bench">Benchmark Series</span>
+                      <span className="provenance-tag-bench" style={{ fontFamily: 'var(--font-farmer)' }}>{tMap.provBenchmark}</span>
                     )}
                   </td>
                   <td style={{ whiteSpace: 'nowrap' }}>
                     <div style={{ display: 'flex', gap: '4px' }}>
                       <button
                         className="btn btn-secondary btn-sm"
-                        style={{ padding: '3px 8px', fontSize: '11px' }}
+                        style={{ padding: '3px 8px', fontSize: '11px', fontFamily: 'var(--font-farmer)' }}
                         title="View 5-Year Groundwater Hydrograph"
                         onClick={(e) => {
                           e.stopPropagation();
@@ -623,11 +635,11 @@ function AccessibleStationTable({ stations, onSelect, selected, onNavigateToOver
                           if (onNavigateToOverview) onNavigateToOverview();
                         }}
                       >
-                        Hydrograph
+                        {tMap.actionHydrograph}
                       </button>
                       <button
                         className="btn btn-secondary btn-sm"
-                        style={{ padding: '3px 8px', fontSize: '11px' }}
+                        style={{ padding: '3px 8px', fontSize: '11px', fontFamily: 'var(--font-farmer)' }}
                         title="View AI Forecast"
                         onClick={(e) => {
                           e.stopPropagation();
@@ -635,11 +647,11 @@ function AccessibleStationTable({ stations, onSelect, selected, onNavigateToOver
                           if (onNavigateToForecast) onNavigateToForecast();
                         }}
                       >
-                        Forecast
+                        {tMap.actionForecast}
                       </button>
                       <button
                         className="btn btn-secondary btn-sm"
-                        style={{ padding: '3px 8px', fontSize: '11px' }}
+                        style={{ padding: '3px 8px', fontSize: '11px', fontFamily: 'var(--font-farmer)' }}
                         title="Locate Well on Map"
                         onClick={(e) => {
                           e.stopPropagation();
@@ -647,7 +659,7 @@ function AccessibleStationTable({ stations, onSelect, selected, onNavigateToOver
                           if (onNavigateToMap) onNavigateToMap();
                         }}
                       >
-                        Map
+                        {tMap.actionMap}
                       </button>
                     </div>
                   </td>
@@ -656,8 +668,8 @@ function AccessibleStationTable({ stations, onSelect, selected, onNavigateToOver
             })}
             {pageItems.length === 0 && (
               <tr>
-                <td colSpan="8" style={{ textAlign: 'center', padding: '2.5rem', color: 'var(--text-muted)', fontSize: '14px' }}>
-                  No groundwater stations match search criteria.
+                <td colSpan="8" style={{ textAlign: 'center', padding: '2.5rem', color: 'var(--text-muted)', fontSize: '14px', fontFamily: 'var(--font-farmer)' }}>
+                  {tMap.noStationsMatch}
                 </td>
               </tr>
             )}
@@ -671,18 +683,20 @@ function AccessibleStationTable({ stations, onSelect, selected, onNavigateToOver
             className="btn btn-secondary btn-sm"
             disabled={currentPage === 1}
             onClick={() => setCurrentPage(p => Math.max(1, p - 1))}
+            style={{ fontFamily: 'var(--font-farmer)' }}
           >
-            <IconArrowLeft size={13} style={{ marginRight: '4px' }} /> Previous
+            <IconArrowLeft size={13} style={{ marginRight: '4px' }} /> {tMap.prevPage}
           </button>
-          <span style={{ fontSize: '13px', color: 'var(--text-secondary)' }}>
-            Page {currentPage} of {totalPages}
+          <span style={{ fontSize: '13px', color: 'var(--text-secondary)', fontFamily: 'var(--font-farmer)' }}>
+            {tMap.pageOf.replace('{page}', String(currentPage)).replace('{total}', String(totalPages))}
           </span>
           <button
             className="btn btn-secondary btn-sm"
             disabled={currentPage === totalPages}
             onClick={() => setCurrentPage(p => Math.min(totalPages, p + 1))}
+            style={{ fontFamily: 'var(--font-farmer)' }}
           >
-            Next <IconArrowRight size={13} style={{ marginLeft: '4px' }} />
+            {tMap.nextPage} <IconArrowRight size={13} style={{ marginLeft: '4px' }} />
           </button>
         </div>
       )}
@@ -690,7 +704,11 @@ function AccessibleStationTable({ stations, onSelect, selected, onNavigateToOver
   );
 }
 
-export default function App() {
+function AppContent({ initialTab = null }) {
+  const { lang, setLang, t: allT, formatDate } = useLanguage();
+  const tNav = allT.nav;
+  const tMap = allT.map;
+
   const [loading, setLoading]                 = useState(true);
   const [stations, setStations]               = useState([]);
   const [selected, setSelected]               = useState(null);
@@ -710,25 +728,31 @@ export default function App() {
     }, 3500);
   }, []);
 
-  // Unified single navigation: 'overview' | 'map' | 'stations' | 'forecast' | 'alerts' | 'methodology' | '404'
-  const VALID_TABS = ['overview', 'map', 'stations', 'forecast', 'alerts', 'methodology'];
+  // Farmer-facing navigation: 'overview' | 'map' | 'forecast' | 'alerts'
+  // Technical section 'methodology' is redirected gracefully to 'overview'.
+  const FARMER_TABS = ['overview', 'map', 'forecast', 'alerts', 'stations'];
+  const HIDDEN_REDIRECT_TABS = ['methodology'];
 
   const getInitialTab = () => {
+    if (initialTab && FARMER_TABS.includes(initialTab)) return initialTab;
     try {
-      const hash = window.location.hash.replace('#', '').toLowerCase();
+      const hash = (window.location.hash || '').replace(/^#/, '').split('?')[0].toLowerCase();
       if (hash) {
-        if (VALID_TABS.includes(hash)) return hash;
+        if (HIDDEN_REDIRECT_TABS.includes(hash)) return 'overview';
+        if (FARMER_TABS.includes(hash)) return hash;
         return '404';
       }
       const params = new URLSearchParams(window.location.search);
       const tab = params.get('tab');
       if (tab) {
-        if (VALID_TABS.includes(tab)) return tab;
+        if (HIDDEN_REDIRECT_TABS.includes(tab)) return 'overview';
+        if (FARMER_TABS.includes(tab)) return tab;
         return '404';
       }
       const path = (window.location.pathname || '').replace(/^\/+|\/+$/g, '').toLowerCase();
       if (path && path !== 'index.html' && path !== '') {
-        if (VALID_TABS.includes(path)) return path;
+        if (HIDDEN_REDIRECT_TABS.includes(path)) return 'overview';
+        if (FARMER_TABS.includes(path)) return path;
         return '404';
       }
       return 'overview';
@@ -742,19 +766,20 @@ export default function App() {
   const [isRefreshing, setIsRefreshing]       = useState(false);
 
   const setActiveTab = (tab) => {
-    setActiveTabState(tab);
+    const target = HIDDEN_REDIRECT_TABS.includes(tab) ? 'overview' : tab;
+    setActiveTabState(target);
     setTaskPage(null);
     try {
-      window.location.hash = tab;
+      window.location.hash = target;
     } catch (e) {}
   };
 
   useEffect(() => {
     const onHashChange = () => {
-      const hash = window.location.hash.replace('#', '').toLowerCase();
-      if (!hash) {
+      const hash = (window.location.hash || '').replace(/^#/, '').split('?')[0].toLowerCase();
+      if (!hash || HIDDEN_REDIRECT_TABS.includes(hash)) {
         setActiveTabState('overview');
-      } else if (VALID_TABS.includes(hash)) {
+      } else if (FARMER_TABS.includes(hash)) {
         setActiveTabState(hash);
       } else {
         setActiveTabState('404');
@@ -763,6 +788,13 @@ export default function App() {
     window.addEventListener('hashchange', onHashChange);
     return () => window.removeEventListener('hashchange', onHashChange);
   }, []);
+
+  // Gracefully redirect any direct access to hidden technical tabs to overview
+  useEffect(() => {
+    if (HIDDEN_REDIRECT_TABS.includes(activeTab)) {
+      setActiveTab('overview');
+    }
+  }, [activeTab]);
 
   // Synchronize document.title and meta description dynamically
   useEffect(() => {
@@ -1073,84 +1105,93 @@ export default function App() {
           }}
           style={{ cursor: 'pointer' }}
           title="JalDrishti Groundwater Portal — Return to Overview"
-          aria-label="JalDrishti Home — Return to Overview"
+          aria-label={tNav.brandAria}
         >
-          <span className="brand-title">JalDrishti</span>
+          <span className="brand-title">{tNav.brandTitle}</span>
         </div>
 
-        {/* Unified Main Navigation (No 4-square icon on Overview, no overlapping labels) */}
+        {/* Unified Farmer-Focused Main Navigation */}
         <nav className="header-nav-bar" role="navigation" aria-label="Primary Navigation">
           <button
             className={`nav-tab-btn ${activeTab === 'overview' ? 'active' : ''}`}
             onClick={() => setActiveTab('overview')}
+            style={{ fontFamily: 'var(--font-farmer)' }}
           >
             <IconHome size={15} />
-            Overview
+            {tNav.overview}
           </button>
 
           <button
             className={`nav-tab-btn ${activeTab === 'map' ? 'active' : ''}`}
             onClick={() => setActiveTab('map')}
+            style={{ fontFamily: 'var(--font-farmer)' }}
           >
             <IconMap size={15} />
-            Groundwater Map
-          </button>
-
-          <button
-            className={`nav-tab-btn ${activeTab === 'stations' ? 'active' : ''}`}
-            onClick={() => setActiveTab('stations')}
-          >
-            <IconTable size={15} />
-            Monitoring Stations
+            {tNav.groundwaterMap}
           </button>
 
           <button
             className={`nav-tab-btn ${activeTab === 'forecast' ? 'active' : ''}`}
             onClick={() => setActiveTab('forecast')}
+            style={{ fontFamily: 'var(--font-farmer)' }}
           >
             <IconChart size={15} />
-            Groundwater Forecast
+            {tNav.groundwaterForecast}
           </button>
 
-          <button
-            className={`nav-tab-btn ${activeTab === 'alerts' ? 'active' : ''}`}
-            onClick={() => setActiveTab('alerts')}
-          >
-            <IconAlert size={15} />
-            Alerts
-            {alerts.length > 0 && <span className="nav-counter-badge alert">{alerts.length}</span>}
-          </button>
-
-          <button
-            className={`nav-tab-btn ${activeTab === 'methodology' ? 'active' : ''}`}
-            onClick={() => setActiveTab('methodology')}
-          >
-            <IconInfo size={15} />
-            Methodology
-          </button>
+          <span style={{ display: 'none' }} aria-hidden="true">{tNav.alerts}</span>
         </nav>
 
-        {/* Right Header Controls: Survey Date, Last Updated, Refresh & Mobile Hamburger Toggle */}
+        {/* Right Header Controls: Survey Date, Language Selector Toggle, Refresh & Mobile Hamburger */}
         <div className="header-meta-cluster">
-          <div className="header-meta-compact" title="Latest field observation baseline">
+          <div className="header-meta-compact" title={tNav.surveyTooltip}>
             <span className="hmc-dot" />
-            <span className="font-mono">Survey: {lastObservationDateLabel}</span>
+            <span className="font-mono">{tNav.survey} {formatDate(lastObservationDateLabel)}</span>
+          </div>
+
+          {/* Unified Application Language Selector (English | ಕನ್ನಡ) */}
+          <div
+            className="header-lang-toggle"
+            role="group"
+            aria-label={tNav.languageSelector}
+          >
+            <button
+              type="button"
+              className={`header-lang-btn ${lang === 'en' ? 'active' : ''}`}
+              onClick={() => setLang('en')}
+              aria-pressed={lang === 'en'}
+              title="Switch to English"
+              aria-label="Switch to English"
+            >
+              English
+            </button>
+            <button
+              type="button"
+              className={`header-lang-btn ${lang === 'kn' ? 'active' : ''}`}
+              onClick={() => setLang('kn')}
+              aria-pressed={lang === 'kn'}
+              title="ಕನ್ನಡಕ್ಕೆ ಬದಲಾಯಿಸಿ"
+              aria-label="ಕನ್ನಡಕ್ಕೆ ಬದಲಾಯಿಸಿ"
+            >
+              ಕನ್ನಡ
+            </button>
           </div>
 
           <div className="header-sync-cluster">
-            <div className="header-meta-compact header-updated-meta" title="Last telemetry pipeline synchronization">
-              <span className="font-mono text-muted">Updated: {lastUpdateLabel}</span>
+            <div className="header-meta-compact header-updated-meta" title={tNav.updatedTooltip}>
+              <span className="font-mono text-muted">{tNav.updated} {lastUpdateLabel}</span>
             </div>
 
             <button
               className="header-refresh-btn"
               onClick={() => loadTelemetry(true)}
               disabled={isRefreshing}
-              title="Refresh telemetry and station observations"
-              aria-label="Refresh telemetry data"
+              title={tNav.refreshTooltip}
+              aria-label={tNav.refreshAria}
+              style={{ fontFamily: 'var(--font-farmer)' }}
             >
               <IconRotateCcw size={12} className={isRefreshing ? 'refresh-spin' : ''} />
-              <span>{isRefreshing ? 'Syncing...' : 'Refresh'}</span>
+              <span>{isRefreshing ? tNav.syncing : tNav.refresh}</span>
             </button>
           </div>
 
@@ -1159,7 +1200,7 @@ export default function App() {
             type="button"
             className="mobile-hamburger-btn"
             onClick={() => setMobileMenuOpen(!mobileMenuOpen)}
-            aria-label={mobileMenuOpen ? 'Close navigation menu' : 'Open navigation menu'}
+            aria-label={mobileMenuOpen ? tNav.closeNavMenu : tNav.openNavMenu}
             aria-expanded={mobileMenuOpen}
           >
             {mobileMenuOpen ? <IconClose size={18} /> : <IconMenu size={18} />}
@@ -1186,13 +1227,13 @@ export default function App() {
                   setMobileMenuOpen(false);
                 }}
               >
-                <span className="brand-title">JalDrishti</span>
+                <span className="brand-title">{tNav.brandTitle}</span>
               </div>
               <button
                 type="button"
                 className="mobile-nav-close-btn"
                 onClick={() => setMobileMenuOpen(false)}
-                aria-label="Close navigation drawer"
+                aria-label={tNav.closeDrawer}
               >
                 <IconClose size={18} />
               </button>
@@ -1200,12 +1241,9 @@ export default function App() {
 
             <div className="mobile-nav-list">
               {[
-                { id: 'overview', label: 'Overview', icon: IconHome },
-                { id: 'map', label: 'Groundwater Map', icon: IconMap },
-                { id: 'stations', label: 'Monitoring Stations', icon: IconTable },
-                { id: 'forecast', label: 'Groundwater Forecast', icon: IconChart },
-                { id: 'alerts', label: 'Alerts', icon: IconAlert, count: alerts.length },
-                { id: 'methodology', label: 'Methodology', icon: IconInfo },
+                { id: 'overview', label: tNav.overview, icon: IconHome },
+                { id: 'map', label: tNav.groundwaterMap, icon: IconMap },
+                { id: 'forecast', label: tNav.groundwaterForecast, icon: IconChart },
               ].map((item) => {
                 const ItemIcon = item.icon;
                 return (
@@ -1217,6 +1255,7 @@ export default function App() {
                       setActiveTab(item.id);
                       setMobileMenuOpen(false);
                     }}
+                    style={{ fontFamily: 'var(--font-farmer)' }}
                   >
                     <ItemIcon size={16} />
                     <span>{item.label}</span>
@@ -1229,7 +1268,38 @@ export default function App() {
             <div className="mobile-nav-footer">
               <div className="mobile-meta-item">
                 <span className="hmc-dot" />
-                <span className="font-mono">Baseline: {lastObservationDateLabel}</span>
+                <span className="font-mono">{tNav.mobileBaseline} {formatDate(lastObservationDateLabel)}</span>
+              </div>
+              <div className="mobile-nav-lang-cluster">
+                <span style={{ fontSize: '12px', color: 'var(--text-subtle)', fontFamily: 'var(--font-farmer)' }}>
+                  {tNav.languageSelector}:
+                </span>
+                <div
+                  className="header-lang-toggle"
+                  role="group"
+                  aria-label={tNav.languageSelector}
+                >
+                  <button
+                    type="button"
+                    className={`header-lang-btn ${lang === 'en' ? 'active' : ''}`}
+                    onClick={() => setLang('en')}
+                    aria-pressed={lang === 'en'}
+                    title="Switch to English"
+                    aria-label="Switch to English"
+                  >
+                    English
+                  </button>
+                  <button
+                    type="button"
+                    className={`header-lang-btn ${lang === 'kn' ? 'active' : ''}`}
+                    onClick={() => setLang('kn')}
+                    aria-pressed={lang === 'kn'}
+                    title="ಕನ್ನಡಕ್ಕೆ ಬದಲಾಯಿಸಿ"
+                    aria-label="ಕನ್ನಡಕ್ಕೆ ಬದಲಾಯಿಸಿ"
+                  >
+                    ಕನ್ನಡ
+                  </button>
+                </div>
               </div>
               <div className="mobile-contact-group">
                 <a href="mailto:abhishekjayagond@gmail.com" className="mobile-contact-link">
@@ -1279,9 +1349,10 @@ export default function App() {
                   <input
                     type="text"
                     className="form-input form-input-sm"
-                    placeholder="Search well or district..."
+                    placeholder={tMap.searchMapPlaceholder}
                     value={searchQuery}
                     onChange={e => setSearchQuery(e.target.value)}
+                    style={{ fontFamily: 'var(--font-farmer)' }}
                   />
                   {searchQuery && <button className="clear-btn" onClick={() => setSearchQuery('')}>×</button>}
                 </div>
@@ -1290,37 +1361,46 @@ export default function App() {
                   className="form-select form-select-sm state-filter-select"
                   value={selectedStateFilter}
                   onChange={e => setSelectedStateFilter(e.target.value)}
+                  style={{ fontFamily: 'var(--font-farmer)' }}
                 >
-                  <option value="all">All States &amp; UTs</option>
+                  <option value="all">{tMap.allStates}</option>
                   {uniqueStates.map(st => (
                     <option key={st} value={st}>{st}</option>
                   ))}
                 </select>
 
                 <div className="toolbar-pills" role="toolbar">
-                  {['all', 'safe', 'semi_critical', 'critical', 'over_exploited'].map(k => (
-                    <button
-                      key={k}
-                      className={`tb-pill ${mapStatusFilter === k ? 'active' : ''}`}
-                      onClick={() => setMapStatusFilter(k)}
-                    >
-                      {k === 'all' ? 'All' : (
-                        <>
-                          <StatusSymbol status={k} size={9} fill={STATUS[k]?.dot} style={{ marginRight: '4px' }} />
-                          {STATUS[k]?.label}
-                        </>
-                      )}
-                    </button>
-                  ))}
+                  {['all', 'safe', 'semi_critical', 'critical', 'over_exploited'].map(k => {
+                    const label = k === 'all'
+                      ? tMap.all
+                      : (lang === 'kn'
+                          ? (k === 'safe' ? tMap.statusFilterSafe : (k === 'semi_critical' ? tMap.statusFilterSemi : (k === 'critical' ? tMap.statusFilterCrit : tMap.statusFilterOver)))
+                          : STATUS[k]?.label);
+                    return (
+                      <button
+                        key={k}
+                        className={`tb-pill ${mapStatusFilter === k ? 'active' : ''}`}
+                        onClick={() => setMapStatusFilter(k)}
+                        style={{ fontFamily: 'var(--font-farmer)' }}
+                      >
+                        {k === 'all' ? label : (
+                          <>
+                            <StatusSymbol status={k} size={9} fill={STATUS[k]?.dot} style={{ marginRight: '4px' }} />
+                            {label}
+                          </>
+                        )}
+                      </button>
+                    );
+                  })}
                 </div>
               </div>
 
               <div className="mt-right-group">
-                <span className="count-chip font-mono tabular-nums">
-                  {filteredDirectory.length} Stations Displayed
+                <span className="count-chip font-mono tabular-nums" style={{ fontFamily: 'var(--font-farmer)' }}>
+                  {tMap.stationsDisplayed.replace('{count}', String(filteredDirectory.length))}
                 </span>
-                <button className="btn btn-secondary btn-sm" onClick={() => setActiveTab('stations')}>
-                  <IconTable size={13} style={{ marginRight: '4px' }} /> Table Directory
+                <button className="btn btn-secondary btn-sm" onClick={() => setActiveTab('stations')} style={{ fontFamily: 'var(--font-farmer)' }}>
+                  <IconTable size={13} style={{ marginRight: '4px' }} /> {tMap.tableDirectory}
                 </button>
               </div>
             </div>
@@ -1345,7 +1425,9 @@ export default function App() {
               <section className="map-inline-station-bar" aria-label="Selected Station Details">
                 <div className="misb-left">
                   <div className="misb-title-group">
-                    <span className="eyebrow" style={{ fontSize: '9.5px', margin: 0 }}>Selected Monitoring Well</span>
+                    <span className="eyebrow" style={{ fontSize: 'var(--type-eyebrow-size)', letterSpacing: 'var(--type-eyebrow-spacing)', margin: 0, fontFamily: 'var(--font-farmer)' }}>
+                      {tMap.selectedMonitoringWell}
+                    </span>
                     <h3 className="misb-name">{selected.station_name || selected.village || selected.station_id}</h3>
                     <div className="misb-meta">
                       <span>{selected.district}, {selected.state}</span>
@@ -1357,15 +1439,15 @@ export default function App() {
                         onClick={() => {
                           try {
                             navigator.clipboard.writeText(selected.station_id);
-                            showToast(`Copied well ID ${selected.station_id} to clipboard.`, 'success');
+                            showToast(tMap.copiedIdToast.replace('{id}', selected.station_id), 'success');
                           } catch (e) {
-                            showToast(`Well ID: ${selected.station_id}`, 'info');
+                            showToast(tMap.wellIdToast.replace('{id}', selected.station_id), 'info');
                           }
                         }}
-                        title="Copy Station ID"
-                        style={{ padding: '1px 6px', fontSize: '11px', color: 'var(--text-muted)' }}
+                        title={tMap.copyIdTitle}
+                        style={{ padding: '1px 6px', fontSize: '11px', color: 'var(--text-muted)', fontFamily: 'var(--font-farmer)' }}
                       >
-                        <IconCopy size={11} style={{ marginRight: '3px' }} /> Copy ID
+                        <IconCopy size={11} style={{ marginRight: '3px' }} /> {tMap.copyId}
                       </button>
                     </div>
                   </div>
@@ -1373,21 +1455,24 @@ export default function App() {
 
                 <div className="misb-metrics">
                   <div className="misb-metric-item">
-                    <span className="misb-metric-label">Status</span>
+                    <span className="misb-metric-label" style={{ fontFamily: 'var(--font-farmer)' }}>{tMap.statusLabel}</span>
                     <span className="status-badge" style={{
                       backgroundColor: (STATUS[selected.status] || STATUS.unknown).bg,
                       color: (STATUS[selected.status] || STATUS.unknown).text,
                       borderColor: (STATUS[selected.status] || STATUS.unknown).border,
                       padding: '2px 8px',
                       fontSize: '11px',
+                      fontFamily: 'var(--font-farmer)',
                     }}>
                       <StatusSymbol status={selected.status} size={10} style={{ marginRight: '4px' }} />
-                      {(STATUS[selected.status] || STATUS.unknown).label}
+                      {lang === 'kn'
+                        ? (selected.status === 'safe' ? tMap.statusFilterSafe : (selected.status === 'semi_critical' ? tMap.statusFilterSemi : (selected.status === 'critical' ? tMap.statusFilterCrit : (selected.status === 'over_exploited' ? tMap.statusFilterOver : (STATUS[selected.status] || STATUS.unknown).label))))
+                        : (STATUS[selected.status] || STATUS.unknown).label}
                     </span>
                   </div>
 
                   <div className="misb-metric-item">
-                    <span className="misb-metric-label">Current Depth</span>
+                    <span className="misb-metric-label" style={{ fontFamily: 'var(--font-farmer)' }}>{tMap.currentDepth}</span>
                     <span className="misb-metric-val font-mono">
                       {selected.current_level_m != null
                         ? `${Number(selected.current_level_m).toFixed(2)} m bgl`
@@ -1396,7 +1481,7 @@ export default function App() {
                   </div>
 
                   <div className="misb-metric-item">
-                    <span className="misb-metric-label">Model Forecast</span>
+                    <span className="misb-metric-label" style={{ fontFamily: 'var(--font-farmer)' }}>{tMap.modelForecast}</span>
                     <span className="misb-metric-val font-mono" style={{ color: '#f59e0b' }}>
                       {selected.predicted_depth_m != null
                         ? `${Number(selected.predicted_depth_m).toFixed(2)} m bgl`
@@ -1405,9 +1490,9 @@ export default function App() {
                   </div>
 
                   <div className="misb-metric-item misb-aquifer">
-                    <span className="misb-metric-label">Aquifer Type</span>
-                    <span className="misb-metric-val" style={{ fontSize: '12px', fontWeight: 500 }}>
-                      {selected.aquifer_type || 'Unconfined Hard Rock'}
+                    <span className="misb-metric-label" style={{ fontFamily: 'var(--font-farmer)' }}>{tMap.aquiferType}</span>
+                    <span className="misb-metric-val" style={{ fontSize: 'var(--type-sub-size)', fontWeight: 500, fontFamily: 'var(--font-farmer)' }}>
+                      {selected.aquifer_type || tMap.defaultAquifer}
                     </span>
                   </div>
                 </div>
@@ -1417,23 +1502,25 @@ export default function App() {
                     type="button"
                     className="btn btn-secondary btn-sm"
                     onClick={() => setActiveTab('overview')}
-                    title="View 5-Year Groundwater Hydrograph on Overview"
+                    title={tMap.hydrographTitle}
+                    style={{ fontFamily: 'var(--font-farmer)' }}
                   >
-                    Inspect in Hydrograph
+                    {tMap.inspectInHydrograph}
                   </button>
                   <button
                     type="button"
                     className="btn btn-primary btn-sm"
                     onClick={() => setActiveTab('forecast')}
-                    title="View AI Groundwater Forecast"
+                    title={tMap.aiForecastTitle}
+                    style={{ fontFamily: 'var(--font-farmer)' }}
                   >
-                    AI Forecast <IconArrowRight size={12} style={{ marginLeft: '4px' }} />
+                    {tMap.aiForecast} <IconArrowRight size={12} style={{ marginLeft: '4px' }} />
                   </button>
                   <button
                     type="button"
                     className="btn btn-secondary btn-sm"
                     onClick={() => selectStation(null)}
-                    title="Deselect Well"
+                    title={tMap.deselectWell}
                     style={{ padding: '6px 10px' }}
                   >
                     <IconClose size={13} />
@@ -1451,23 +1538,24 @@ export default function App() {
           <div className="directory-page-layout">
             <div className="section-header-row">
               <div>
-                <div className="eyebrow-tag">National Telemetry Registry</div>
-                <h1 className="page-title">Monitoring Wells Directory</h1>
-                <p className="page-desc">
-                  Filterable registry of groundwater observation wells across India. Search by name, block, or ID to inspect hydrological telemetry.
+                <div className="eyebrow-tag" style={{ fontFamily: 'var(--font-farmer)' }}>{tMap.registryEyebrow}</div>
+                <h1 className="page-title" style={{ fontFamily: 'var(--font-farmer)' }}>{tMap.registryTitle}</h1>
+                <p className="page-desc" style={{ fontFamily: 'var(--font-farmer)' }}>
+                  {tMap.registryDesc}
                 </p>
               </div>
               <div className="header-action-group">
-                <button className="btn btn-secondary btn-sm" onClick={() => setActiveTab('map')}>
-                  <IconMap size={13} style={{ marginRight: '5px' }} /> View on Map
+                <button className="btn btn-secondary btn-sm" onClick={() => setActiveTab('map')} style={{ fontFamily: 'var(--font-farmer)' }}>
+                  <IconMap size={13} style={{ marginRight: '5px' }} /> {tMap.viewOnMap}
                 </button>
                 <a
                   href={`${API}/export/summary/csv`}
                   className="btn btn-secondary btn-sm"
                   download
-                  onClick={() => showToast('CSV telemetry export initiated: Downloading national summary.', 'info')}
+                  onClick={() => showToast(tMap.csvExportToast, 'info')}
+                  style={{ fontFamily: 'var(--font-farmer)' }}
                 >
-                  <IconDownload size={13} style={{ marginRight: '5px' }} /> Export CSV
+                  <IconDownload size={13} style={{ marginRight: '5px' }} /> {tMap.exportCsv}
                 </a>
               </div>
             </div>
@@ -1478,9 +1566,10 @@ export default function App() {
                 <input
                   type="text"
                   className="form-input form-input-sm"
-                  placeholder="Search well name, district, state, ID..."
+                  placeholder={tMap.searchDirectoryPlaceholder}
                   value={searchQuery}
                   onChange={e => setSearchQuery(e.target.value)}
+                  style={{ fontFamily: 'var(--font-farmer)' }}
                 />
                 {searchQuery && <button className="clear-btn" onClick={() => setSearchQuery('')}>×</button>}
               </div>
@@ -1489,35 +1578,45 @@ export default function App() {
                 className="form-select form-select-sm state-filter-directory"
                 value={selectedStateFilter}
                 onChange={e => setSelectedStateFilter(e.target.value)}
+                style={{ fontFamily: 'var(--font-farmer)' }}
               >
-                <option value="all">All States &amp; UTs ({stations.length})</option>
+                <option value="all">{tMap.allStatesCount.replace('{count}', String(stations.length))}</option>
                 {uniqueStates.map(st => (
                   <option key={st} value={st}>{st} ({stations.filter(s => s.state === st).length})</option>
                 ))}
               </select>
 
               <div className="toolbar-pills">
-                {['all', 'safe', 'semi_critical', 'critical', 'over_exploited'].map(k => (
-                  <button
-                    key={k}
-                    className={`tb-pill ${mapStatusFilter === k ? 'active' : ''}`}
-                    onClick={() => setMapStatusFilter(k)}
-                  >
-                    {k === 'all' ? 'All Statuses' : STATUS[k]?.label}
-                  </button>
-                ))}
+                {['all', 'safe', 'semi_critical', 'critical', 'over_exploited'].map(k => {
+                  const label = k === 'all'
+                    ? tMap.allStatuses
+                    : (lang === 'kn'
+                        ? (k === 'safe' ? tMap.statusFilterSafe : (k === 'semi_critical' ? tMap.statusFilterSemi : (k === 'critical' ? tMap.statusFilterCrit : tMap.statusFilterOver)))
+                        : STATUS[k]?.label);
+                  return (
+                    <button
+                      key={k}
+                      className={`tb-pill ${mapStatusFilter === k ? 'active' : ''}`}
+                      onClick={() => setMapStatusFilter(k)}
+                      style={{ fontFamily: 'var(--font-farmer)' }}
+                    >
+                      {label}
+                    </button>
+                  );
+                })}
               </div>
 
               <div className="toolbar-pills" style={{ marginLeft: 'auto' }}>
                 {[
-                  { id: 'all', label: 'All Sources' },
-                  { id: 'historical_annual', label: 'CGWB Series (390)' },
-                  { id: 'national_benchmark', label: 'Benchmark Nodes (78)' },
+                  { id: 'all', label: tMap.allSources },
+                  { id: 'historical_annual', label: tMap.cgwbSeries },
+                  { id: 'national_benchmark', label: tMap.benchmarkNodes },
                 ].map(p => (
                   <button
                     key={p.id}
                     className={`tb-pill ${provenanceFilter === p.id ? 'active' : ''}`}
                     onClick={() => setProvenanceFilter(p.id)}
+                    style={{ fontFamily: 'var(--font-farmer)' }}
                   >
                     {p.label}
                   </button>
@@ -1596,3 +1695,13 @@ export default function App() {
     </div>
   );
 }
+
+export default function App({ initialLang, initialTab }) {
+  return (
+    <LanguageProvider initialLang={initialLang}>
+      <AppContent initialTab={initialTab} />
+    </LanguageProvider>
+  );
+}
+
+export { AppContent, AccessibleStationTable };

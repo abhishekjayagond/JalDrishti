@@ -1,15 +1,42 @@
 import React, { useState, useMemo } from 'react';
 import GroundwaterHistoryChart from './GroundwaterHistoryChart';
+import { useLanguage } from './LanguageContext';
 import {
   IconSearch,
   IconMap,
-  IconTable,
   IconChart,
   IconArrowRight,
   IconInfo,
   IconClose,
+  IconCompass,
+  IconRotateCcw,
+  IconCheck,
   StatusSymbol
 } from './icons';
+
+/**
+ * Calculates great-circle distance between two coordinates in kilometers using Haversine formula.
+ * Returns null if any coordinate is missing or invalid.
+ */
+export function calculateDistanceKm(lat1, lon1, lat2, lon2) {
+  if (lat1 == null || lon1 == null || lat2 == null || lon2 == null) return null;
+  const nLat1 = Number(lat1);
+  const nLon1 = Number(lon1);
+  const nLat2 = Number(lat2);
+  const nLon2 = Number(lon2);
+  if (!Number.isFinite(nLat1) || !Number.isFinite(nLon1) || !Number.isFinite(nLat2) || !Number.isFinite(nLon2)) return null;
+
+  const R = 6371; // Earth's mean radius in km
+  const dLat = (nLat2 - nLat1) * (Math.PI / 180);
+  const dLon = (nLon2 - nLon1) * (Math.PI / 180);
+  const a =
+    Math.sin(dLat / 2) * Math.sin(dLat / 2) +
+    Math.cos(nLat1 * (Math.PI / 180)) * Math.cos(nLat2 * (Math.PI / 180)) *
+    Math.sin(dLon / 2) * Math.sin(dLon / 2);
+  const c = 2 * Math.atan2(Math.sqrt(a), Math.sqrt(1 - a));
+  const dist = R * c;
+  return Number(dist.toFixed(1));
+}
 
 /**
  * Operational Groundwater Depth Distribution Chart
@@ -18,49 +45,49 @@ import {
  * - 8–15 m bgl (Moderate)
  * - 15–25 m bgl (Deep)
  * - Greater than 25 m bgl (Very Deep)
- *
- * NOTE: These are operational point-level screening bands, NOT official CGWB/GEC-2015 administrative categories.
  */
 function NationalAquiferDistributionChart({ stations = [], avgDepth = '5.75' }) {
   const [hoveredBracket, setHoveredBracket] = useState(null);
+  const { lang, t: allT } = useLanguage();
+  const t = allT.overview;
 
   const buckets = useMemo(() => {
     const list = [
       {
         id: 'band_0_8',
-        label: '0–8 m bgl',
-        badge: '0–8 m bgl',
-        category: 'Shallow Depth',
+        label: lang === 'kn' ? t.band0_8Label : '0–8 m bgl',
+        badge: lang === 'kn' ? t.band0_8Label : '0–8 m bgl',
+        category: t.band0_8Category,
         color: '#22c55e',
         count: 0,
-        desc: 'Water table within 8m bgl. Standard operational envelope.'
+        desc: t.band0_8Desc
       },
       {
         id: 'band_8_15',
-        label: '8–15 m bgl',
-        badge: '8–15 m bgl',
-        category: 'Moderate Depth',
+        label: lang === 'kn' ? t.band8_15Label : '8–15 m bgl',
+        badge: lang === 'kn' ? t.band8_15Label : '8–15 m bgl',
+        category: t.band8_15Category,
         color: '#f59e0b',
         count: 0,
-        desc: 'Water table 8–15m deep. Monitored seasonal extraction.'
+        desc: t.band8_15Desc
       },
       {
         id: 'band_15_25',
-        label: '15–25 m bgl',
-        badge: '15–25 m bgl',
-        category: 'Deep Water Table',
+        label: lang === 'kn' ? t.band15_25Label : '15–25 m bgl',
+        badge: lang === 'kn' ? t.band15_25Label : '15–25 m bgl',
+        category: t.band15_25Category,
         color: '#f97316',
         count: 0,
-        desc: 'Water table 15–25m deep. Elevated multi-year drawdown.'
+        desc: t.band15_25Desc
       },
       {
         id: 'band_gt_25',
-        label: 'Greater than 25 m bgl',
-        badge: '>25 m bgl',
-        category: 'Critical Depth Threshold',
+        label: lang === 'kn' ? t.bandGt25Label : 'Greater than 25 m bgl',
+        badge: lang === 'kn' ? '> 25 ಮೀ. ಬಿ.ಜಿ.ಎಲ್' : '>25 m bgl',
+        category: t.bandGt25Category,
         color: '#ef4444',
         count: 0,
-        desc: 'Water table deeper than 25m. High seasonal drying vulnerability.'
+        desc: t.bandGt25Desc
       },
     ];
 
@@ -78,234 +105,95 @@ function NationalAquiferDistributionChart({ stations = [], avgDepth = '5.75' }) 
       pctNum: (b.count / total) * 100,
       pct: ((b.count / total) * 100).toFixed(1),
     }));
-  }, [stations]);
+  }, [stations, lang, t]);
 
-  // SVG Chart Dimensions & Layout
-  const svgWidth = 740;
-  const svgHeight = 224;
-  const labelWidth = 160;       // Left margin for band labels
-  const barStartX = 175;        // Start X for horizontal bars
-  const barAreaWidth = 315;     // Width allocated for horizontal bars
-  const countAxisMax = 350;     // Scale axis up to 350 stations (covers max 304)
-  const barEndX = barStartX + barAreaWidth; // x = 490
-  const statsStartX = 510;      // Start X for value & percentage text
-  const rowPitch = 42;          // Distance between rows
-  const barH = 22;              // Bar height
-
-  // Scale function for horizontal bars
-  const scaleX = (cnt) => (Math.min(countAxisMax, Math.max(0, cnt)) / countAxisMax) * barAreaWidth;
-
-  const ticks = [0, 70, 140, 210, 280, 350];
+  const activeBucket = hoveredBracket ? buckets.find(b => b.id === hoveredBracket) : null;
 
   return (
-    <div className="national-distribution-chart-wrap">
-      {/* ── Heading, Scientific Subtext & Clean Structured Screening Metric ── */}
-      <div className="depth-dist-header">
-        <div className="depth-dist-title-group">
-          <span className="eyebrow">Point-Level Surveillance</span>
-          <h2 className="depth-dist-heading">
-            Operational Groundwater Depth Distribution
+    <div style={{ position: 'relative', width: '100%' }}>
+      <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', marginBottom: '8px', flexWrap: 'wrap', gap: '8px' }}>
+        <div>
+          <span className="eyebrow" style={{ fontSize: '11px', margin: 0 }}>{t.depthScreeningEyebrow}</span>
+          <h2 style={{ fontSize: '16px', fontWeight: 700, color: 'var(--color-neutral)', margin: '2px 0 0 0', letterSpacing: '-0.01em', fontFamily: 'var(--font-farmer)' }}>
+            {t.depthDistributionTitle}
           </h2>
-          <p className="depth-dist-subtext">
-            These are point-level groundwater depth screening bands, not official CGWB/GEC-2015 administrative assessment categories.
-          </p>
         </div>
-
-        {/* Clean Structured Screening Metric Card (Requirement 2) */}
-        <div className="screening-metric-card" role="region" aria-label="Groundwater Screening Metric">
-          <div className="sm-badge">Screening Metric</div>
-          <div className="sm-primary-row">
-            <span className="sm-metric-label">Mean Depth</span>
-            <div className="sm-value-cluster">
-              <span className="sm-value font-mono">{avgDepth || '5.75'}</span>
-              <span className="sm-unit font-mono">m bgl</span>
-            </div>
-          </div>
-          <div className="sm-supporting-info">
-            <span className="sm-dot" />
-            <span className="sm-count">390 evaluated field stations</span>
-          </div>
+        <div style={{ display: 'flex', alignItems: 'center', gap: '6px', fontSize: '12px', color: 'var(--text-subtle)' }}>
+          <span className="hmc-dot" />
+          <span className="font-mono">{t.monitoredWellsCount.replace('{count}', String(stations.length))}</span>
         </div>
       </div>
 
-      {/* ── Properly Spaced Horizontal Bar Chart (No Dashed Mean Depth Line) ── */}
-      <div className="depth-chart-svg-container">
-        <svg
-          viewBox={`0 0 ${svgWidth} ${svgHeight}`}
-          className="depth-distribution-svg"
-          preserveAspectRatio="xMidYMid meet"
-          role="img"
-          aria-label="Horizontal bar chart showing operational groundwater depth distribution across 4 depth bands"
-        >
-          {/* Subtle Vertical Gridlines & Ticks */}
-          {ticks.map((tickVal) => {
-            const tx = barStartX + scaleX(tickVal);
-            return (
-              <g key={tickVal} className="depth-grid-tick">
-                <line
-                  x1={tx}
-                  y1={12}
-                  x2={tx}
-                  y2={170}
-                  stroke="var(--color-border)"
-                  strokeWidth="0.75"
-                  strokeDasharray={tickVal === 0 ? 'none' : '3 3'}
-                  opacity={tickVal === 0 ? 0.9 : 0.45}
-                />
-                <text
-                  x={tx}
-                  y={186}
-                  textAnchor="middle"
-                  fontSize="10"
-                  fill="var(--text-subtle)"
-                  fontFamily="var(--font-mono)"
-                >
-                  {tickVal}
-                </text>
-              </g>
-            );
-          })}
-
-          {/* X Axis Bottom Label */}
-          <text
-            x={barStartX + barAreaWidth / 2}
-            y={206}
-            textAnchor="middle"
-            fontSize="10"
-            fill="var(--text-muted)"
-            fontFamily="var(--font-interface)"
-            fontWeight="500"
-          >
-            Monitoring Station Count (Axis Scale: 0–350)
-          </text>
-
-          {/* Four Clearly Separated Horizontal Rows */}
-          {buckets.map((b, idx) => {
-            const rowY = 16 + idx * rowPitch;
-            const centerY = rowY + barH / 2;
-            const barW = Math.max(b.count > 0 ? 4 : 0, scaleX(b.count));
-            const isHovered = hoveredBracket === b.id;
-
-            return (
-              <g
-                key={b.id}
-                onMouseEnter={() => setHoveredBracket(b.id)}
-                onMouseLeave={() => setHoveredBracket(null)}
-                style={{ cursor: 'pointer' }}
-                className="depth-bar-row"
-              >
-                {/* Row Hover Background Strip */}
-                <rect
-                  x="6"
-                  y={rowY - 4}
-                  width={svgWidth - 12}
-                  height={barH + 8}
-                  rx="4"
-                  fill={isHovered ? 'rgba(55, 65, 81, 0.20)' : 'transparent'}
-                  style={{ transition: 'fill 0.15s ease' }}
-                />
-
-                {/* Left Side: Category Label - Vertically Centered */}
-                <text
-                  x={labelWidth}
-                  y={centerY}
-                  textAnchor="end"
-                  dominantBaseline="central"
-                  fontSize="12"
-                  fontWeight="600"
-                  fill={isHovered ? 'var(--color-primary)' : 'var(--color-secondary)'}
-                  fontFamily="var(--font-interface)"
-                >
-                  {b.label}
-                </text>
-
-                {/* Horizontal Bar Track */}
-                <rect
-                  x={barStartX}
-                  y={rowY}
-                  width={barAreaWidth}
-                  height={barH}
-                  rx="4"
-                  fill="rgba(55, 65, 81, 0.22)"
-                  stroke="var(--color-border)"
-                  strokeWidth="0.5"
-                />
-
-                {/* Proportional Colored Bar Fill */}
-                <rect
-                  x={barStartX}
-                  y={rowY}
-                  width={barW}
-                  height={barH}
-                  rx="4"
-                  fill={b.color}
-                  opacity={isHovered ? 1 : 0.88}
-                />
-
-                {/* Right Side: Clearly Visible Count & Exact Percentage (Never clipped) */}
-                <text
-                  x={statsStartX}
-                  y={centerY}
-                  textAnchor="start"
-                  dominantBaseline="central"
-                  fontSize="12"
-                  fontWeight="600"
-                  fill="var(--color-primary)"
-                  fontFamily="var(--font-mono)"
-                >
-                  {b.count} stations <tspan fill="var(--text-muted)" fontWeight="400">({b.pct}%)</tspan>
-                </text>
-              </g>
-            );
-          })}
-        </svg>
+      <div style={{ fontSize: '12px', color: 'var(--text-muted)', marginBottom: '14px', lineHeight: 1.4, fontFamily: 'var(--font-farmer)' }}>
+        {t.depthDistributionSubtitle}
       </div>
 
-      {/* ── Disclosed Dataset Composition Footnote ── */}
-      <div className="depth-dist-disclosure">
-        <span className="disclosure-dot" />
-        <span>
-          Dataset comprises 468 monitoring stations: 390 verified CGWB observation stations in Karnataka and 78 nationwide benchmark reference nodes. Operational screening bands evaluate point-level telemetry depths only and do not replace official administrative GEC-2015 assessment units.
-        </span>
-      </div>
-
-      {/* ── Four Operational Depth Screening Cards ── */}
-      <div className="depth-bracket-grid">
+      {/* Distribution Stack Bar */}
+      <div
+        style={{
+          display: 'flex',
+          height: '24px',
+          borderRadius: 'var(--radius-sm)',
+          overflow: 'hidden',
+          background: 'var(--bg-card-alt)',
+          border: '1px solid var(--color-border)',
+          marginBottom: '12px',
+        }}
+        role="progressbar"
+        aria-label="Aquifer Depth Distribution"
+      >
         {buckets.map(b => (
           <div
             key={b.id}
             onMouseEnter={() => setHoveredBracket(b.id)}
             onMouseLeave={() => setHoveredBracket(null)}
-            className={`depth-bracket-card ${hoveredBracket === b.id ? 'active' : ''}`}
+            style={{
+              width: `${b.pctNum}%`,
+              background: b.color,
+              transition: 'opacity 0.15s ease',
+              opacity: hoveredBracket && hoveredBracket !== b.id ? 0.4 : 0.95,
+              cursor: 'pointer',
+            }}
+            title={`${b.label}: ${b.count} stations (${b.pct}%)`}
+          />
+        ))}
+      </div>
+
+      {/* Grid of Depth Bands */}
+      <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(130px, 1fr))', gap: '10px' }}>
+        {buckets.map(b => (
+          <div
+            key={b.id}
+            onMouseEnter={() => setHoveredBracket(b.id)}
+            onMouseLeave={() => setHoveredBracket(null)}
+            style={{
+              background: 'var(--bg-card-alt)',
+              border: `1px solid ${hoveredBracket === b.id ? b.color : 'var(--color-border)'}`,
+              borderRadius: 'var(--radius-md)',
+              padding: '8px 10px',
+              cursor: 'pointer',
+              transition: 'border-color 0.15s ease',
+            }}
           >
-            <div className="dbc-header">
-              <span className="dbc-badge" style={{ color: b.color, borderColor: `${b.color}40`, background: `${b.color}15` }}>
-                {b.badge || b.label}
-              </span>
-              <span className="font-mono dbc-pct">
-                {b.pct}%
-              </span>
+            <div style={{ display: 'flex', alignItems: 'center', gap: '6px', marginBottom: '2px' }}>
+              <span style={{ width: '8px', height: '8px', borderRadius: '50%', background: b.color, display: 'inline-block' }} />
+              <span className="font-mono" style={{ fontSize: '11px', fontWeight: 600, color: 'var(--color-neutral)' }}>{b.label}</span>
             </div>
-            <div className="dbc-count font-mono">
-              {b.count} Stations
-            </div>
-            <div className="dbc-desc">
-              {b.desc}
+            <div style={{ fontSize: '15px', fontWeight: 700, color: 'var(--color-neutral)' }} className="font-mono">
+              {b.count} <span style={{ fontSize: '11px', fontWeight: 400, color: 'var(--color-muted)' }}>({b.pct}%)</span>
             </div>
           </div>
         ))}
       </div>
+
+      {activeBucket && (
+        <div style={{ marginTop: '10px', fontSize: '12px', color: 'var(--color-muted)', background: 'var(--bg-card-alt)', padding: '8px 12px', borderRadius: 'var(--radius-md)', border: '1px solid var(--color-border)', fontFamily: 'var(--font-sans)' }}>
+          <strong style={{ color: activeBucket.color }}>{activeBucket.category}:</strong> {activeBucket.desc}
+        </div>
+      )}
     </div>
   );
 }
-
-const STATUS_CONFIG = {
-  safe:           { label: '0–8 m bgl',            dot: '#22c55e', color: '#22c55e' },
-  semi_critical:  { label: '8–15 m bgl',           dot: '#f59e0b', color: '#f59e0b' },
-  critical:       { label: '15–25 m bgl',          dot: '#f97316', color: '#f97316' },
-  over_exploited: { label: 'Greater than 25 m bgl', dot: '#ef4444', color: '#ef4444' },
-  unavailable:    { label: 'Unavailable',          dot: '#6b7280', color: '#6b7280' },
-};
 
 export default function UnifiedOverview({
   stations = [],
@@ -319,11 +207,18 @@ export default function UnifiedOverview({
   lastObservationDate = 'May 2025',
   onToast = null,
 }) {
+  const { lang, t: allT, formatDate } = useLanguage();
+  const t = allT.overview;
+
   const [selectedState, setSelectedState]       = useState('');
   const [selectedDistrict, setSelectedDistrict] = useState('');
   const [searchTerm, setSearchTerm]             = useState('');
+  const [userLocation, setUserLocation]         = useState(null);
+  const [locating, setLocating]                 = useState(false);
+  const [locationError, setLocationError]       = useState(null);
+  const [displayLimit, setDisplayLimit]         = useState(8);
 
-  // Extract available states and districts from stations list with counts
+  // Available states and districts from stations list with counts
   const stateOptions = useMemo(() => {
     const map = new Map();
     stations.forEach(s => {
@@ -344,7 +239,46 @@ export default function UnifiedOverview({
     return Array.from(map.entries()).sort((a, b) => a[0].localeCompare(b[0]));
   }, [stations, selectedState]);
 
-  // Filtered station candidates
+  // Handle optional user location detection
+  const handleUseLocation = () => {
+    if (!navigator.geolocation) {
+      setLocationError(t.locationNotSupported);
+      return;
+    }
+    setLocating(true);
+    setLocationError(null);
+    navigator.geolocation.getCurrentPosition(
+      (pos) => {
+        setLocating(false);
+        setUserLocation({
+          lat: pos.coords.latitude,
+          lon: pos.coords.longitude,
+        });
+        setLocationError(null);
+        if (onToast) onToast(t.locationDetectedToast, 'success');
+      },
+      (err) => {
+        setLocating(false);
+        let msg = t.locationPermissionNotGranted;
+        if (err.code === 1) {
+          msg = t.locationPermissionDenied;
+        } else if (err.code === 2) {
+          msg = t.locationUnavailable;
+        } else if (err.code === 3) {
+          msg = t.locationTimeout;
+        }
+        setLocationError(msg);
+      },
+      { timeout: 8000, enableHighAccuracy: false }
+    );
+  };
+
+  const handleClearLocation = () => {
+    setUserLocation(null);
+    setLocationError(null);
+  };
+
+  // Filter and sort station candidates
   const filteredStations = useMemo(() => {
     let list = stations;
     if (selectedState) {
@@ -363,53 +297,77 @@ export default function UnifiedOverview({
         (s.station_id && s.station_id.toLowerCase().includes(q))
       );
     }
+
+    // Sort by proximity when user location is available
+    if (userLocation) {
+      list = [...list].sort((a, b) => {
+        const da = calculateDistanceKm(userLocation.lat, userLocation.lon, a.latitude, a.longitude);
+        const db = calculateDistanceKm(userLocation.lat, userLocation.lon, b.latitude, b.longitude);
+        if (da === null) return 1;
+        if (db === null) return -1;
+        return da - db;
+      });
+    }
+
     return list;
-  }, [stations, selectedState, selectedDistrict, searchTerm]);
+  }, [stations, selectedState, selectedDistrict, searchTerm, userLocation]);
 
   // Plain status mapping
   const getPlainStatus = (station) => {
-    if (!station) return { title: 'Unknown', desc: 'No observation data available.', color: '#6b7280', badge: 'Unknown', badgeClass: 'badge-unknown', statusKey: 'unknown' };
-    const level = station.current_level_m ?? station.latest_water_level_m ?? (station.well_depth_m ? station.well_depth_m * 0.45 : 10.97);
+    if (!station) return { title: 'Unknown', desc: t.noHistoricalObs, color: '#6b7280', badge: t.unavailable, badgeClass: 'badge-unknown', statusKey: 'unknown' };
+    const rawLevel = station.current_level_m ?? station.latest_water_level_m;
+    if (rawLevel == null || !Number.isFinite(Number(rawLevel))) {
+      return {
+        level: t.depthUnavailable,
+        color: '#6b7280',
+        badge: t.unavailable,
+        badgeClass: 'badge-unknown',
+        statusKey: 'unavailable',
+        summary: t.noHistoricalObs,
+        recommendation: t.measuredDepthNotAvail,
+      };
+    }
+    const level = Number(rawLevel);
 
     if (level < 8.0) {
       return {
-        level: '0–8 m bgl (Shallow)',
+        level: lang === 'kn' ? '< 8 ಮೀ. ಬಿ.ಜಿ.ಎಲ್' : '< 8 m bgl',
         color: '#22c55e',
-        badge: '0–8 m bgl',
+        badge: lang === 'kn' ? '< 8 ಮೀ' : '< 8 m bgl',
         badgeClass: 'badge-safe',
         statusKey: 'safe',
-        summary: 'Groundwater is within 8 metres of ground level. Shallow tubewells operate with adequate seasonal replenishment.',
-        recommendation: 'Point-level screening: Standard operational envelope. Maintain seasonal monitoring protocol.'
+        summary: t.shallowSummary,
+        recommendation: lang === 'kn' ? 'ಅಂತರ್ಜಲ ಮಟ್ಟವು ನೆಲದ ಮೇಲ್ಮೈಯಿಂದ 8 ಮೀಟರ್ ಒಳಗಿದೆ.' : 'Measured water level is within 8 metres below ground level.'
       };
     } else if (level < 15.0) {
       return {
-        level: '8–15 m bgl (Moderate)',
+        level: lang === 'kn' ? '8–15 ಮೀ. ಬಿ.ಜಿ.ಎಲ್' : '8–15 m bgl',
         color: '#f59e0b',
-        badge: '8–15 m bgl',
+        badge: lang === 'kn' ? '8–15 ಮೀ' : '8–15 m bgl',
         badgeClass: 'badge-semi',
         statusKey: 'semi_critical',
-        summary: 'Groundwater is between 8 and 15 metres deep. Seasonal extraction approaches annual natural recharge envelope.',
-        recommendation: 'Point-level screening: Monitored seasonal extraction. Micro-irrigation recommended for rabi cropping.'
+        summary: t.moderateSummary,
+        recommendation: lang === 'kn' ? 'ಅಂತರ್ಜಲ ಮಟ್ಟವು ನೆಲದ ಮೇಲ್ಮೈಯಿಂದ 8 ರಿಂದ 15 ಮೀಟರ್ ಆಳದಲ್ಲಿದೆ.' : 'Measured water level is between 8 and 15 metres below ground level.'
       };
     } else if (level <= 25.0) {
       return {
-        level: '15–25 m bgl (Deep)',
+        level: lang === 'kn' ? '15–25 ಮೀ. ಬಿ.ಜಿ.ಎಲ್' : '15–25 m bgl',
         color: '#f97316',
-        badge: '15–25 m bgl',
+        badge: lang === 'kn' ? '15–25 ಮೀ' : '15–25 m bgl',
         badgeClass: 'badge-crit',
         statusKey: 'critical',
-        summary: 'Groundwater is between 15 and 25 metres deep. Multi-year extraction deficits registered in this formation.',
-        recommendation: 'Point-level screening: Strict water budget required. Restrict water-intensive cropping; construct percolation tanks.'
+        summary: t.deepSummary,
+        recommendation: lang === 'kn' ? 'ಅಂತರ್ಜಲ ಮಟ್ಟವು ನೆಲದ ಮೇಲ್ಮೈಯಿಂದ 15 ರಿಂದ 25 ಮೀಟರ್ ಆಳದಲ್ಲಿದೆ.' : 'Measured water level is between 15 and 25 metres below ground level.'
       };
     } else {
       return {
-        level: 'Greater than 25 m bgl (Very Deep)',
+        level: lang === 'kn' ? '> 25 ಮೀ. ಬಿ.ಜಿ.ಎಲ್' : '> 25 m bgl',
         color: '#ef4444',
-        badge: '> 25 m bgl',
+        badge: lang === 'kn' ? '> 25 ಮೀ' : '> 25 m bgl',
         badgeClass: 'badge-over',
         statusKey: 'over_exploited',
-        summary: 'Groundwater is deeper than 25 metres below ground level. High risk of seasonal well drying during pre-monsoon months.',
-        recommendation: 'Point-level screening: Deep drawdown threshold exceeded. Managed artificial recharge recommended.'
+        summary: t.criticalSummary,
+        recommendation: lang === 'kn' ? 'ಅಂತರ್ಜಲ ಮಟ್ಟವು ನೆಲದ ಮೇಲ್ಮೈಯಿಂದ 25 ಮೀಟರ್‌ಗಿಂತ ಹೆಚ್ಚು ಆಳದಲ್ಲಿದೆ.' : 'Measured water level is deeper than 25 metres below ground level.'
       };
     }
   };
@@ -419,16 +377,10 @@ export default function UnifiedOverview({
     ? Number(selectedStation.current_level_m).toFixed(2)
     : (selectedStation?.latest_water_level_m != null
       ? Number(selectedStation.latest_water_level_m).toFixed(2)
-      : '10.97');
+      : null);
 
-  // Total stations and verified dataset composition breakdown
   const totalStations = stations.length;
-  const verifiedCount = useMemo(() => {
-    return stations.filter(s => s.data_provenance === 'historical_annual').length;
-  }, [stations]);
-  const benchmarkCount = totalStations - verifiedCount;
 
-  // Depth-distribution calculation across all monitoring stations
   const depthScreeningSummary = useMemo(() => {
     let band0_8 = 0;
     let band8_15 = 0;
@@ -458,7 +410,6 @@ export default function UnifiedOverview({
     };
   }, [stations]);
 
-  // Evaluated station count for the AI prediction model
   const evaluatedCount = useMemo(() => {
     return stations.filter(s => s.predicted_depth_m != null && Number.isFinite(Number(s.predicted_depth_m))).length;
   }, [stations]);
@@ -471,74 +422,303 @@ export default function UnifiedOverview({
   }, [stations]);
 
   return (
-    <div className="as-section font-sans">
-      {/* ── 1. Contextual Header: Selected Well or National Summary ── */}
-      {selectedStation ? (
-        <div className="as-card" style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', flexWrap: 'wrap', gap: '16px' }}>
-          <div>
-            <div style={{ display: 'flex', alignItems: 'center', gap: '8px', marginBottom: '4px' }}>
-              <span className="eyebrow" style={{ margin: 0 }}>Selected Observation Node</span>
-              {selectedStation.data_provenance === 'historical_annual' ? (
-                <span className="provenance-tag-hist">Verified CGWB Karnataka Series</span>
-              ) : (
-                <span className="provenance-tag-bench">National Benchmark Node</span>
-              )}
-            </div>
-            <h1 style={{ fontSize: '20px', fontWeight: 700, color: 'var(--color-primary)', margin: 0 }}>
-              {selectedStation.station_name || selectedStation.village || 'Monitoring Station'}
-            </h1>
-            <div style={{ fontSize: '13px', color: 'var(--text-muted)', marginTop: '2px' }}>
-              {selectedStation.block || 'Block'}, {selectedStation.district || 'District'}, {selectedStation.state || 'State'} · ID: <code className="font-mono">{selectedStation.station_id}</code>
-            </div>
-          </div>
+    <div className="as-section font-sans" style={{ maxWidth: '1240px', margin: '0 auto', display: 'flex', flexDirection: 'column', gap: '20px' }}>
 
-          <div style={{ display: 'flex', alignItems: 'center', flexWrap: 'wrap', gap: '8px' }}>
-            <button
-              className="btn btn-secondary btn-sm"
-              onClick={() => {
-                onSelectStation(null);
-                if (onToast) onToast('Cleared well selection. Returned to national overview.', 'info');
-              }}
-              title="Return to National Overview"
-            >
-              <IconClose size={12} style={{ marginRight: '4px' }} /> Return to National Overview
-            </button>
-            <button
-              className="btn btn-secondary btn-sm"
-              onClick={() => onNavigate('map')}
-            >
-              <IconMap size={13} style={{ marginRight: '4px' }} /> Locate on Map
-            </button>
-            <button
-              className="btn btn-primary btn-sm"
-              onClick={() => onNavigate('forecast')}
-            >
-              <IconChart size={13} style={{ marginRight: '4px' }} /> AI Forecast
-            </button>
-          </div>
-        </div>
-      ) : (
-        <div className="overview-hero-wrap">
-          <span className="eyebrow">National Hydrological Surveillance</span>
-          <div className="overview-title-row">
-            <h1 className="page-title">Groundwater Intelligence</h1>
-            <div className="overview-header-actions">
-              <button className="btn btn-secondary btn-sm" onClick={() => onNavigate('map')}>
-                <IconMap size={13} style={{ marginRight: '5px' }} /> Spatial Map
-              </button>
-              <button className="btn btn-primary btn-sm" onClick={() => onNavigate('stations')}>
-                <IconTable size={13} style={{ marginRight: '5px' }} /> Station Directory
-              </button>
-            </div>
-          </div>
-          <p className="page-desc">
-            Empirical observation records and predictive analytics across 390 long-history Karnataka wells and 78 nationwide benchmark fallback nodes.
-            Track water table fluctuations, dynamic recharge, and depth vulnerability.
+      {/* ═════════════════════════════════════════════════════════════════════
+          HERO & STEP 1: FIND A GROUNDWATER STATION NEAR ME
+          ═════════════════════════════════════════════════════════════════════ */}
+      <div className="as-card" style={{ padding: '28px 32px', background: 'var(--bg-card)', border: '1px solid var(--color-border)', borderRadius: 'var(--radius-md)', boxShadow: 'none' }}>
+        <div style={{ marginBottom: '20px' }}>
+          <span className="eyebrow" style={{ fontSize: '12px', color: 'var(--color-tertiary)', fontFamily: 'var(--font-sans)', letterSpacing: '0.08em' }}>
+            {t.heroEyebrow}
+          </span>
+          <h1 style={{ fontSize: '39px', fontWeight: 300, lineHeight: '47px', color: 'var(--color-neutral)', margin: '6px 0 10px 0', fontFamily: 'var(--font-serif)', letterSpacing: 0 }}>
+            {t.heroTitle}
+          </h1>
+          <p style={{ fontSize: '16px', color: 'var(--text-muted)', margin: 0, lineHeight: '24px', maxWidth: '720px', fontFamily: 'var(--font-sans)' }}>
+            {t.heroDesc}
           </p>
         </div>
-      )}
 
-      {/* ── 2. Primary Bento Grid (2/3 + 1/3 SNP Agency Layout) ── */}
+        {/* Search Controls Row */}
+        <div style={{ display: 'grid', gridTemplateColumns: '1fr auto', gap: '12px', alignItems: 'center', marginBottom: '14px' }}>
+          <div className="search-input-wrap" style={{ position: 'relative', width: '100%' }}>
+            <IconSearch size={16} className="search-icon" style={{ position: 'absolute', left: '14px', top: '50%', transform: 'translateY(-50%)', color: 'var(--color-muted)' }} />
+            <input
+              type="text"
+              className="form-input"
+              placeholder={t.searchPlaceholder}
+              aria-label={t.searchPlaceholder}
+              value={searchTerm}
+              onChange={(e) => setSearchTerm(e.target.value)}
+              style={{ width: '100%', height: '42px', paddingLeft: '40px', fontSize: '15px', background: 'var(--color-surface)', border: '1px solid var(--color-border)', borderRadius: 'var(--radius-md)', color: 'var(--color-on-surface)', fontFamily: 'var(--font-sans)' }}
+            />
+            {searchTerm && (
+              <button
+                type="button"
+                className="clear-btn"
+                onClick={() => setSearchTerm('')}
+                style={{ position: 'absolute', right: '12px', top: '50%', transform: 'translateY(-50%)', background: 'none', border: 'none', color: 'var(--color-muted)', fontSize: '16px', cursor: 'pointer' }}
+                aria-label={t.clearSearch}
+              >
+                ×
+              </button>
+            )}
+          </div>
+
+          <div style={{ display: 'flex', gap: '8px', alignItems: 'center' }}>
+            <button
+              type="button"
+              className={`btn btn-sm ${userLocation ? 'btn-primary' : 'btn-secondary'}`}
+              onClick={handleUseLocation}
+              disabled={locating}
+              style={{ height: '42px', display: 'flex', alignItems: 'center', gap: '6px', whiteSpace: 'nowrap', fontSize: '13px', padding: '0 16px', fontFamily: 'var(--font-sans)' }}
+              title={lang === 'kn' ? 'ಹತ್ತಿರದ ಕೇಂದ್ರಗಳನ್ನು ಹುಡುಕಲು ಪ್ರಸ್ತುತ ಬ್ರೌಸರ್ ಸ್ಥಳವನ್ನು ಬಳಸಿ' : 'Use current browser location to find nearest stations'}
+            >
+              <IconCompass size={16} className={locating ? 'spinner-icon' : ''} />
+              <span>{locating ? t.locating : (userLocation ? t.locationActive : t.useMyLocation)}</span>
+            </button>
+
+            {userLocation && (
+              <button
+                type="button"
+                className="btn btn-secondary btn-sm"
+                onClick={handleClearLocation}
+                style={{ height: '42px', padding: '0 12px', fontSize: '12px', fontFamily: 'var(--font-sans)' }}
+                title={t.resetLocationSort}
+              >
+                {t.resetLocation}
+              </button>
+            )}
+          </div>
+        </div>
+
+        {/* Location Notice / Error */}
+        {locationError && (
+          <div style={{ marginBottom: '14px', padding: '10px 14px', borderRadius: 'var(--radius-md)', background: 'var(--bg-card-alt)', border: '1px solid var(--color-border)', fontSize: '12px', color: 'var(--text-muted)', fontFamily: 'var(--font-sans)' }}>
+            {locationError}
+          </div>
+        )}
+
+        {/* Optional Filter Row */}
+        <div style={{ display: 'flex', gap: '10px', flexWrap: 'wrap', alignItems: 'center', marginBottom: '18px' }}>
+          <select
+            className="form-select form-select-sm"
+            value={selectedDistrict}
+            onChange={(e) => setSelectedDistrict(e.target.value)}
+            style={{ minWidth: '180px', height: '38px', background: 'var(--color-surface)', border: '1px solid var(--color-border)', borderRadius: 'var(--radius-md)', color: 'var(--color-on-surface)', fontSize: '13px', fontFamily: 'var(--font-sans)' }}
+            aria-label={t.filterByDistrict}
+          >
+            <option value="">{t.allDistricts.replace('{count}', String(districtOptions.length))}</option>
+            {districtOptions.map(([d, cnt]) => (
+              <option key={d} value={d}>{d} ({cnt} {t.wellsCountSuffix})</option>
+            ))}
+          </select>
+
+          <span style={{ fontSize: '12px', color: 'var(--color-muted)', marginLeft: 'auto', fontFamily: 'var(--font-sans)' }}>
+            {t.showingStations.replace('{shown}', String(Math.min(displayLimit, filteredStations.length))).replace('{total}', String(filteredStations.length))}
+          </span>
+        </div>
+
+        {/* ═════════════════════════════════════════════════════════════════════
+            SELECTED STATION PROMINENT ACTION CARD (STEP 2 CALL TO ACTION)
+            ═════════════════════════════════════════════════════════════════════ */}
+        {selectedStation && (
+          <div style={{ background: 'var(--bg-card)', border: '1px solid var(--color-border)', borderRadius: 'var(--radius-md)', padding: '20px 24px', marginBottom: '20px', display: 'flex', alignItems: 'center', justifyContent: 'space-between', flexWrap: 'wrap', gap: '16px', boxShadow: 'none' }}>
+            <div>
+              <div style={{ display: 'flex', alignItems: 'center', gap: '8px', marginBottom: '4px' }}>
+                <span className="eyebrow" style={{ color: 'var(--color-tertiary)', margin: 0, fontSize: '11px', fontFamily: 'var(--font-sans)' }}>
+                  {t.selectedStationEyebrow}
+                </span>
+                <span style={{ background: 'var(--color-surface)', color: 'var(--color-on-surface)', fontSize: '11px', padding: '2px 8px', borderRadius: 'var(--radius-full)', fontWeight: 600, fontFamily: 'var(--font-sans)' }}>
+                  {t.activeSelection}
+                </span>
+              </div>
+              <h2 style={{ fontSize: '22px', fontWeight: 600, color: 'var(--color-neutral)', margin: '2px 0 4px 0', fontFamily: 'var(--font-serif)' }}>
+                {selectedStation.station_name || selectedStation.village || t.monitoringStationFallback}
+              </h2>
+              <div style={{ fontSize: '13px', color: 'var(--text-muted)' }}>
+                {[selectedStation.village, selectedStation.block ? `${selectedStation.block} ${t.talukSuffix}` : null, `${selectedStation.district} ${t.districtSuffix}`, selectedStation.state].filter(Boolean).join(' · ')}
+              </div>
+              <div style={{ fontSize: '12px', color: 'var(--text-subtle)', marginTop: '4px', fontFamily: 'var(--font-farmer)' }}>
+                {t.latestRecordedWaterLevel} <strong style={{ color: 'var(--color-neutral)' }}>{currentDepth != null ? `${currentDepth} m bgl` : t.unavailable}</strong> ({formatDate(lastObservationDate)}) · {t.depthBelowSurface}
+              </div>
+            </div>
+
+            <div style={{ display: 'flex', alignItems: 'center', gap: '10px', flexWrap: 'wrap' }}>
+              <button
+                type="button"
+                className="btn btn-secondary btn-sm"
+                onClick={() => onNavigate('map')}
+                title={lang === 'kn' ? 'ಕೇಂದ್ರವನ್ನು ಸಂವಾದಾತ್ಮಕ ನಕ್ಷೆಯಲ್ಲಿ ನೋಡಿ' : 'Locate station on interactive map'}
+                style={{ fontFamily: 'var(--font-farmer)' }}
+              >
+                <IconMap size={14} style={{ marginRight: '5px' }} />
+                {t.locateOnMap}
+              </button>
+
+              <button
+                type="button"
+                className="btn btn-primary"
+                onClick={() => onNavigate('forecast')}
+                style={{ height: '42px', padding: '0 20px', fontSize: '14px', fontWeight: 600, display: 'flex', alignItems: 'center', gap: '8px', fontFamily: 'var(--font-farmer)' }}
+              >
+                <IconChart size={17} />
+                <span>{t.viewGroundwaterForecast}</span>
+                <IconArrowRight size={14} />
+              </button>
+            </div>
+          </div>
+        )}
+
+        {/* ═════════════════════════════════════════════════════════════════════
+            STEP 2: STATION RESULT CARDS GRID
+            ═════════════════════════════════════════════════════════════════════ */}
+        <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', marginBottom: '10px' }}>
+          <h3 style={{ fontSize: '14px', fontWeight: 600, color: 'var(--color-neutral)', margin: 0, fontFamily: 'var(--font-farmer)' }}>
+            {t.inspectSpecificWell}
+          </h3>
+          {searchTerm && (
+            <button
+              type="button"
+              className="btn btn-secondary btn-sm"
+              onClick={() => { setSearchTerm(''); setSelectedDistrict(''); }}
+              style={{ fontSize: '11px', height: '26px', fontFamily: 'var(--font-farmer)' }}
+            >
+              {t.resetSearch}
+            </button>
+          )}
+        </div>
+
+        {/* Loading State */}
+        {loadingStations && stations.length === 0 && (
+          <div style={{ padding: '36px', textAlign: 'center', background: 'var(--bg-card)', borderRadius: 'var(--radius-md)', border: '1px solid var(--color-border)' }}>
+            <div className="spinner-ring" style={{ margin: '0 auto 10px auto' }} />
+            <span style={{ fontSize: '13px', color: 'var(--text-muted)', fontFamily: 'var(--font-sans)' }}>
+              {t.loadingTelemetry}
+            </span>
+          </div>
+        )}
+
+        {/* Empty State */}
+        {!loadingStations && filteredStations.length === 0 && (
+          <div style={{ padding: '36px', textAlign: 'center', background: 'var(--bg-card)', borderRadius: 'var(--radius-md)', border: '1px solid var(--color-border)' }}>
+            <div style={{ fontSize: '16px', fontWeight: 600, color: 'var(--color-neutral)', marginBottom: '6px', fontFamily: 'var(--font-sans)' }}>
+              {t.noWellsFound}
+            </div>
+            <p style={{ fontSize: '14px', color: 'var(--text-muted)', margin: '0 0 14px 0', fontFamily: 'var(--font-sans)' }}>
+              {searchTerm
+                ? t.noMatchQuery.replace('{query}', searchTerm)
+                : t.noMatchDistrict}
+            </p>
+            <button
+              type="button"
+              className="btn btn-secondary btn-sm"
+              onClick={() => { setSearchTerm(''); setSelectedDistrict(''); setSelectedState(''); }}
+              style={{ fontFamily: 'var(--font-sans)' }}
+            >
+              {t.resetFilters}
+            </button>
+          </div>
+        )}
+
+        {/* Station Cards Grid */}
+        {filteredStations.length > 0 && (
+          <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fill, minmax(280px, 1fr))', gap: '14px' }}>
+            {filteredStations.slice(0, displayLimit).map(st => {
+              const depth = st.current_level_m != null
+                ? Number(st.current_level_m).toFixed(2)
+                : (st.predicted_depth_m != null ? Number(st.predicted_depth_m).toFixed(2) : '—');
+              const isSelected = selectedStation?.station_id === st.station_id;
+              const dist = userLocation ? calculateDistanceKm(userLocation.lat, userLocation.lon, st.latitude, st.longitude) : null;
+              const status = getPlainStatus(st);
+
+              return (
+                <div
+                  key={st.station_id}
+                  onClick={() => {
+                    onSelectStation(st);
+                    if (onToast) onToast(t.selectedToast.replace('{name}', st.station_name || st.village || st.station_id).replace('{district}', st.district), 'success');
+                  }}
+                  role="button"
+                  tabIndex={0}
+                  onKeyDown={(e) => {
+                    if (e.key === 'Enter' || e.key === ' ') {
+                      e.preventDefault();
+                      onSelectStation(st);
+                    }
+                  }}
+                  style={{
+                    background: 'var(--bg-card)',
+                    border: `1px solid ${isSelected ? 'var(--color-tertiary)' : 'var(--color-border)'}`,
+                    borderRadius: 'var(--radius-md)',
+                    padding: '16px 18px',
+                    cursor: 'pointer',
+                    display: 'flex',
+                    flexDirection: 'column',
+                    justifyContent: 'space-between',
+                    gap: '12px',
+                    transition: 'border-color 0.15s ease, background 0.15s ease',
+                    boxShadow: 'none',
+                  }}
+                >
+                  <div>
+                    <div style={{ display: 'flex', alignItems: 'flex-start', justifyContent: 'space-between', gap: '8px', marginBottom: '4px' }}>
+                      <span style={{ fontSize: '15px', fontWeight: 600, color: 'var(--color-neutral)', fontFamily: 'var(--font-sans)' }}>
+                        {st.station_name || st.village || st.station_id}
+                      </span>
+                      {isSelected && (
+                        <span style={{ fontSize: '10px', background: 'var(--color-surface)', color: 'var(--color-on-surface)', fontWeight: 600, padding: '2px 8px', borderRadius: 'var(--radius-full)', textTransform: 'uppercase', fontFamily: 'var(--font-sans)' }}>
+                          {t.selectedBadge}
+                        </span>
+                      )}
+                    </div>
+
+                    <div style={{ fontSize: '13px', color: 'var(--text-muted)', lineHeight: 1.4, fontFamily: 'var(--font-sans)' }}>
+                      {[st.village, st.block ? `${st.block} ${t.talukSuffix}` : null, `${st.district}, ${st.state}`].filter(Boolean).join(' · ')}
+                    </div>
+
+                    {dist !== null && (
+                      <div style={{ marginTop: '6px', display: 'inline-flex', alignItems: 'center', gap: '4px', fontSize: '11px', color: '#f59e0b', background: 'rgba(245, 158, 11, 0.12)', padding: '2px 7px', borderRadius: '10px', fontWeight: 600, fontFamily: 'var(--font-farmer)' }}>
+                        <IconCompass size={11} />
+                        <span>{t.distanceFromYou.replace('{dist}', String(dist))}</span>
+                      </div>
+                    )}
+                  </div>
+
+                  <div style={{ borderTop: '1px solid var(--color-border)', paddingTop: '8px', display: 'flex', alignItems: 'center', justifyContent: 'space-between', fontSize: '12px' }}>
+                    <div>
+                      <span style={{ color: 'var(--text-subtle)', fontFamily: 'var(--font-farmer)' }}>{t.levelLabel} </span>
+                      <strong className="font-mono" style={{ color: 'var(--color-neutral)' }}>{depth} m bgl</strong>
+                    </div>
+                    <div style={{ display: 'flex', alignItems: 'center', gap: '5px' }}>
+                      <span style={{ width: '7px', height: '7px', borderRadius: '50%', background: status.color, display: 'inline-block' }} />
+                      <span style={{ fontSize: '11px', color: status.color, fontWeight: 500, fontFamily: 'var(--font-farmer)' }}>{status.badge}</span>
+                    </div>
+                  </div>
+                </div>
+              );
+            })}
+          </div>
+        )}
+
+        {filteredStations.length > displayLimit && (
+          <div style={{ textAlign: 'center', marginTop: '14px' }}>
+            <button
+              type="button"
+              className="btn btn-secondary btn-sm"
+              onClick={() => setDisplayLimit(prev => prev + 12)}
+              style={{ fontSize: '12px', padding: '6px 18px', fontFamily: 'var(--font-farmer)' }}
+            >
+              {t.showMoreStations.replace('{remaining}', String(filteredStations.length - displayLimit))}
+            </button>
+          </div>
+        )}
+      </div>
+
+      {/* ═════════════════════════════════════════════════════════════════════
+          SUPPORTING HYDROLOGICAL CONTEXT (DEPTH DISTRIBUTION & HISTORY)
+          ═════════════════════════════════════════════════════════════════════ */}
       <div className="as-bento-grid">
         {/* Left Column (2/3 Width) */}
         <div className="as-card depth-dist-card">
@@ -548,6 +728,7 @@ export default function UnifiedOverview({
               historyData={task1Data?.moving_average || []}
               loading={loadingTask1}
               wellDepth={selectedStation.well_depth_m}
+              lang={lang}
             />
           ) : (
             <NationalAquiferDistributionChart stations={stations} avgDepth={avgDepth} />
@@ -557,296 +738,75 @@ export default function UnifiedOverview({
         {/* Right Column (1/3 Width Stacked Panels) */}
         <div style={{ display: 'flex', flexDirection: 'column', gap: '16px' }}>
           {selectedStation ? (
-            <>
-              {/* Card 1: Static Water Table Metric Panel (Pure Minimalist, No Diagram) */}
-              <div className="as-card">
-                <span className="eyebrow">Static Water Table</span>
-                <div style={{ fontSize: '32px', fontWeight: 700, letterSpacing: '-0.02em', lineHeight: 1.1, color: 'var(--color-primary)', marginTop: '4px' }}>
-                  {currentDepth} <span style={{ fontSize: '14px', fontWeight: 400, color: 'var(--text-muted)' }}>m bgl</span>
+            <div className="as-card">
+              <span className="eyebrow" style={{ fontFamily: 'var(--font-farmer)' }}>{t.selectedStationSummary}</span>
+              <h3 style={{ fontSize: '16px', fontWeight: 700, color: 'var(--color-neutral)', margin: '4px 0 8px 0' }}>
+                {selectedStation.station_name || selectedStation.village || t.monitoringStationFallback}
+              </h3>
+              <p style={{ fontSize: '13px', color: 'var(--text-muted)', lineHeight: 1.5, margin: '0 0 12px 0', fontFamily: 'var(--font-farmer)' }}>
+                {statusInfo.summary}
+              </p>
+              <div style={{ borderTop: '1px solid var(--color-border)', paddingTop: '10px', display: 'flex', flexDirection: 'column', gap: '8px' }}>
+                <div style={{ display: 'flex', justifyContent: 'space-between', fontSize: '12px' }}>
+                  <span style={{ color: 'var(--text-subtle)', fontFamily: 'var(--font-farmer)' }}>{t.depthRangeLabel}</span>
+                  <strong style={{ color: statusInfo.color, fontFamily: 'var(--font-farmer)' }}>{statusInfo.level}</strong>
                 </div>
-                <div style={{ marginTop: '8px' }}>
-                  <span className={`status-badge ${statusInfo.badgeClass}`}>
-                    <StatusSymbol status={statusInfo.statusKey} size={11} style={{ marginRight: '4px' }} />
-                    {statusInfo.badge}
-                  </span>
+                <div style={{ display: 'flex', justifyContent: 'space-between', fontSize: '12px' }}>
+                  <span style={{ color: 'var(--text-subtle)', fontFamily: 'var(--font-farmer)' }}>{t.currentDepthLabel}</span>
+                  <strong className="font-mono">{currentDepth != null ? `${currentDepth} m bgl` : t.unavailable}</strong>
                 </div>
-
-                <div style={{ marginTop: '16px', paddingTop: '12px', borderTop: '1px solid var(--color-border)', display: 'flex', flexDirection: 'column', gap: '6px', fontSize: '12px' }}>
-                  <div style={{ display: 'flex', justifyContent: 'space-between' }}>
-                    <span style={{ color: 'var(--text-muted)' }}>Aquifer Formation:</span>
-                    <strong style={{ color: 'var(--color-primary)' }}>{selectedStation.aquifer_type || 'Unconfined Hard Rock'}</strong>
-                  </div>
-                  <div style={{ display: 'flex', justifyContent: 'space-between' }}>
-                    <span style={{ color: 'var(--text-muted)' }}>Well Bore Depth:</span>
-                    <strong className="font-mono" style={{ color: 'var(--color-primary)' }}>{selectedStation.well_depth_m ? `${selectedStation.well_depth_m} m` : '—'}</strong>
-                  </div>
-                  <div style={{ display: 'flex', justifyContent: 'space-between' }}>
-                    <span style={{ color: 'var(--text-muted)' }}>Last Observation:</span>
-                    <strong style={{ color: 'var(--color-primary)' }}>
-                      {selectedStation.last_observation_time ? new Date(selectedStation.last_observation_time).toLocaleDateString('en-IN', { month: 'short', year: 'numeric' }) : lastObservationDate}
-                    </strong>
-                  </div>
-                </div>
+                <button
+                  type="button"
+                  className="btn btn-primary btn-sm"
+                  onClick={() => onNavigate('forecast')}
+                  style={{ marginTop: '6px', width: '100%', justifyContent: 'center', fontFamily: 'var(--font-farmer)' }}
+                >
+                  <IconChart size={14} style={{ marginRight: '6px' }} />
+                  {t.viewGroundwaterForecast}
+                </button>
               </div>
-
-              {/* Card 2: Field Hydrological Advisory */}
-              <div className="as-card">
-                <div style={{ display: 'flex', alignItems: 'center', gap: '6px', marginBottom: '8px', color: 'var(--color-primary)' }}>
-                  <IconInfo size={14} />
-                  <span style={{ fontSize: '11px', fontWeight: 600, textTransform: 'uppercase', letterSpacing: '0.06em' }}>
-                    Field Hydrological Advisory
-                  </span>
-                </div>
-                <p style={{ fontSize: '13px', color: 'var(--color-secondary)', lineHeight: 1.5, margin: '0 0 10px 0' }}>
-                  {statusInfo.summary}
-                </p>
-                <div style={{ fontSize: '12px', background: 'var(--color-surface)', padding: '10px 12px', borderRadius: 'var(--radius-sm)', border: '1px solid var(--color-border)', color: 'var(--text-muted)', lineHeight: 1.5 }}>
-                  <strong style={{ color: 'var(--color-primary)' }}>Recommendation:</strong> {statusInfo.recommendation}
-                </div>
-              </div>
-            </>
+            </div>
           ) : (
-            <>
-              {/* National Aquifer Security Focus Panel */}
-              <div className="as-card">
-                <span className="eyebrow">National Aquifer Balance</span>
-                <h3 style={{ fontSize: '16px', fontWeight: 600, color: 'var(--color-primary)', margin: '4px 0 8px 0' }}>
-                  Sustainable Water Envelope
+            <div className="as-card screening-metric-card" style={{ display: 'flex', flexDirection: 'column', justifyContent: 'space-between' }}>
+              <div>
+                <span className="eyebrow" style={{ fontFamily: 'var(--font-farmer)' }}>{t.screeningMetricEyebrow}</span>
+                <h3 style={{ fontSize: '16px', fontWeight: 700, color: 'var(--color-neutral)', margin: '4px 0 8px 0', fontFamily: 'var(--font-farmer)' }}>
+                  {t.statewideSummaryTitle}
                 </h3>
-                <div style={{ fontSize: '32px', fontWeight: 700, letterSpacing: '-0.02em', lineHeight: 1, color: 'var(--color-primary)' }}>
-                  {depthScreeningSummary.band0_8Pct}%
-                </div>
-                <div style={{ marginTop: '8px' }}>
-                  <span className="status-badge badge-safe">
-                    {depthScreeningSummary.band0_8} of {totalStations} Stations in Shallow Band (0–8m)
-                  </span>
-                </div>
-
-                <div style={{ margin: '14px 0', fontSize: '13px', color: 'var(--text-muted)', lineHeight: 1.5 }}>
-                  {depthScreeningSummary.deepCount} monitored observation stations ({depthScreeningSummary.deepPct}%) register deeper than 15m bgl screening threshold across the network.
-                </div>
-
-                <div style={{ display: 'flex', gap: '8px' }}>
-                  <button
-                    className="btn btn-secondary btn-sm"
-                    style={{ flex: 1 }}
-                    onClick={() => onNavigate('map')}
-                  >
-                    <IconMap size={13} style={{ marginRight: '4px' }} /> Risk Map
-                  </button>
-                  <button
-                    className="btn btn-primary btn-sm"
-                    style={{ flex: 1 }}
-                    onClick={() => onNavigate('stations')}
-                  >
-                    <IconTable size={13} style={{ marginRight: '4px' }} /> All Stations
-                  </button>
-                </div>
-              </div>
-
-              {/* Direct Telemetry Lookup Panel (Requirement 3) */}
-              <div className="as-card">
-                <span className="eyebrow">Direct Telemetry Lookup</span>
-                <h4 style={{ fontSize: '14px', fontWeight: 600, color: 'var(--color-primary)', margin: '4px 0 6px 0' }}>
-                  Inspect Specific Monitoring Well
-                </h4>
-                <p style={{ fontSize: '12px', color: 'var(--text-muted)', margin: '0 0 10px 0', lineHeight: 1.4 }}>
-                  Search 468 observation wells or filter by state and district to inspect detailed telemetry dossiers.
+                <p style={{ fontSize: '13px', color: 'var(--text-muted)', lineHeight: 1.5, margin: 0, fontFamily: 'var(--font-farmer)' }}>
+                  {t.statewideSummaryDesc.replace('{total}', String(totalStations))}
                 </p>
-
-                <div className="station-lookup-wrap">
-                  <div className="search-input-wrap">
-                    <IconSearch size={14} className="search-icon" />
-                    <input
-                      type="text"
-                      className="form-input form-input-sm"
-                      placeholder="Search village, block, district..."
-                      value={searchTerm}
-                      onChange={(e) => setSearchTerm(e.target.value)}
-                    />
-                    {searchTerm && (
-                      <button className="clear-btn" onClick={() => setSearchTerm('')} aria-label="Clear search">×</button>
-                    )}
-                  </div>
-
-                  <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '8px' }}>
-                    <select
-                      className="form-select form-select-sm"
-                      value={selectedState}
-                      onChange={(e) => {
-                        setSelectedState(e.target.value);
-                        setSelectedDistrict('');
-                      }}
-                      aria-label="Filter by state"
-                    >
-                      <option value="">All States ({stateOptions.length})</option>
-                      {stateOptions.map(([st, cnt]) => (
-                        <option key={st} value={st}>{st} ({cnt})</option>
-                      ))}
-                    </select>
-
-                    <select
-                      className="form-select form-select-sm"
-                      value={selectedDistrict}
-                      onChange={(e) => setSelectedDistrict(e.target.value)}
-                      aria-label="Filter by district"
-                    >
-                      <option value="">All Districts ({districtOptions.length})</option>
-                      {districtOptions.map(([d, cnt]) => (
-                        <option key={d} value={d}>{d} ({cnt})</option>
-                      ))}
-                    </select>
-                  </div>
-
-                  {/* Loading State */}
-                  {loadingStations && stations.length === 0 && (
-                    <div className="station-lookup-loading">
-                      <div className="spinner-ring" />
-                      <span className="font-mono" style={{ fontSize: '12px', color: 'var(--text-muted)' }}>
-                        Loading monitoring station telemetry...
-                      </span>
-                    </div>
-                  )}
-
-                  {/* Empty State */}
-                  {!loadingStations && filteredStations.length === 0 && (
-                    <div className="station-lookup-empty">
-                      <div className="sle-icon-wrap">
-                        <IconSearch size={16} />
-                      </div>
-                      <div className="sle-title">No monitoring wells found</div>
-                      <div className="sle-desc">
-                        {searchTerm
-                          ? `No stations match "${searchTerm}". Check the query or reset filters.`
-                          : 'No stations match the selected state and district filters.'}
-                      </div>
-                      <button
-                        type="button"
-                        className="btn btn-secondary btn-sm"
-                        style={{ height: '30px', fontSize: '12px' }}
-                        onClick={() => {
-                          setSearchTerm('');
-                          setSelectedState('');
-                          setSelectedDistrict('');
-                        }}
-                      >
-                        Reset Filters
-                      </button>
-                    </div>
-                  )}
-
-                  {/* Real Stations List Selection */}
-                  {filteredStations.length > 0 && (
-                    <div className="station-lookup-list">
-                      {filteredStations.slice(0, 5).map(st => {
-                        const depth = st.current_level_m != null
-                          ? Number(st.current_level_m).toFixed(2)
-                          : (st.predicted_depth_m != null ? Number(st.predicted_depth_m).toFixed(2) : '—');
-                        const isBench = st.data_provenance !== 'historical_annual';
-                        const statusKey = st.status || 'safe';
-
-                        return (
-                          <div
-                            key={st.station_id}
-                            className="station-lookup-card"
-                            onClick={() => {
-                              onSelectStation(st);
-                              if (onToast) onToast(`Loaded well dossier for ${st.station_name || st.village || st.station_id}.`, 'success');
-                            }}
-                            role="button"
-                            tabIndex={0}
-                            onKeyDown={(e) => {
-                              if (e.key === 'Enter' || e.key === ' ') {
-                                e.preventDefault();
-                                onSelectStation(st);
-                                if (onToast) onToast(`Loaded well dossier for ${st.station_name || st.village || st.station_id}.`, 'success');
-                              }
-                            }}
-                            title={`Select ${st.station_name || st.village || st.station_id}`}
-                          >
-                            <div className="slc-main">
-                              <div className="slc-title-row">
-                                <span className="slc-name">{st.station_name || st.village || st.station_id}</span>
-                                {isBench && <span className="provenance-tag-bench slc-bench-tag">Benchmark</span>}
-                              </div>
-                              <div className="slc-meta">
-                                {st.block && st.block !== st.district ? `${st.block}, ` : ''}{st.district}, {st.state}
-                              </div>
-                            </div>
-
-                            <div className="slc-right">
-                              <div className="slc-depth-val font-mono">
-                                {depth} <span className="slc-unit">m</span>
-                              </div>
-                              <div className="slc-status-row">
-                                <StatusSymbol status={statusKey} size={8} />
-                                <span className="slc-status-label">{STATUS_CONFIG[statusKey]?.label || '0–8 m bgl'}</span>
-                              </div>
-                            </div>
-
-                            <IconArrowRight size={13} className="slc-arrow" />
-                          </div>
-                        );
-                      })}
-
-                      <div className="station-lookup-footer">
-                        <span className="slf-count font-mono">
-                          Showing 5 of {filteredStations.length} matching stations
-                        </span>
-                        <button
-                          type="button"
-                          className="btn btn-secondary btn-xs slf-btn"
-                          onClick={() => onNavigate('stations')}
-                          title="Open full monitoring stations directory"
-                        >
-                          <IconTable size={12} style={{ marginRight: '4px' }} /> View Directory
-                        </button>
-                      </div>
-                    </div>
-                  )}
+              </div>
+              <div style={{ borderTop: '1px solid var(--color-border)', paddingTop: '12px', marginTop: '12px' }}>
+                <div style={{ fontSize: '12px', color: 'var(--text-subtle)', fontFamily: 'var(--font-farmer)' }}>{t.meanDepth}</div>
+                <div className="font-mono" style={{ fontSize: '28px', fontWeight: 700, color: 'var(--color-neutral)' }}>
+                  {avgDepth} <span style={{ fontSize: '14px', fontWeight: 400, color: 'var(--text-muted)' }}>m bgl</span>
+                </div>
+                <div style={{ fontSize: '11px', color: 'var(--text-subtle)', marginTop: '4px', fontFamily: 'var(--font-farmer)' }}>
+                  {t.shallowBandSummary.replace('{count}', String(depthScreeningSummary.band0_8))}
                 </div>
               </div>
-            </>
+            </div>
           )}
-        </div>
-      </div>
 
-      {/* ── 3. 4 Executive KPI Cards (Stark Minimalist SNP Agency Design) ── */}
-      <div className="as-kpi-row">
-        <div className="as-kpi-card" onClick={() => onNavigate('stations')}>
-          <div className="as-kpi-label">Monitored Observation Wells</div>
-          <div className="as-kpi-value-row">
-            <span className="as-kpi-value">{totalStations}</span>
-            <span className="as-kpi-badge neutral">Active</span>
+          {/* Quick Access Card */}
+          <div className="as-card">
+            <span className="eyebrow" style={{ fontFamily: 'var(--font-farmer)' }}>{t.gisMapEyebrow}</span>
+            <div style={{ fontSize: '14px', fontWeight: 600, color: 'var(--color-neutral)', marginTop: '2px', fontFamily: 'var(--font-farmer)' }}>
+              {t.exploreAquifersTitle}
+            </div>
+            <p style={{ fontSize: '12px', color: 'var(--text-muted)', margin: '6px 0 12px 0', lineHeight: 1.4, fontFamily: 'var(--font-farmer)' }}>
+              {t.exploreAquifersDesc}
+            </p>
+            <button
+              type="button"
+              className="btn btn-secondary btn-sm"
+              onClick={() => onNavigate('map')}
+              style={{ width: '100%', justifyContent: 'center', fontFamily: 'var(--font-farmer)' }}
+            >
+              <IconMap size={14} style={{ marginRight: '6px' }} /> {t.openInteractiveMap}
+            </button>
           </div>
-          <div className="as-kpi-sub">{verifiedCount} verified CGWB Karnataka + {benchmarkCount} benchmark nodes</div>
-        </div>
-
-        <div className="as-kpi-card" onClick={() => onNavigate('map')}>
-          <div className="as-kpi-label">Shallow Water Table (0–8m)</div>
-          <div className="as-kpi-value-row">
-            <span className="as-kpi-value">{depthScreeningSummary.band0_8}</span>
-            <span className="as-kpi-badge up">{depthScreeningSummary.band0_8Pct}% &lt;8m</span>
-          </div>
-          <div className="as-kpi-sub">Stations within standard operational depth</div>
-        </div>
-
-        <div className="as-kpi-card warn" onClick={() => onNavigate('alerts')}>
-          <div className="as-kpi-label">Deep Water Table (&gt;15m)</div>
-          <div className="as-kpi-value-row">
-            <span className="as-kpi-value" style={{ color: '#ef4444' }}>{depthScreeningSummary.deepCount}</span>
-            <span className="as-kpi-badge down">{depthScreeningSummary.deepPct}% &gt;15m</span>
-          </div>
-          <div className="as-kpi-sub">{depthScreeningSummary.band15_25} Deep (15–25m) + {depthScreeningSummary.bandGt25} Critical (&gt;25m)</div>
-        </div>
-
-        <div className="as-kpi-card" onClick={() => onNavigate('forecast')}>
-          <div className="as-kpi-label">Mean Static Water Depth</div>
-          <div className="as-kpi-value-row">
-            <span className="as-kpi-value">{avgDepth} <span style={{ fontSize: '13px', fontWeight: 400 }}>m</span></span>
-            <span className="as-kpi-badge neutral">m bgl</span>
-          </div>
-          <div className="as-kpi-sub">Mean across {evaluatedCount} evaluated Karnataka CGWB stations</div>
         </div>
       </div>
     </div>

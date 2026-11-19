@@ -1,5 +1,5 @@
 import React from 'react';
-import { IconHome, IconMap, IconTable } from './icons';
+import { IconHome, IconMap, IconChart } from './icons';
 
 export default function NotFoundView({ onNavigate }) {
   return (
@@ -17,7 +17,7 @@ export default function NotFoundView({ onNavigate }) {
           aria-label="Return to National Overview"
         >
           <IconHome size={14} style={{ marginRight: '6px' }} />
-          Return to National Overview
+          Return to Overview
         </button>
         <button
           type="button"
@@ -31,11 +31,11 @@ export default function NotFoundView({ onNavigate }) {
         <button
           type="button"
           className="btn btn-secondary"
-          onClick={() => onNavigate('stations')}
-          aria-label="Open Monitoring Wells Directory"
+          onClick={() => onNavigate('forecast')}
+          aria-label="Open Groundwater Forecast"
         >
-          <IconTable size={14} style={{ marginRight: '6px' }} />
-          Monitoring Stations Directory
+          <IconChart size={14} style={{ marginRight: '6px' }} />
+          Groundwater Forecast
         </button>
       </div>
     </div>

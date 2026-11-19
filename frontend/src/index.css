@@ -1,75 +1,213 @@
 /* ══════════════════════════════════════════════════════════════════════════════
-   JalDrishti — SNP Agency Design System
+   JalDrishti — Ellipsus Dark Editorial Design System
    index.css — Design Tokens & Global Reset
-   Dark theme: #000 background, #EAEAEB text, #374151 borders
+   Canvas: #292a2e · Controls/Buttons: #0c0d0d · Accent: #eb5b55 · Text: #ffffff
+   Surfaces: #fbfbf9 (inputs) / #222327 (cards) · Borders: #374151
+   Typography: Roslindale/Playfair Display (Headlines) + Manrope (UI & Body)
    ══════════════════════════════════════════════════════════════════════════════ */
 
-@import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=DM+Sans:wght@400;500&family=JetBrains+Mono:wght@400;500&display=swap');
+@import url('https://fonts.googleapis.com/css2?family=Manrope:wght@300;400;500;600;700&family=Playfair+Display:ital,wght@0,300;0,400;0,500;0,600;1,300;1,400&family=JetBrains+Mono:wght@400;500&family=Noto+Sans+Kannada:wght@300;400;500;600;700&display=swap');
 
 :root {
-  /* ── Core Colors (SNP Agency) ─────────────────────────────────────────── */
-  --color-primary:        #EAEAEB;   /* Primary text, filled button bg */
-  --color-secondary:      #D9D9D9;   /* Supporting text, secondary elements */
-  --color-tertiary:       #374151;   /* Borders, dividers */
-  --color-neutral:        #000000;   /* Page background */
-  --color-surface:        #0A0A0A;   /* Elevated surface: cards, panels */
-  --color-on-surface:     #EAEAEB;   /* Text on surfaces */
-  --color-error:          #FF5A5F;   /* Error / destructive */
-  --color-border:         #374151;   /* Default border */
+  /* ── Core Palette (Ellipsus Dark Editorial) ───────────────────────────────── */
+  --color-primary:          #292a2e;   /* Core dark canvas (charcoal) */
+  --color-primary-contrast: #ffffff;
+  --color-secondary:        #0c0d0d;   /* Deeper near-black for primary buttons and controls */
+  --color-tertiary:         #eb5b55;   /* Vivid coral-red accent / focus / emphasis */
+  --color-accent:           #eb5b55;   /* Accent alias */
+  --color-error:            #eb5b55;   /* Reuses accent coral-red for visual cohesion */
+  --color-neutral:          #ffffff;   /* Pure white for primary readability against dark */
+  --color-surface:          #fbfbf9;   /* Off-white surface for inputs and inverse controls */
+  --color-on-surface:       #282825;   /* Dark charcoal text on light controls */
+  --color-border:           #374151;   /* Subtle slate border for low-contrast frames */
+  --color-muted:            #6b7280;   /* Reserved secondary text tone for metadata */
 
-  /* Semantic aliases */
-  --border-subtle:        rgba(55, 65, 81, 0.5);
-  --border-default:       #374151;
-  --text-primary:         #EAEAEB;
-  --text-secondary:       #D9D9D9;
-  --text-muted:           #9ca3af;
-  --text-subtle:          #6b7280;
+  /* Structural backgrounds */
+  --bg-canvas:              #292a2e;   /* Page canvas */
+  --bg-card:                #222327;   /* Structural card flat background */
+  --bg-card-alt:            #1f2024;   /* Secondary card / table header */
+  --bg-control:             #0c0d0d;   /* Grounded UI controls */
 
-  /* ── CGWB Status Colors (data-semantic, preserved on dark bg) ─────────── */
-  --status-safe-dot:      #22c55e;
-  --status-safe-text:     #22c55e;
-  --status-safe-bg:       rgba(34, 197, 94, 0.08);
-  --status-safe-border:   rgba(34, 197, 94, 0.25);
+  /* Semantic text aliases */
+  --text-primary:           #ffffff;
+  --text-secondary:         #d1d5db;
+  --text-muted:             #9ca3af;
+  --text-subtle:            #6b7280;
 
-  --status-semi-dot:      #f59e0b;
-  --status-semi-text:     #f59e0b;
-  --status-semi-bg:       rgba(245, 158, 11, 0.08);
-  --status-semi-border:   rgba(245, 158, 11, 0.25);
+  /* ── Typography Families ──────────────────────────────────────────────────── */
+  --font-serif:             'Roslindale Display Narrow', 'Playfair Display', 'Georgia', serif, 'Noto Sans Kannada';
+  --font-sans:              'Manrope', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif, 'Noto Sans Kannada';
+  --font-mono:              'JetBrains Mono', 'Fira Code', 'Courier New', monospace;
 
-  --status-crit-dot:      #f97316;
-  --status-crit-text:     #f97316;
-  --status-crit-bg:       rgba(249, 115, 22, 0.08);
-  --status-crit-border:   rgba(249, 115, 22, 0.25);
+  /* Compatibility aliases */
+  --font-interface:         var(--font-sans);
+  --font-body:              var(--font-sans);
+  --font-farmer:            'Manrope', 'Noto Sans Kannada', 'Playfair Display', -apple-system, BlinkMacSystemFont, sans-serif;
 
-  --status-over-dot:      #ef4444;
-  --status-over-text:     #ef4444;
-  --status-over-bg:       rgba(239, 68, 68, 0.08);
-  --status-over-border:   rgba(239, 68, 68, 0.25);
+  /* ── JalDrishti Standardized Typography Tokens (Overview Reference Standard) ── */
+  --type-hero-title-size:         39px;
+  --type-hero-title-weight:       300;
+  --type-hero-title-lh:           47px;
 
-  --status-unknown-dot:   #6b7280;
-  --status-unknown-text:  #6b7280;
-  --status-unknown-bg:    rgba(107, 114, 128, 0.08);
-  --status-unknown-border:rgba(107, 114, 128, 0.25);
+  --type-hero-desc-size:          16px;
+  --type-hero-desc-weight:        400;
+  --type-hero-desc-lh:            24px;
 
-  /* ── Typography ───────────────────────────────────────────────────────── */
-  --font-interface:       'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
-  --font-body:            'DM Sans', 'Inter', sans-serif;
-  --font-mono:            'JetBrains Mono', 'Fira Code', 'Courier New', monospace;
+  --type-section-title-size:      22px;
+  --type-section-title-weight:    600;
+  --type-section-title-lh:        28px;
 
-  /* ── Spacing (SNP Agency) ─────────────────────────────────────────────── */
-  --space-xs:             6px;
-  --space-sm:             18px;
-  --space-md:             26px;
-  --space-lg:             38px;
-  --space-xl:             52px;
+  --type-card-title-size:         16px;
+  --type-card-title-weight:       700;
+  --type-card-title-lh:           22px;
 
-  /* ── Radii (SNP Agency) ───────────────────────────────────────────────── */
-  --radius-none:          0px;
-  --radius-sm:            4px;
-  --radius-md:            8px;
-  --radius-lg:            12px;
-  --radius-xl:            16px;
-  --radius-full:          9999px;
+  --type-item-title-size:         15px;
+  --type-item-title-weight:       600;
+  --type-item-title-lh:           20px;
+
+  --type-group-header-size:       14px;
+  --type-group-header-weight:     600;
+  --type-group-header-lh:         20px;
+
+  --type-body-size:               14px;
+  --type-body-weight:             400;
+  --type-body-lh:                 1.5;
+
+  --type-sub-size:                13px;
+  --type-sub-weight:              400;
+  --type-sub-lh:                  1.4;
+
+  --type-caption-size:            12px;
+  --type-caption-weight:          400;
+  --type-caption-lh:              1.4;
+
+  --type-eyebrow-size:            11px;
+  --type-eyebrow-weight:          500;
+  --type-eyebrow-spacing:         0.08em;
+
+  --type-badge-size:              11px;
+  --type-badge-weight:            600;
+
+  --type-input-size:              15px;
+  --type-select-size:             13px;
+  --type-button-size:             14px;
+  --type-button-weight:           600;
+  --type-button-sm-size:          12px;
+
+  --type-stat-lg-size:            28px;
+  --type-stat-lg-weight:          700;
+  --type-stat-md-size:            15px;
+  --type-stat-md-weight:          700;
+
+  /* Backward Compatibility Tokens */
+  --font-size-page-title:         39px;
+  --font-size-section:            22px;
+  --font-size-card-title:         16px;
+  --font-size-forecast:           38px;
+  --font-size-body:               14px;
+  --font-size-guidance:           14px;
+  --font-size-status:             15px;
+  --font-size-sub:                13px;
+  --font-size-badge:              11px;
+  --line-height-body:             1.5;
+  --line-height-heading:          1.3;
+
+  /* ── Fixed Typography Scale (Mandatory Hierarchy) ─────────────────────────── */
+  /* Display & Hero Headlines (Editorial Serif, light 300, spacious line-height) */
+  --type-headline-display-size:   96px;
+  --type-headline-display-weight: 300;
+  --type-headline-display-lh:     115px;
+
+  --type-headline-lg-size:        61px;
+  --type-headline-lg-weight:      300;
+  --type-headline-lg-lh:          73px;
+
+  --type-headline-md-size:        39px;
+  --type-headline-md-weight:      300;
+  --type-headline-md-lh:          47px;
+
+  /* Section Headlines (Manrope, 300 weight) */
+  --type-headline-sm-size:        25px;
+  --type-headline-sm-weight:      300;
+  --type-headline-sm-lh:          30px;
+
+  /* Body Styles (Manrope, 400 weight) */
+  --type-body-lg-size:            18px;
+  --type-body-lg-weight:          400;
+  --type-body-lg-lh:              28px;
+
+  --type-body-md-size:            16px;
+  --type-body-md-weight:          400;
+  --type-body-md-lh:              24px;
+
+  --type-body-sm-size:            14px;
+  --type-body-sm-weight:          400;
+  --type-body-sm-lh:              20px;
+
+  /* Label & Control Styles (Manrope, 500 weight) */
+  --type-label-lg-size:           16px;
+  --type-label-lg-weight:         500;
+  --type-label-lg-lh:             24px;
+
+  --type-label-md-size:           14px;
+  --type-label-md-weight:         500;
+  --type-label-md-lh:             20px;
+
+  --type-label-sm-size:           12px;
+  --type-label-sm-weight:         500;
+  --type-label-sm-lh:             16px;
+
+  /* Navigation Styles (Manrope, 400 weight) */
+  --type-nav-md-size:             16px;
+  --type-nav-md-weight:           400;
+  --type-nav-md-lh:               24px;
+
+  --type-nav-sm-size:             14px;
+  --type-nav-sm-weight:           400;
+  --type-nav-sm-lh:               20px;
+
+  /* ── Spacing Scale ────────────────────────────────────────────────────────── */
+  --space-xs:                     16px;
+  --space-sm:                     24px;
+  --space-md:                     50px;
+  --space-lg:                     64px;
+  --space-xl:                     110px;
+  --space-gutter:                 24px;
+  --space-section:                64px;
+
+  /* ── Radii Scale ──────────────────────────────────────────────────────────── */
+  --radius-none:                  0px;
+  --radius-sm:                    4px;
+  --radius-md:                    8px;
+  --radius-lg:                    12px;
+  --radius-xl:                    16px;
+  --radius-full:                  9999px;
+
+  /* ── CGWB Status Colors (Flat, scientifically accurate) ───────────────────── */
+  --status-safe-dot:              #22c55e;
+  --status-safe-text:             #22c55e;
+  --status-safe-bg:               rgba(34, 197, 94, 0.08);
+  --status-safe-border:           rgba(34, 197, 94, 0.35);
+
+  --status-semi-dot:              #f59e0b;
+  --status-semi-text:             #f59e0b;
+  --status-semi-bg:               rgba(245, 158, 11, 0.08);
+  --status-semi-border:           rgba(245, 158, 11, 0.35);
+
+  --status-crit-dot:              #f97316;
+  --status-crit-text:             #f97316;
+  --status-crit-bg:               rgba(249, 115, 22, 0.08);
+  --status-crit-border:           rgba(249, 115, 22, 0.35);
+
+  --status-over-dot:              #eb5b55;
+  --status-over-text:             #eb5b55;
+  --status-over-bg:               rgba(235, 91, 85, 0.08);
+  --status-over-border:           rgba(235, 91, 85, 0.35);
+
+  --status-unknown-dot:           #6b7280;
+  --status-unknown-text:          #6b7280;
+  --status-unknown-bg:            rgba(107, 114, 128, 0.08);
+  --status-unknown-border:        rgba(107, 114, 128, 0.35);
 }
 
 /* ── Global Reset ─────────────────────────────────────────────────────────── */
@@ -84,6 +222,7 @@ html {
   height: 100%;
   overflow: hidden;
   box-sizing: border-box;
+  background-color: var(--color-primary);
 }
 
 body {
@@ -94,12 +233,12 @@ body {
   height: 100%;
   overflow: hidden;
   position: relative;
-  font-family: var(--font-body);
-  font-size: 14px;
-  line-height: 21px;
-  font-weight: 400;
-  color: var(--color-primary);
-  background: var(--color-neutral);
+  font-family: var(--font-sans);
+  font-size: var(--type-body-sm-size);
+  line-height: var(--type-body-sm-lh);
+  font-weight: var(--type-body-sm-weight);
+  color: var(--color-neutral);
+  background-color: var(--color-primary);
   -webkit-font-smoothing: antialiased;
   -moz-osx-font-smoothing: grayscale;
   box-sizing: border-box;
@@ -110,47 +249,94 @@ body {
   max-width: 100vw;
   height: 100%;
   overflow: hidden;
+  background-color: var(--color-primary);
 }
 
-h1, h2, h3, h4, h5, h6 {
-  font-family: var(--font-interface);
-  font-weight: 700;
-  color: var(--color-primary);
+/* ── Typography Elements ──────────────────────────────────────────────────── */
+h1 {
+  font-family: var(--font-serif);
+  font-size: var(--type-headline-md-size);
+  font-weight: var(--type-headline-md-weight);
+  line-height: var(--type-headline-md-lh);
+  letter-spacing: 0;
+  color: var(--color-neutral);
+  margin: 0;
+}
+
+h2 {
+  font-family: var(--font-sans);
+  font-size: var(--type-headline-sm-size);
+  font-weight: var(--type-headline-sm-weight);
+  line-height: var(--type-headline-sm-lh);
+  letter-spacing: 0;
+  color: var(--color-neutral);
+  margin: 0;
+}
+
+h3 {
+  font-family: var(--font-sans);
+  font-size: var(--type-body-lg-size);
+  font-weight: var(--type-label-lg-weight);
+  line-height: var(--type-body-lg-lh);
+  letter-spacing: 0;
+  color: var(--color-neutral);
+  margin: 0;
+}
+
+h4, h5, h6 {
+  font-family: var(--font-sans);
+  font-size: var(--type-body-md-size);
+  font-weight: var(--type-label-md-weight);
+  line-height: var(--type-body-md-lh);
+  color: var(--color-neutral);
   margin: 0;
 }
 
 p {
   margin: 0;
-  color: var(--color-secondary);
-  line-height: 1.6;
+  font-family: var(--font-sans);
+  font-size: var(--type-body-md-size);
+  line-height: var(--type-body-md-lh);
+  color: var(--text-secondary);
 }
 
 a {
-  color: var(--color-primary);
+  color: var(--color-neutral);
   text-decoration: none;
+  font-family: var(--font-sans);
+  transition: color 0.15s ease;
 }
 
 a:hover {
-  text-decoration: underline;
+  color: var(--color-tertiary);
+  text-decoration: none;
 }
 
 button {
   cursor: pointer;
   border: none;
   background: none;
-  font-family: var(--font-interface);
+  font-family: var(--font-sans);
 }
 
 input, select, textarea {
-  font-family: var(--font-body);
-  color: var(--color-primary);
+  font-family: var(--font-sans);
+  color: var(--color-on-surface);
+  background-color: var(--color-surface);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-md);
+}
+
+input::placeholder, textarea::placeholder {
+  color: var(--color-muted);
 }
 
 code, .font-mono {
   font-family: var(--font-mono);
+  font-feature-settings: 'tnum' 1;
 }
 
-/* Utility */
+/* ── Utility ──────────────────────────────────────────────────────────────── */
 .sr-only {
   position: absolute;
   width: 1px;

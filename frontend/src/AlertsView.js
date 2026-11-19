@@ -215,33 +215,33 @@ export default function AlertsView({
                       </span>
                     </div>
 
-                    <h3 style={{ fontSize: '16px', fontWeight: 600, color: 'var(--color-primary)', margin: '2px 0 0 0' }}>
+                    <h3 style={{ fontSize: 'var(--type-item-title-size)', fontWeight: 'var(--type-item-title-weight)', color: 'var(--color-neutral)', margin: '2px 0 0 0', fontFamily: 'var(--font-sans)' }}>
                       {alert.station_name}
                     </h3>
-                    <div style={{ fontSize: '12px', color: 'var(--text-muted)', marginTop: '2px' }}>
+                    <div style={{ fontSize: 'var(--type-sub-size)', color: 'var(--text-muted)', marginTop: '2px' }}>
                       {alert.district}, {alert.state} · ID: <code className="font-mono">{alert.station_id}</code>
                     </div>
                   </div>
 
-                  <div style={{ display: 'flex', alignItems: 'center', gap: '12px', background: '#000000', padding: '8px 12px', borderRadius: 'var(--radius-sm)', border: '1px solid var(--color-border)', fontFamily: 'monospace' }}>
+                  <div style={{ display: 'flex', alignItems: 'center', gap: '12px', background: 'var(--bg-card-alt)', padding: '8px 12px', borderRadius: 'var(--radius-md)', border: '1px solid var(--color-border)', fontFamily: 'var(--font-mono)' }}>
                     <div>
-                      <span style={{ fontSize: '9px', color: 'var(--text-subtle)', display: 'block', textTransform: 'uppercase' }}>Static Depth</span>
-                      <strong style={{ fontSize: '13px', color: 'var(--color-primary)' }}>{alert.water_level_m} m bgl</strong>
+                      <span style={{ fontSize: 'var(--type-eyebrow-size)', color: 'var(--text-subtle)', display: 'block', textTransform: 'uppercase', letterSpacing: '0.04em' }}>Static Depth</span>
+                      <strong style={{ fontSize: 'var(--type-item-title-size)', fontWeight: 'var(--type-stat-md-weight)', color: 'var(--color-neutral)' }}>{alert.water_level_m} m bgl</strong>
                     </div>
                     <div style={{ width: '1px', height: '20px', background: 'var(--color-border)' }} />
                     <div>
-                      <span style={{ fontSize: '9px', color: 'var(--text-subtle)', display: 'block', textTransform: 'uppercase' }}>Drawdown Rate</span>
-                      <strong style={{ fontSize: '13px', color: accentColor }}>+{alert.rate_m_per_month} m/mo</strong>
+                      <span style={{ fontSize: 'var(--type-eyebrow-size)', color: 'var(--text-subtle)', display: 'block', textTransform: 'uppercase', letterSpacing: '0.04em' }}>Drawdown Rate</span>
+                      <strong style={{ fontSize: 'var(--type-item-title-size)', fontWeight: 'var(--type-stat-md-weight)', color: accentColor }}>+{alert.rate_m_per_month} m/mo</strong>
                     </div>
                   </div>
                 </div>
 
-                <div style={{ fontSize: '12px', color: 'var(--color-secondary)', lineHeight: 1.5, background: '#000000', padding: '10px 12px', borderRadius: 'var(--radius-sm)', border: '1px solid var(--color-border)' }}>
-                  <div style={{ fontWeight: 600, color: 'var(--color-primary)', marginBottom: '2px' }}>
+                <div style={{ fontSize: '13px', color: 'var(--text-secondary)', lineHeight: 1.5, background: 'var(--bg-card-alt)', padding: '12px 14px', borderRadius: 'var(--radius-md)', border: '1px solid var(--color-border)', fontFamily: 'var(--font-sans)' }}>
+                  <div style={{ fontWeight: 600, color: 'var(--color-neutral)', marginBottom: '4px' }}>
                     Trigger: {alert.message}
                   </div>
                   <div style={{ color: 'var(--text-muted)' }}>
-                    <strong style={{ color: 'var(--color-primary)' }}>Practical Meaning:</strong> {alert.practicalMeaning}
+                    <strong style={{ color: 'var(--color-neutral)' }}>Practical Meaning:</strong> {alert.practicalMeaning}
                   </div>
                 </div>
 
@@ -262,7 +262,7 @@ export default function AlertsView({
         ) : (
           <div className="as-card" style={{ padding: '48px 24px', textAlign: 'center', display: 'flex', flexDirection: 'column', alignItems: 'center', gap: '12px' }}>
             <StatusSymbol status="safe" size={32} fill="#22c55e" />
-            <h3 style={{ fontSize: '16px', fontWeight: 600, color: 'var(--color-primary)', margin: 0 }}>
+            <h3 style={{ fontSize: '16px', fontWeight: 600, color: 'var(--color-neutral)', margin: 0 }}>
               No Active Depletion Alerts in Selected Filter
             </h3>
             <p style={{ fontSize: '13px', color: 'var(--text-muted)', maxWidth: '480px', margin: 0, lineHeight: 1.5 }}>

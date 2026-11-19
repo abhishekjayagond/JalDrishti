@@ -39,12 +39,12 @@ export default function ApplicationFooter({ onNavigate, activeTab, apiBase }) {
               }
             }}
             style={{ cursor: 'pointer', margin: 0 }}
-            title="Return to National Overview"
+            title="Return to Overview"
           >
             <span className="brand-title">JalDrishti</span>
           </div>
           <p className="footer-brand-desc">
-            National Groundwater Intelligence &amp; AI Forecasting Platform. Engineered by Abhishek Jayagond to deliver real-time aquifer telemetry, water table fluctuation modeling, and dynamic recharge assessments across India.
+            Groundwater Intelligence &amp; AI Forecasting Platform for farmers and communities. Providing accessible water table observations, fluctuation analysis, and predictive decision support across Karnataka and India.
           </p>
           <div style={{ display: 'flex', alignItems: 'center', gap: '6px', fontSize: '11px', color: 'var(--text-subtle)' }}>
             <span className="hmc-dot" />
@@ -52,7 +52,7 @@ export default function ApplicationFooter({ onNavigate, activeTab, apiBase }) {
           </div>
         </div>
 
-        {/* Column 2: Navigation Links */}
+        {/* Column 2: Farmer-Focused Navigation Links */}
         <div>
           <div className="footer-col-title">Platform Navigation</div>
           <div className="footer-nav-list">
@@ -60,7 +60,7 @@ export default function ApplicationFooter({ onNavigate, activeTab, apiBase }) {
               type="button"
               className="footer-nav-link"
               onClick={() => handleNavClick('overview')}
-              style={activeTab === 'overview' ? { color: 'var(--color-primary)' } : {}}
+              style={activeTab === 'overview' ? { color: 'var(--color-tertiary)', fontWeight: 600 } : {}}
             >
               Overview Dashboard
             </button>
@@ -68,23 +68,15 @@ export default function ApplicationFooter({ onNavigate, activeTab, apiBase }) {
               type="button"
               className="footer-nav-link"
               onClick={() => handleNavClick('map')}
-              style={activeTab === 'map' ? { color: 'var(--color-primary)' } : {}}
+              style={activeTab === 'map' ? { color: 'var(--color-tertiary)', fontWeight: 600 } : {}}
             >
               Groundwater Map
             </button>
             <button
               type="button"
               className="footer-nav-link"
-              onClick={() => handleNavClick('stations')}
-              style={activeTab === 'stations' ? { color: 'var(--color-primary)' } : {}}
-            >
-              Monitoring Stations
-            </button>
-            <button
-              type="button"
-              className="footer-nav-link"
               onClick={() => handleNavClick('forecast')}
-              style={activeTab === 'forecast' ? { color: 'var(--color-primary)' } : {}}
+              style={activeTab === 'forecast' ? { color: 'var(--color-tertiary)', fontWeight: 600 } : {}}
             >
               AI Forecast Panel
             </button>
@@ -92,17 +84,9 @@ export default function ApplicationFooter({ onNavigate, activeTab, apiBase }) {
               type="button"
               className="footer-nav-link"
               onClick={() => handleNavClick('alerts')}
-              style={activeTab === 'alerts' ? { color: 'var(--color-primary)' } : {}}
+              style={activeTab === 'alerts' ? { color: 'var(--color-tertiary)', fontWeight: 600 } : {}}
             >
               Depletion Alerts
-            </button>
-            <button
-              type="button"
-              className="footer-nav-link"
-              onClick={() => handleNavClick('methodology')}
-              style={activeTab === 'methodology' ? { color: 'var(--color-primary)' } : {}}
-            >
-              CGWB Methodology
             </button>
           </div>
         </div>
@@ -156,7 +140,7 @@ export default function ApplicationFooter({ onNavigate, activeTab, apiBase }) {
           <div className="footer-contact-list">
             <div style={{ fontSize: '12px', color: 'var(--text-muted)' }}>
               Created &amp; Maintained by
-              <strong style={{ display: 'block', color: 'var(--color-primary)', marginTop: '2px' }}>Abhishek Jayagond</strong>
+              <strong style={{ display: 'block', color: 'var(--color-neutral)', marginTop: '2px' }}>Abhishek Jayagond</strong>
             </div>
             <a href="mailto:abhishekjayagond@gmail.com" className="footer-contact-link">
               <IconMail size={13} />
@@ -178,12 +162,31 @@ export default function ApplicationFooter({ onNavigate, activeTab, apiBase }) {
           © {currentYear} JalDrishti. All rights reserved. Created from scratch by Abhishek Jayagond.
         </div>
         <div className="footer-legal-links">
+          <a
+            href="https://cgwb.gov.in/"
+            target="_blank"
+            rel="noopener noreferrer"
+            className="footer-legal-link"
+            style={{ textDecoration: 'none' }}
+          >
+            CGWB Data Attribution
+          </a>
+          <span style={{ color: 'var(--color-border)' }}>·</span>
           <button
             type="button"
             className="footer-legal-link"
-            onClick={() => handleNavClick('methodology')}
+            onClick={() => {
+              if (typeof window !== 'undefined' && window.alert) {
+                window.alert(
+                  'JalDrishti Legal Disclaimer & Operational Scope:\n\n' +
+                  '1. Regional Reference: Groundwater depth data and forecasts are derived from official Central Ground Water Board (CGWB) observation well records in Karnataka.\n' +
+                  '2. Non-Individual Assessment: Monitoring stations provide regional aquifer trends and do not guarantee the water table level, yield, or drilling success of any private farm borewell.\n' +
+                  '3. Exploratory AI Modeling: Multi-year projections and conformal uncertainty ranges are computational research estimates designed for broad decision support, not statutory administrative classification.'
+                );
+              }
+            }}
           >
-            Scientific Framework
+            Disclaimer &amp; Terms
           </button>
           <span style={{ color: 'var(--color-border)' }}>·</span>
           <button
