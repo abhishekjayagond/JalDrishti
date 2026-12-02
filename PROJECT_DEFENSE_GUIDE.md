@@ -1,6 +1,7 @@
 # JalDrishti — Comprehensive Technical Defense Guide & System Manual
 
-**Project Title:** JalDrishti — Real-Time Telemetry Analytics, GEC-2015 Resource Evaluation & Spatial-Temporal Aquifer Forecasting  
+**Project Title:** JalDrishti — Groundwater Analytics, GEC-2015 Assessment, Rainfall Integration & Forecasting
+
 **Author / Candidate:** Abhishek Jayagond  
 **Repository:** [https://github.com/abhishekjayagond/JalDrishti](https://github.com/abhishekjayagond/JalDrishti)  
 **Target Platform:** Native Windows 10/11 (Python 3.10/3.11, Node.js v18/v20, PostgreSQL 15 + TimescaleDB, Redis)  
@@ -10,7 +11,7 @@
 
 ## Executive Summary
 
-JalDrishti is an end-to-end hydroinformatics and predictive analytics platform engineered to address the critical groundwater crisis across India. Developed in alignment with **Central Ground Water Board (CGWB) Problem Statement #25068**, JalDrishti ingests Digital Water Level Recorder (DWLR) telemetry data, models groundwater recharge dynamics from precipitation records, executes statutory Ground Water Estimation Committee (GEC-2015) volumetric evaluations, computes non-parametric statistical trends, and delivers seasonal pre-monsoon water table projections equipped with distribution-free conformal uncertainty intervals.
+JalDrishti is a hydroinformatics and predictive analytics platform developed in alignment with Central Ground Water Board (CGWB) Problem Statement #25068. It analyses curated historical CGWB groundwater observations and supports batch-based data ingestion rather than continuous live telemetry streaming. The platform provides groundwater fluctuation and rainfall-event response analytics, statutory Ground Water Estimation Committee (GEC-2015) assessment support, non-parametric trend analysis, and machine-learning-based pre-monsoon groundwater-depth projections. Its retrospective single-step 2026 hindcast has a calibrated split-conformal uncertainty radius of approximately ±5.73 m bgl. The recursive 2027 future projection is provided as a point estimate because calibrated multi-step uncertainty is unavailable. The rainfall analytics and rule-based crop suitability advisory are specifically scoped to Belagavi district, Karnataka.
 
 ---
 

@@ -503,7 +503,7 @@ Where $y_{min} = 0\text{ m}$ (top of plot) and $y_{max} = \max(25\text{ m}, \tex
 1. **Backend & Advisory Tests (`backend/tests/`):** **61 passed** via pytest with local PostgreSQL active on port 5432 (`22` algorithm tests, `21` API & GEC-2015 integration tests, and `18` Belagavi rainfall & rule-based crop-advisory tests).
 2. **AI Pipeline Tests (`ai/tests/`):** **10 passed** via pytest (**71 passed** combined with `backend/tests`).
 3. **Frontend Component & UI SSR Tests (`frontend/src/`):** **47 passed** via Jest across 2 test suites (`app_sprint.test.js`, `map_projection.test.js`).
-4. **Production Build:** Compiled successfully (`main.8dea507d.js` `170.13 kB`, `main.5e67b9e6.css` `10.19 kB` gzipped).
+4. **Production Build:** Compiled successfully (`main.6c92d798.js` `170.45 kB` gzipped; `main.5e67b9e6.css` `10.19 kB` gzipped).
 5. **Monte Carlo Simulation Suite:** **All 6 scenarios validated** across 1,000 iterations.
 
 #### Q87: What were the exact quantitative findings of the Monte Carlo simulation suite?
