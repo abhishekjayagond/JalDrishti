@@ -1,7 +1,7 @@
 # JalDrishti — Primary Project Handover & System Context
 
-**Document Version:** 2.0.0  
-**Last Updated:** November 7, 2026  
+**Document Version:** 3.0.0
+**Last Updated:** December 2, 2026
 **Repository:** [https://github.com/abhishekjayagond/JalDrishti](https://github.com/abhishekjayagond/JalDrishti)  
 **Lead / Author:** Abhishek Jayagond  
 **Release Identifier:** JalDrishti_abhi  
@@ -19,23 +19,25 @@ JalDrishti addresses **Central Ground Water Board (CGWB) Problem Statement #2506
 Groundwater provides 63% of India's irrigation water and 85% of rural drinking supplies. Nationally, the Central Ground Water Board (CGWB) operates an automated telemetry network of over 5,260 DWLR stations under the National Hydrology Project. JalDrishti is architected to ingest this continuous telemetry stream, estimate dynamic monsoon recharge, evaluate depth vulnerability and GEC extraction norms, and forecast multi-year seasonal water levels with transparent uncertainty bounds. In its current implementation baseline, the database houses 390 verified real Karnataka CGWB observation wells (1994–2025 records) and 78 nationwide benchmark fallback stations for UI continuity.
 
 ### 1.2 Core Capabilities
-1. **Task 1: Water Table Fluctuation (WTF) Analytics:** Real-time water depth trend analysis, 7-day moving averages, drawdown velocities, and localized over-extraction anomaly detection.
-2. **Task 2: Dynamic Monsoon Recharge Estimation:** Correlation between India Meteorological Department (IMD) rainfall events and aquifer recovery curves across 5 geological formations (Alluvial, Hard Rock, Basalt, Granite, Sandstone).
-3. **Task 3: Aquifer Resource Evaluation & Depth Indicators:** Standardized exploratory depth indicator tiers (Safe <8m, Semi-Critical 8–<15m, Critical 15–25m, Over-Exploited >25m), Resource Availability Index (RAI), and years-to-depletion projection. Explicitly distinguishes point-level depth screening from statutory assessment-unit GEC-2015 extraction categorization.
-4. **Task 4: AI & Spatial-Temporal Groundwater Forecasting:** Multi-year pre-monsoon water depth prediction with conformal/residual uncertainty bands.
-5. **Interactive Geospatial Console:** Geographically accurate Indian base map displaying verified telemetry wells and benchmark centroids, state/district health scorecards, active alerts, and CSV exports.
+1. **Task 1: Water Table Fluctuation (WTF) Analytics:** Water depth trend analysis, 7-day moving averages, drawdown velocities, and localized rapid drawdown anomaly indicators.
+2. **Task 2: Dynamic Monsoon Recharge Estimation:** Water-level recovery response ($\Delta h_{\text{recovery}}$) and specific yield ($S_y$) across 5 geological formations (Alluvial, Hard Rock, Basalt, Granite, Sandstone).
+3. **Task 3: Aquifer Resource Evaluation & Depth Indicators:** Standardized exploratory depth screening tiers (`0–8 m`, `8–15 m`, `15–25 m`, `>25 m bgl`), Resource Availability Index (RAI), and depletion horizon diagnostics. Explicitly distinguishes point-level depth screening from statutory assessment-unit GEC-2015 extraction categorization.
+4. **Task 4: Seasonal Pre-Monsoon Forecasting:** Multi-year pre-monsoon water depth prediction (`2026` 1-step hindcast with calibrated split-conformal radius `5.73 m bgl`, and `2027` 2-step recursive point estimate) using Ordinary Least Squares (OLS).
+5. **Belagavi District Rainfall Analytics & Crop Suitability Advisory:** Scoped exclusively to Belagavi district's **15 official taluks** across **3 agro-climatic settings** (`Zone 9 Hilly`, `Zone 8 Northern Transitional`, `Zone 3 Northern Dry`). Integrates **141,234** verified NWDP manual daily rain-gauge observations (`2021-01-01` to `2025-12-31`, `79` stations) with transparent **rule-based** (non-ML) crop screening across **15** KVK/UAS Dharwad/ICAR-CRIDA-aligned crop profiles.
+6. **Bilingual Geospatial Console (English / ಕನ್ನಡ):** Interactive India base map, Overview station discovery, horizontal dot-plot Groundwater Forecast visualization, and Belagavi Crop Advisory console.
 
 ### 1.3 Completion & Verification Status
 | Subsystem / Feature | Implementation State | Verification Level | Notes |
 | :--- | :--- | :--- | :--- |
-| Core Backend API (FastAPI) | Complete | **Verified & Working** | Pytest passing (6/6 tests), runs on native Windows port 8000 |
-| AI Forecasting Service (FastAPI) | Complete | **Verified & Working** | Pytest passing (4/4 tests), runs on native Windows port 8010 |
-| Frontend Console (React 18) | Complete | **Verified & Working** | Minimal Professional UI, builds cleanly, tests pass |
+| Core Backend API (FastAPI) | Complete | **Verified (2026-12-02)** | `59 passed` via pytest (`test_algorithms.py`, `test_api.py`, `test_belagavi_advisory.py`), port 8000 |
+| AI Forecasting Service (FastAPI) | Complete | **Verified (2026-12-02)** | `10 passed` via pytest (`69 passed` combined), port 8010 |
+| Belagavi Rainfall & Crop Advisory | Complete (Belagavi Only) | **Verified (2026-12-02)** | `141,234` NWDP observations (`2021–2025`); 15 taluks; 18 rule/API tests passing |
+| Frontend Console (React 18) | Complete (EN / ಕನ್ನಡ) | **Verified (2026-12-02)** | Ellipsus Dark Editorial UI; `47 passed` (2 suites); production build passes |
 | Indian Base Map & Projection | Complete | **Verified & Working** | Authentic SVG state borders with calibrated Web Mercator (93.8% polygon containment) |
-| Database & Local Services | Complete | **Verified & Working** | Native Windows PostgreSQL 15 (TimescaleDB) + Redis 7 (468 stations, 2.6M readings) |
-| Ingestion & Scraper Pipeline | Complete | **Implemented** | Working scraper with resilient benchmark fallback |
-| Historical Training Data | Complete (Karnataka) | **Verified** | 390 verified CGWB stations (1994–2025 real pre-monsoon records) |
-| Nationwide Benchmark Coverage | Complete (26 States) | **Verified** | 78 calibrated benchmark fallback stations (3 per state) for UI continuity |
+| Database & Local Services | Complete | **Verified (2026-12-02)** | Native Windows PostgreSQL 15 + TimescaleDB (port 5432); Redis 7 (port 6379, standby/inactive in API path) |
+| Batch Data Importers & Scrapers | Complete | **Batch / Curated** | `import_belagavi_rainfall.py`, `seed_ai_stations.py`, `seed_all_states.py`; continuous live streaming not active |
+| Historical Groundwater Training Data | Complete (Karnataka) | **Verified** | 390 verified CGWB stations (1994–2025 real pre-monsoon records, 28,544 clean station-years) |
+| Nationwide Benchmark Coverage | Complete (26 States) | **Verified** | 78 calibrated benchmark fallback stations (3 per state) for UI continuity (excluded from ML) |
 
 ---
 
@@ -43,14 +45,18 @@ Groundwater provides 63% of India's irrigation water and 85% of rural drinking s
 
 ```
 ┌────────────────────────────────────────────────────────────────────────┐
-│                        Data Ingestion Layer                            │
-│    India-WRIS DWLR Telemetry  ·  IMD Precipitation  ·  CGWB Norms      │
+│                     Curated & Batch Data Sources                       │
+│   CGWB Yearbooks (1994–2025) · NWDP Belagavi Daily Rainfall (2021–2025) │
+│   CGWB GEC-2015 Block Registry · KVK / UAS-Dharwad / CRIDA Crop Rules  │
 └───────────────────────────────────┬────────────────────────────────────┘
-                                    │
+                                    │ (Batch seed & import scripts)
                                     ▼
 ┌────────────────────────────────────────────────────────────────────────┐
-│                   Storage & Memory Cache Layer                         │
-│   PostgreSQL 15 + TimescaleDB (Port 5432)  ·  Redis 7 Cache (Port 6379) │
+│                       Persistence & Standby Cache                      │
+│ PostgreSQL 15 + TimescaleDB (Port 5432)  |  Redis 7 (Port 6379)        │
+│ Active SQLAlchemy / ORM data store       |  Provisioned, NOT queried   │
+│ (stations, dwlr_readings,                |  by active FastAPI paths    │
+│  belagavi_rainfall_observations)         |                             │
 └───────────────────────────────────┬────────────────────────────────────┘
                                     │
               ┌─────────────────────┴─────────────────────┐
@@ -58,14 +64,16 @@ Groundwater provides 63% of India's irrigation water and 85% of rural drinking s
 ┌───────────────────────────┐               ┌───────────────────────────┐
 │     Core Backend API      │               │   AI Forecasting Service  │
 │   FastAPI (Port 8000)     │◄─────────────►│   FastAPI (Port 8010)     │
-│   Tasks 1, 2, 3 Analytics │  HTTP Proxy   │   Annual ML Predictions   │
+│ Tasks 1–3 · GEC-2015      │  /api/ai/*    │ OLS Regression & Split    │
+│ Belagavi Rainfall/Advisory│    Proxy      │ Conformal Intervals       │
 └─────────────┬─────────────┘               └─────────────┬─────────────┘
               │                                           │
               └─────────────────────┬─────────────────────┘
                                     ▼
 ┌────────────────────────────────────────────────────────────────────────┐
-│                   JalDrishti Web Console (React 18)                    │
-│   Port 3000  ·  Vanilla CSS  ·  Design Direction A  ·  SVG Mercator    │
+│           JalDrishti Bilingual Web Console (React 18, Port 3000)       │
+│  Overview · Groundwater Map · Groundwater Forecast · Crop Advisory     │
+│  English / ಕನ್ನಡ (LanguageContext) · Ellipsus Dark Editorial System    │
 └────────────────────────────────────────────────────────────────────────┘
 ```
 
@@ -109,40 +117,45 @@ D:\major-project\JalDrishti\
 │   ├── src/                         # ML pipeline modules (data prep, training, graph build)
 │   └── tests/                       # Pytest suite for AI pipeline and endpoints
 │
-├── backend/                         # Core Analytics & Data Management API
+├── backend/                         # Core Analytics, Advisory & Data Management API
 │   ├── algorithms/                  # Hydrogeological calculation engines
 │   │   ├── task1_fluctuation.py     # WTF analytics, moving average, anomalies
-│   │   ├── task2_recharge.py        # Dynamic monsoon recharge & rainfall correlation
-│   │   └── task3_evaluation.py      # CGWB classification & depletion timeline
+│   │   ├── task2_recharge.py        # Dynamic monsoon recharge recovery analysis
+│   │   └── task3_evaluation.py      # Operational depth screening & depletion horizon
 │   ├── api/
-│   │   └── main.py                  # FastAPI route controllers & AI gateway proxy
-│   ├── app/                         # Models, service abstractions, alert generators
+│   │   └── main.py                  # FastAPI route controllers, Belagavi & AI gateway proxy
+│   ├── app/
+│   │   ├── models/station.py        # Station, DWLRReading, Rainfall, BelagaviRainfallObservation
+│   │   └── services/                # Analytics, alerts, assessment_unit, belagavi_* services
 │   ├── db/
 │   │   ├── database.py              # SQLAlchemy engine & session factory
 │   │   └── init.sql                 # PostgreSQL tables and TimescaleDB hypertables
-│   ├── fetch/                       # Live WRIS & IMD scrapers
-│   └── tests/                       # Pytest suite for core API and algorithms
+│   ├── fetch/                       # On-demand WRIS & IMD prototype fetchers
+│   └── tests/                       # Pytest suite (test_algorithms, test_api, test_belagavi_advisory)
 │
-├── data/                            # Ingestion Daemons & Seed Scripts
+├── data/                            # Ingestion Importers & Seed Scripts
 │   └── scripts/
 │       ├── clean_data.py            # Telemetry outlier detection and validation
-│       ├── db_writer.py             # Bulk insert into TimescaleDB
-│       ├── scraper.py               # Periodic scraper daemon
+│       ├── db_writer.py             # Bulk insert into PostgreSQL/TimescaleDB
+│       ├── import_belagavi_rainfall.py # Import NWDP manual daily rainfall (Belagavi 2021–2025)
+│       ├── scraper.py               # Prototype scraper / synthetic demo generator
 │       ├── seed_ai_stations.py      # Seed 390 Karnataka CGWB stations
-│       └── seed_all_states.py       # Seed 360 benchmark stations nationwide
+│       └── seed_all_states.py       # Seed 78 national benchmark stations
 │
-└── frontend/                        # React 18 Web Console (Port 3000)
+└── frontend/                        # React 18 Bilingual Web Console (Port 3000)
     ├── public/                      # Static assets & HTML template
     │   └── india_map_with_state_borders.svg
     └── src/
-        ├── App.js                   # Application root, routing, state & map container
-        ├── App.css                  # Design Direction A design system tokens
+        ├── App.js                   # Root routing (Overview, Map, Forecast, Crop Advisory)
+        ├── App.css                  # Ellipsus Dark Editorial design system tokens
+        ├── UnifiedOverview.js       # Farmer station search, depth distribution & quick access
         ├── IndiaStateBorders.js     # 36 authentic state SVG vectors & Web Mercator projection
-        ├── AIForecastPanel.js       # AI prediction panel with uncertainty bands
-        ├── StateRanking.js          # National and district health league tables
-        ├── TaskDetail.js            # Hydrogeological detail inspector (Tasks 1, 2, 3)
-        ├── TopoContour.js           # Topographic line graphic motif
-        ├── icons.js                 # Unified Lucide icon exports
+        ├── AIForecastPanel.js       # Forecast panel + Horizontal Dot-Plot SVG chart
+        ├── BelagaviCropAdvisory.js  # Belagavi rainfall & rule-based crop suitability UI
+        ├── LanguageContext.js       # Shared English / ಕನ್ನಡ context provider
+        ├── translations.js          # Application-wide bilingual translation dictionaries
+        ├── app_sprint.test.js       # Farmer UI, localization, chart & advisory SSR tests
+        ├── icons.js                 # Shared SVG icon exports
         └── map_projection.test.js   # Projection and geospatial boundary unit tests
 ```
 
@@ -151,22 +164,22 @@ D:\major-project\JalDrishti\
 ## 4. Database Schema & Data Architecture
 
 ### 4.1 Storage Engine
-- **RDBMS:** PostgreSQL 15 with TimescaleDB extension.
-- **Hypertables:** Partitioned across time chunks for efficient time-series range scans.
+- **RDBMS:** PostgreSQL 15 with TimescaleDB extension (`backend/db/init.sql` & SQLAlchemy models in `backend/app/models/station.py`).
+- **Hypertables:** `dwlr_readings` partitioned across 7-day chunks on `timestamp`.
 
 ### 4.2 Key Tables
 1. **`stations`:**
-   - Columns: `station_id` (PK, text), `name`, `state`, `district`, `block`, `latitude`, `longitude`, `aquifer_type`, `depth_well_m`, `specific_yield`, `is_active`, `is_benchmark`.
-   - Distinguishes verified DWLR wells (`is_benchmark=false`) from approximate benchmark centroids (`is_benchmark=true`).
+   - Primary columns: `station_id` (PK), `station_name`, `state`, `district`, `block`, `village`, `latitude`, `longitude`, `aquifer_type`, `well_depth_m`, `specific_yield`, `source`, `is_active`, `created_at`.
 2. **`dwlr_readings` (Hypertable):**
-   - Columns: `time` (TIMESTAMPTZ, partitioned), `station_id` (FK), `water_level_m_bgl`, `water_temperature_c`, `battery_voltage_v`, `raw_signal_strength`.
-   - Continuous high-frequency telemetry.
-3. **`rainfall_readings` (Hypertable):**
-   - Columns: `time` (TIMESTAMPTZ, partitioned), `district`, `state`, `rainfall_mm`.
-4. **`alerts`:**
-   - Active threshold violations, critical drawdown warnings, and sensor timeout alerts.
-5. **`anomalies`:**
-   - Statistical outliers (Z-score > 3.0 or sudden drop > 1.5 m within 2 hours).
+   - Primary key `(station_id, timestamp)`: `water_level_m`, `temperature_c`, `battery_voltage`, `data_quality_flag`.
+   - Stores CGWB historical annual pre-monsoon readings (`1994–2025`, `HISTORICAL_ANNUAL`) for the 390 Karnataka wells plus benchmark readings.
+3. **`rainfall`:**
+   - Columns `(state, district, date)` (PK) and `rainfall_mm`. Currently empty (`0` rows) in the deployed PostgreSQL database; retained cleanly in schema.
+4. **`belagavi_rainfall_observations`:**
+   - Primary key `(station_code, observation_date)`: `station_name`, `state`, `district`, `taluk`, `raw_block_name`, `gp_name`, `latitude`, `longitude`, `rainfall_mm`, `units`, `source`, `observation_type`, `quality_flag`, `retrieval_metadata`, `imported_at`.
+   - Houses **141,234** verified NWDP / Karnataka SW SF daily manual rain-gauge records across **79 stations** and **15 Belagavi taluks** (`2021-01-01` to `2025-12-31`: `141,233` `OBSERVED` rows and `1` `SUSPECT_OUTLIER` row excluded from analytics).
+5. **Statutory & Agronomic In-Code Registries:**
+   - GEC-2015 assessment-unit registry (`backend/app/services/assessment_unit_registry.py`) and Belagavi taluk/zone/crop catalogues (`backend/app/services/belagavi_geography.py`, `belagavi_crop_advisory.py`).
 
 ### 4.3 Reconciled Data Status & Provenance
 The TimescaleDB database contains **468 total groundwater stations** across **26 Indian states**:
@@ -182,7 +195,7 @@ The TimescaleDB database contains **468 total groundwater stations** across **26
    - **Coverage:** 26 Indian states (3 stations per state, covering Karnataka and 25 other states).
    - **Station IDs:** Prefixed with `CGWB_<STATE_CODE>_0001` through `0003` (legacy demo schema e.g. `CGWB_MH_0001`, `CGWB_RJ_0001`, `CGWB_KA_0001`).
    - **Data Nature:** **Synthetic seasonal telemetry** generated with realistic regional base depths, seasonal monsoon recharge recovery dips, and diurnal fluctuations.
-   - **Purpose:** Enables end-to-end testing of national dashboards, state rankings, and alerts even when public India-WRIS APIs are throttled or unauthenticated.
+   - **Purpose:** Provides geographic map continuity across 26 Indian states for UI testing without substituting for verified Karnataka monitoring data.
    - **Coordinates:** Approximate district centroid / headquarters coordinates (calibrated in `data/scripts/update_benchmark_coordinates.py`).
    - **Visual Distinction & Provenance Guarantee:** Rendered on the map with a dashed outer focus ring and tooltips explicitly stating *"Synthetic Benchmark Fallback Node — Not a verified borehole"*. Never presented as verified government wells. **Crucially, these 78 synthetic nodes are 100% excluded from AI model training, validation, and accuracy metrics.**
 
@@ -238,12 +251,18 @@ The TimescaleDB database contains **468 total groundwater stations** across **26
   - Aquifer formation one-hot encoding
 
 ### 6.2 Model Comparison & Selection
-- **Evaluated Models:** Linear Regression, Random Forest, LSTM, Spatio-Temporal Graph Neural Network (STGNN).
-- **Production Selection:** **Linear Regression** is deployed for operational serving due to robust out-of-sample temporal generalization (1994–2022 train, 2023–2025 test) and minimal overfitting:
-  - Test MAE: $1.25\text{ m}$
-  - Test RMSE: $1.68\text{ m}$
-  - Test $R^2$: $0.81$
-- **Uncertainty Quantification:** 90th-percentile conformal prediction residual band ($\pm 1.83\text{ m}$). Missing station histories display explicitly as *"Unavailable"* rather than defaulting to safe.
+- **Evaluated Models:** Linear Regression (OLS), Random Forest, LSTM, Spatio-Temporal Graph Neural Network (STGNN), and Persistence baseline.
+- **Chronological Split:** Train (`1998–2016`, `6,870` samples), Validation (`2017–2019`, `1,074` samples for model selection), Calibration (`2020, 2022`, `406` samples for split conformal bounds), and Test (`2023–2025`, `997` untouched out-of-sample holdout samples).
+- **Production Selection:** **Linear Regression (OLS)** was selected via the **chronological 2017–2019 validation split** (lowest Validation MAE `1.81 m` among production-eligible models, ahead of Random Forest `1.83 m`), NOT by picking on the test set. Post-selection performance on the 2023–2025 holdout test set (`n = 997`):
+  - Test MAE: $1.68\text{ m bgl}$
+  - Test RMSE: $2.50\text{ m bgl}$
+  - Test $R^2$: $0.55$
+- **Uncertainty Quantification:** Split conformal 90% nominal radius ($r = 5.7342\text{ m bgl}$, empirical 2023–2025 test coverage $96.39\%$) applies to 1-step projections (`2026` hindcast); 2-step `2027` projections explicitly mark uncertainty as unavailable.
+
+### 6.3 Belagavi District Rainfall Analytics & Rule-Based Crop Suitability
+- **Services:** `backend/app/services/belagavi_geography.py`, `belagavi_rainfall.py`, and `belagavi_crop_advisory.py` exposed via `/api/belagavi/metadata`, `/api/belagavi/rainfall/{taluk}`, and `/api/belagavi/crop-advisory`.
+- **Geographic & Climatic Mapping:** Strictly Belagavi-only (15 taluks across Zone 9 Hilly, Zone 8 Northern Transitional, Zone 3 Northern Dry); unmapped/out-of-district inputs return `Insufficient Data` without guessing.
+- **Rule-Based Crop Screening:** Deterministic KVK/UAS Dharwad/ICAR-CRIDA rules (NO ML model, NO suitability percentages) combining taluk rainfall summary, dry-spell/rainy-day thresholds, soil/irrigation compatibility, and CGWB GEC-2015 / depth-trend context to return up to 3 labeled candidates (`Suitable Candidate`, `Conditional`, `Insufficient Data`).
 
 ---
 
@@ -302,18 +321,16 @@ When projecting all 468 database stations against the SVG state path boundaries:
 
 ---
 
-## 8. Frontend User Experience (Design Direction A)
+## 8. Frontend User Experience (Ellipsus Dark Editorial & Bilingual Support)
 
-The user interface follows **Design Direction A: Minimal Professional Dashboard**:
-- **Palette:** Clean white and light grey canvas (`#f8fafc`, `#ffffff`), dark slate typography (`#0f172a`, `#334155`), restrained teal/forest green accents (`#0d9488`, `#047857`), and subtle borders (`#e2e8f0`).
-- **Layout:** Generous whitespace, card-based groupings with restrained elevations, no excessive animations or neon badges.
-- **Views:**
-  1. **Overview Dashboard:** 4 key KPI metrics, state health summary, active warning alerts.
-  2. **Monitoring & Map:** Large interactive base map with pan, zoom presets (All India, Karnataka, North-East), state filters, and station selection inspector.
-  3. **AI Forecast:** Station prediction card, predicted depth vs historical trend, uncertainty bands, and expandable model metrics.
-  4. **State & District Rankings:** Searchable, sortable national league tables and district scorecards.
-  5. **Active Alerts:** Threshold violations with severity filters and CSV report export.
-  6. **Methodology:** Detailed CGWB formulas, WTF theory, GEC-2015 criteria, and limitations.
+The user interface follows an **Ellipsus Dark Editorial** visual system (`App.css` shared CSS design tokens) with synchronized **English / ಕನ್ನಡ** localization via `LanguageContext.js` and `translations.js`:
+- **Palette:** Dark charcoal surfaces (`#222327`, `#292a2e`, `#1f2024`), near-white editorial typography (`#fbfbf9`, `#e5e7eb`), muted slate borders (`#374151`), and semantic status indicators (`Safe` Green `#22c55e`, `Semi-Critical` Amber `#f59e0b`, `Critical` Orange `#f97316`, `Over-Exploited` Red `#eb5b55`, `Not Assessed` Grey `#9ca3af`).
+- **Active Farmer Navigation Views:**
+  1. **Overview (`#overview` / `UnifiedOverview.js`):** Station search by village/taluk/district, GPS proximity lookup, operational depth band distribution cards, selected station summary, and quick-access cards to Map and Belagavi Crop Advisory.
+  2. **Groundwater Map (`#map`):** Interactive India SVG map with Web Mercator projection, state/status filters, pan/zoom controls, verified vs. benchmark ring distinction, and sortable tabular directory drawer.
+  3. **Groundwater Forecast (`#forecast` / `AIForecastPanel.js`):** 2027 Groundwater Outlook card, GEC-2015 official assessment status, farmer guidance, and horizontal dot-plot `Water Level History & 2027 Projection` SVG chart (with dynamic observation-gap separators and amber 2027 diamond estimate).
+  4. **Crop Advisory (`#advisory` / `BelagaviCropAdvisory.js`):** Belagavi-only (15 taluks) selector panel, observed taluk rainfall & 12-month distribution bar strip, CGWB groundwater context & safety notice, and rule-based crop suitability shortlist (`Suitable Candidate`, `Conditional`, `Insufficient Data`).
+  *(Note: Legacy `Alerts` was removed from visible desktop/mobile navigation.)*
 
 ---
 
@@ -364,16 +381,13 @@ From PowerShell at the repository root:
 # Activate Python environment
 .\.venv\Scripts\Activate.ps1
 
-# Core backend tests (6 tests)
-pytest backend/tests -v
+# Core backend + Belagavi advisory tests (59 passed as of 2026-12-02)
+.\.venv\Scripts\pytest.exe backend/tests -v
 
-# AI service tests (4 tests)
-pytest ai/tests -v
+# AI service tests (10 passed as of 2026-12-02; 69 passed combined)
+.\.venv\Scripts\pytest.exe ai/tests -v
 
-# Data pipeline tests
-pytest data/scripts/test_pipeline.py -v
-
-# Frontend tests (Projection & Geospatial Envelopes)
+# Frontend tests (47 passed across 2 suites as of 2026-12-02)
 npm --prefix frontend test -- --watchAll=false
 ```
 
@@ -386,9 +400,11 @@ npm --prefix frontend run build
 
 ## 11. Known Limitations & Technical Debt
 
-1. **AI Training Coverage:** Historical multi-year training records (1994–2025) are currently sourced from Karnataka CGWB data. Stations outside Karnataka use regional transfer parameters and benchmark models until nationwide historical archives are ingested.
-2. **Upstream Scraping Throttling:** India-WRIS APIs periodically throttle high-frequency unauthenticated scraping; the system gracefully falls back to cached TimescaleDB observations and benchmark data.
-3. **Coastal SVG Coastline Resolution:** Out of 390 Karnataka wells, 15 wells along the Arabian Sea coast fall within $1.5\text{ px}$ outside the vector line due to coastline simplification in the SVG.
+1. **AI Training Coverage:** Historical multi-year training records (1994–2025) are currently sourced from Karnataka CGWB data. Stations outside Karnataka rely on benchmark nodes or lack multi-year series for OLS lag forecasting.
+2. **Batch Ingestion vs. Live Streaming:** Continuous automated live telemetry streaming from India-WRIS or live IMD rainfall feeds is not active; datasets are loaded via curated batch scripts (`seed_ai_stations.py`, `seed_all_states.py`, `import_belagavi_rainfall.py`).
+3. **Belagavi Rainfall & Crop Advisory Scope:** Rainfall integration and rule-based crop advisory cover **Belagavi district only** (`2021–2025` daily gauges); 3 post-2017 taluks (`Kagwad`, `Kittur`, `Mudalagi`) lack CGWB monitoring stations inside their new taluk boundaries, and 5 post-2017 taluks lack separate CGWB booklet normals.
+4. **Redis Standby Status:** Local Redis (`6379`) is provisioned and started by `start-jaldrishti.ps1`, but active FastAPI routes read directly from PostgreSQL without Redis response caching.
+5. **Coastal SVG Coastline Resolution:** Out of 390 Karnataka wells, 15 wells along the Arabian Sea coast fall within $1.5\text{ px}$ outside the vector line due to coastline simplification in the SVG.
 
 ---
 

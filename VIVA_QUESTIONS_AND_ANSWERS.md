@@ -94,21 +94,22 @@ $$\text{SOE} = \left( \frac{\text{Current Annual Groundwater Extraction for All 
 
 #### Q13: What are JalDrishti's four operational depth bands and how do they differ from GEC categories?
 **Answer:** The four operational depth bands are point-level physical water depth screening thresholds:
-- `0–8 m bgl`: High water table; shallow open wells and centrifugal pumps operational.
-- `8–15 m bgl`: Moderate depth; submersible pumps recommended.
-- `15–25 m bgl`: Deep water table; increased energy consumption.
-- `>25 m bgl`: Deep water table; deep borewell infrastructure required.
+- `0–8 m bgl`: Shallow water table near the ground surface.
+- `8–15 m bgl`: Moderate depth below ground level.
+- `15–25 m bgl`: Deep water table.
+- `>25 m bgl`: Very deep water table.
 
-*Crucial Distinction:* These indicate mechanical pumping feasibility at a specific monitoring well, whereas GEC categories reflect the volumetric resource sustainability of an entire administrative block based on SOE. Monitoring wells must never be labeled as "Safe", "Semi-Critical", "Critical", or "Over-Exploited" based on water depth.
+*Crucial Distinction:* These represent physical water-table depth bands at an individual monitoring well (and do not serve as pump-sizing recommendations or borewell-yield guarantees), whereas statutory GEC-2015 categories reflect the volumetric resource balance of an entire administrative block based on SOE. Monitoring wells must never be labeled as "Safe", "Semi-Critical", "Critical", or "Over-Exploited" based on water depth.
 
 ---
 
 ### Category 4: Data Pipeline, Provenance & Telemetry
 
 #### Q14: What datasets are housed in JalDrishti's database?
-**Answer:** JalDrishti contains two datasets:
-1. **Verified Real Karnataka CGWB Dataset:** 390 verified observation wells across all 31 districts of Karnataka, extracted from official CGWB yearbooks spanning 1994 to 2025. It comprises 28,579 raw records cleaned to 28,544 validated station-years.
-2. **Nationwide Benchmark Fallback Grid:** 78 scientifically calibrated reference stations (3 per state across 26 Indian states) providing geographical continuity and realistic baseline values for the interactive national map.
+**Answer:** JalDrishti houses three active datasets in PostgreSQL/TimescaleDB:
+1. **Verified Real Karnataka CGWB Dataset:** 390 verified observation wells across all 31 districts of Karnataka, extracted from official CGWB yearbooks spanning 1994 to 2025 (28,579 raw records cleaned to 28,544 validated station-years).
+2. **Nationwide Benchmark Fallback Grid:** 78 calibrated reference stations (3 per state across 26 Indian states) providing geographical continuity for the interactive national map (strictly excluded from ML training).
+3. **Verified Belagavi District Manual Daily Rainfall (`belagavi_rainfall_observations`):** 141,234 daily manual rain-gauge records (`2021-01-01` to `2025-12-31`) across 79 stations and all 15 Belagavi taluks imported from the National Water Data Portal (NWDP / NWIC — Karnataka SW SF), with `1` isolated suspect outlier flagged and excluded from aggregates.
 
 #### Q15: How does JalDrishti handle the missing calendar year 2021 in historical records?
 **Answer:** During May 2021, nationwide COVID-19 lockdowns prevented CGWB field engineers from taking pre-monsoon measurements across India. Rather than fabricating synthetic data through naive linear interpolation—which would distort hydrological variance—JalDrishti tracks actual calendar timestamps ($t_i$). In computing multi-year slope features ($\text{slope}_4$), the denominator uses true elapsed years ($t_i - t_{i-4}$), maintaining mathematical validity.
@@ -168,8 +169,8 @@ $$V^*(S) = V(S) \times \frac{n}{n^*}, \quad \text{where } \frac{n}{n^*} = 1 + \f
 ### Category 6: Machine Learning Architecture & Why Linear Regression
 
 #### Q23: Why did you choose Linear Regression as the production served model?
-**Answer:** Linear Regression was selected because:
-1. **Empirical Superiority:** On the 997 unseen test samples (2023–2025), Linear Regression achieved the lowest validation and test error among production-eligible models (Test RMSE: 2.50 m, Test MAE: 1.68 m, $R^2$: 0.55).
+**Answer:** Linear Regression (OLS) was selected on the **chronological 2017–2019 validation split** (`n = 1,074` samples), NOT by picking the lowest score on the final test set:
+1. **Validation Selection Criterion:** Among production-eligible models (`linear_regression` and `random_forest`), Linear Regression achieved the lowest Validation MAE (**1.81 m bgl**, ahead of Random Forest at **1.83 m bgl**). When evaluated afterward on the untouched 2023–2025 test holdout (`n = 997`), it achieved Test MAE **1.68 m bgl**, Test RMSE **2.50 m bgl**, and $R^2$ **0.55**.
 2. **Determinism and Stability:** Unlike deep neural networks, Ordinary Least Squares has a closed-form analytical solution ($\beta = (X^T X)^{-1} X^T y$), eliminating stochastic optimization instability and parameter initialization variance.
 3. **Domain Transparency:** The regression coefficients are directly inspectable by hydrologists, allowing validation that weights align with physical hydrogeological principles.
 4. **Zero GPU and Low Memory Footprint:** The model artifact (`linear_regression.joblib`) is under 50 KB and executes in less than 1 millisecond per station.
@@ -446,18 +447,18 @@ Where $y_{min} = 0\text{ m}$ (top of plot) and $y_{max} = \max(25\text{ m}, \tex
 **Answer:** The forecast page was redesigned around three primary user needs:
 1. **Eliminated Technical Clutter:** Removed raw database IDs, geographic coordinates, covariance matrices, and confusing baseline comparisons from the primary view.
 2. **Prominent Forecast Card:** The predicted water level is displayed in large, readable tabular typography with its operational depth band clearly labeled.
-3. **Structured Flow:** Organized the page into Location Selection $\rightarrow$ Compact Forecast Summary $\rightarrow$ Full-Width Time Series $\rightarrow$ Collapsible Technical Reference.
+3. **Structured Flow & Visualization:** Organized the page into Location Selection $\rightarrow$ Compact Forecast Summary $\rightarrow$ Horizontal Dot-Plot History & 2027 Projection (chronological year rows with dynamic observation-gap separators and an amber diamond estimate) $\rightarrow$ Regional Disclaimer.
 
 #### Q75: Why was the right-side station detail popup removed across the application?
-**Answer:** The floating side drawer obstructed the map and graph viewports, forced horizontal scrolling on smaller displays, and created an awkward split focus. Removing the drawer allowed the primary map and time-series charts to utilize the full available content width, while selected station details now integrate cleanly inline.
+**Answer:** The floating side drawer obstructed the map and graph viewports, forced horizontal scrolling on smaller displays, and created an awkward split focus. Removing the drawer allowed the primary map and dot-plot charts to utilize the full available content width, while selected station details now integrate cleanly inline.
 
 #### Q76: What operational information is displayed for the predicted depth band?
 **Answer:** The UI displays operational depth indicators representing physical water level ranges:
-- `0–8 m bgl`: High water table (centrifugal pumps operational).
-- `8–15 m bgl`: Moderate depth (submersible pumps recommended).
-- `15–25 m bgl`: Deep water table (increased energy consumption).
-- `>25 m bgl`: Deep water table (deep borewell infrastructure required).
-*Note:* These represent physical screening tiers for agricultural awareness; automated irrigation valves or solar pump throttling are conceptual future roadmap proposals.
+- `0–8 m bgl`: Shallow water table near the ground surface.
+- `8–15 m bgl`: Moderate depth below ground level.
+- `15–25 m bgl`: Deep water table.
+- `>25 m bgl`: Very deep water table.
+*Note:* These represent physical screening observations for monitoring wells only—not official GEC-2015 categories and not farm pump-selection guarantees.
 
 #### Q77: How are numbers formatted for non-technical users?
 **Answer:** All groundwater depths are formatted to two decimal places (e.g., `10.26 m bgl`), percentages to one decimal place (e.g., `18.6%`), and dates use clear calendar references (e.g., `Pre-Monsoon 2027`).
@@ -503,11 +504,11 @@ Where $y_{min} = 0\text{ m}$ (top of plot) and $y_{max} = \max(25\text{ m}, \tex
 ### Category 20: Testing, Quality Assurance & Verification Protocols
 
 #### Q86: What test suites are implemented in JalDrishti and what are the exact results?
-**Answer:** Verified automated test results across all layers:
-1. **Backend Tests (`backend/tests/`):** **40 passed, 1 skipped** via pytest. (The skipped test is an integration test requiring a live PostgreSQL instance running on port 5432).
-2. **AI Pipeline Tests (`ai/tests/`):** **10 passed** via pytest.
-3. **Frontend Component Tests (`frontend/src/`):** **13 passed** via Jest across 2 test suites.
-4. **Production Build:** Compiled successfully with **0 errors and 0 warnings**.
+**Answer:** Verified automated test results across all layers (as of December 2, 2026):
+1. **Backend & Advisory Tests (`backend/tests/`):** **59 passed** via pytest with local PostgreSQL active on port 5432 (`20` algorithm tests, `21` API & GEC-2015 integration tests, and `18` Belagavi rainfall & rule-based crop-advisory tests).
+2. **AI Pipeline Tests (`ai/tests/`):** **10 passed** via pytest (**69 passed** combined with `backend/tests`).
+3. **Frontend Component & UI SSR Tests (`frontend/src/`):** **47 passed** via Jest across 2 test suites (`app_sprint.test.js`, `map_projection.test.js`).
+4. **Production Build:** Compiled successfully (`main.8dea507d.js` `170.13 kB`, `main.5e67b9e6.css` `10.19 kB` gzipped).
 5. **Monte Carlo Simulation Suite:** **All 6 scenarios validated** across 1,000 iterations.
 
 #### Q87: What were the exact quantitative findings of the Monte Carlo simulation suite?
@@ -520,11 +521,10 @@ Where $y_{min} = 0\text{ m}$ (top of plot) and $y_{max} = \max(25\text{ m}, \tex
 6. **Scenario 6 (Missing Years):** Default rejection rate = **100.0%**; Continuous-time Null Type-I error = **0.0420**; CI coverage = **95.80%**; Trend power (+0.20 m/yr) = **100.00%**.
 
 #### Q88: How are frontend tests executed and what do they verify?
-**Answer:** Executed via `npm test -- --watchAll=false`. They mount components in a virtual jsdom environment and assert:
-- Presence of "Groundwater depth (m bgl)" header.
-- Proper calculation of SVG path dimensions.
-- Correct rendering of the four depth summary cards (`0–8 m bgl`, `8–15 m bgl`, `15–25 m bgl`, `>25 m bgl`).
-- High-contrast color contrast ratios for accessibility.
+**Answer:** Executed via `npm test -- --watchAll=false`. They test React components via `ReactDOMServer.renderToStaticMarkup` and layout unit assertions, verifying:
+- Presence of the horizontal dot-plot depth axis (`Groundwater depth below ground (m bgl)`), dynamic observation-gap separators, non-connecting year rows, and the `2027 Model Projection` amber diamond.
+- Correct rendering of the four operational depth cards (`0–8 m bgl`, `8–15 m bgl`, `15–25 m bgl`, `>25 m bgl`) and GEC-2015 color-status mappings.
+- Full English / ಕನ್ನಡ localization across `Overview`, `Groundwater Map`, `Groundwater Forecast`, and `Crop Advisory`, plus Belagavi-only crop rule outputs and safety disclaimers.
 
 #### Q89: How is production build integrity verified?
 **Answer:** The frontend is compiled using `npm run build --prefix frontend`. This runs webpack optimization, tree-shaking, minification, and ESLint checks, verifying zero compilation errors or syntax warnings.
@@ -578,8 +578,8 @@ Where $y_{min} = 0\text{ m}$ (top of plot) and $y_{max} = \max(25\text{ m}, \tex
 #### Q100: How could JalDrishti deliver warnings to farmers without smartphones or internet access?
 **Answer:** By integrating an automated GSM SMS gateway and Interactive Voice Response (IVR) phone system. Farmers could dial a toll-free number or send their pincode via SMS to receive automated voice forecasts in their regional language (e.g., Kannada, Marathi, Hindi).
 
-#### Q101: How can JalDrishti interface with agricultural water management systems?
-**Answer:** Via telemetry bridges: linking JalDrishti's rapid drawdown anomaly engine to automated agricultural advisories or smart solar pump controllers to advise scheduling irrigation during hours of highest aquifer pressure head.
+#### Q101: How does JalDrishti currently deliver agricultural crop suitability support?
+**Answer:** JalDrishti includes a **Belagavi-only Crop & Water Advisory** (`#advisory`, `/api/belagavi/crop-advisory`) strictly scoped to the **15 official taluks of Belagavi district** across **3 agro-climatic settings** (`Zone 9 Hilly`, `Zone 8 Northern Transitional`, `Zone 3 Northern Dry`). Rather than using a black-box ML crop yield predictor or inventing suitability percentages, it applies transparent rule-based screening grounded in KLE KVK Mattikoppa, ICAR-BIRDS KVK Tukkanatti, UAS Dharwad Package of Practices, and ICAR-CRIDA guidance—combining NWDP observed daily rainfall (`2021–2025`), local CGWB GEC-2015 status, soil group, and irrigation availability to output `Suitable Candidate`, `Conditional`, or `Insufficient Data` with mandatory KVK / Raita Samparka Kendra verification advice.
 
 ---
 
@@ -589,7 +589,7 @@ Where $y_{min} = 0\text{ m}$ (top of plot) and $y_{max} = \max(25\text{ m}, \tex
 > [!CAUTION]
 > **NEVER SAY YES.** This is the #1 viva trap in groundwater engineering.
 
-**Correct Answer:** **No, absolutely not.** According to statutory **GEC-2015** methodology, official categories (Safe, Semi-Critical, Critical, Over-Exploited) are determined **strictly by the volumetric Stage of Groundwater Extraction (SOE)** at the administrative assessment unit level, comparing annual extraction against net extractable availability. Individual well water depths (`0–8 m`, `8–15 m`, `15–25 m`, `>25 m`) are only point-level **operational screening indicators** for pump feasibility, NOT statutory GEC-2015 categories.
+**Correct Answer:** **No, absolutely not.** According to statutory **GEC-2015** methodology, official categories (Safe, Semi-Critical, Critical, Over-Exploited) are determined **strictly by the volumetric Stage of Groundwater Extraction (SOE)** at the administrative assessment unit level, comparing annual extraction against net extractable availability. Individual well water depths (`0–8 m`, `8–15 m`, `15–25 m`, `>25 m`) are only point-level **operational physical depth bands**, NOT statutory GEC-2015 categories and NOT pump-sizing recommendations.
 
 #### Q103: VIVA TRAP: "Did you use random k-fold cross validation to evaluate your forecasting model?"
 > [!CAUTION]
@@ -601,11 +601,11 @@ Where $y_{min} = 0\text{ m}$ (top of plot) and $y_{max} = \max(25\text{ m}, \tex
 > [!CAUTION]
 > **NEVER APOLOGIZE FOR USING LINEAR REGRESSION.** Defend it with scientific evidence.
 
-**Correct Answer:** In empirical science, model selection is determined by validation on unseen test data, not by algorithmic fashion. We trained and evaluated LSTM and Spatio-Temporal Graph Neural Networks (STGNN) alongside Linear Regression:
+**Correct Answer:** In empirical science, model selection is determined on a chronological validation split—not by picking the best final test score and not by algorithmic fashion. We trained and evaluated LSTM and Spatio-Temporal Graph Neural Networks (STGNN) alongside Linear Regression:
 1. Annual groundwater records have only $T \approx 25$ steps, causing severe **sequence starvation** for deep recurrent architectures.
 2. The missing year 2021 required artificial imputation that distorted neural gradients.
 3. Spatial graph convolutions over-smoothed distinct local aquifers across fractured bedrock.
-4. On 997 unseen test samples, **Linear Regression achieved the lowest RMSE (2.50 m) and MAE (1.68 m)** among eligible models while offering complete physical transparency, deterministic reproducibility, and rapid execution.
+4. On the **chronological 2017–2019 validation set (`1,074` samples)**, **Linear Regression achieved the lowest Validation MAE (1.81 m)** among production-eligible models (`Random Forest: 1.83 m`) and was selected prior to final evaluation on the untouched 2023–2025 test holdout (`Test MAE: 1.68 m, RMSE: 2.50 m, R^2: 0.55`), while offering complete physical transparency and deterministic reproducibility.
 
 #### Q105: VIVA TRAP: "Does your 90% conformal prediction interval guarantee that future water levels in 2027 will fall within the bounds with 90% probability?"
 > [!CAUTION]

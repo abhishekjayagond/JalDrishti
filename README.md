@@ -44,12 +44,12 @@ JalDrishti organizes groundwater analytics into four core tasks:
   - **Over-Exploited:** $\text{SOE} > 100\%$
 - **Scientific Integrity Rule:** Water table trends provide advisory context on whether water levels are deepening or recovering, but they **never overwrite official statutory SOE categories**. If extraction data is missing or unverified, the system marks the unit as `unassessed` rather than assuming a category.
 - **Operational Depth Screening Tiers:**
-  Separate from administrative assessment, the interface displays physical depth intervals for individual monitoring wells to help with pump planning:
-  - `0–8 m bgl`: High water table; surface and shallow centrifugal pumps work well.
-  - `8–15 m bgl`: Moderate depth; submersible pumps recommended.
-  - `15–25 m bgl`: Deep water table; increased pumping energy required.
-  - `>25 m bgl`: Deep water table; deep borewell infrastructure required.
-  *(These depth intervals are physical screening ranges for individual wells. They are never labeled as official GEC-2015 categories.)*
+  Separate from statutory GEC-2015 assessment, the interface displays physical depth intervals for individual monitoring wells:
+  - `0–8 m bgl`: Shallow water table near the surface.
+  - `8–15 m bgl`: Moderate depth below ground level.
+  - `15–25 m bgl`: Deep water table.
+  - `>25 m bgl`: Very deep water table.
+  *(These depth intervals are physical screening ranges for individual monitoring wells. They are never labeled as official GEC-2015 categories and do not provide pump-selection or borewell-yield recommendations.)*
 - **Statistical Trend Diagnostics:**
   - Hamed & Rao (1998) Modified Mann-Kendall test to account for autocorrelation in hydrological series.
   - Sen's slope estimator with Gilbert (1987) 95% confidence intervals and tied-rank adjustments.
@@ -62,29 +62,39 @@ JalDrishti organizes groundwater analytics into four core tasks:
   - **Training (1998–2016, 6,870 samples):** Fits model weights and scalers.
   - **Validation (2017–2019, 1,074 samples):** Used for candidate model evaluation and selection.
   - **Calibration (2020, 2022, 406 samples):** Used strictly to calibrate conformal uncertainty intervals.
-  - **Test (2023–2025, 997 samples):** Clean future holdout evaluation.
-- Evaluated against multiple candidates; Linear Regression was selected as the production model based on holdout performance:
+  - **Test (2023–2025, 997 samples):** Untouched out-of-sample holdout evaluation performed after model selection.
+- Evaluated across candidate models on the chronological validation split (`2017–2019`), where **Linear Regression (OLS)** achieved the lowest Validation MAE (**1.81 m bgl** vs. Random Forest **1.83 m bgl**) among production-eligible models and was selected before final holdout testing. On the unseen `2023–2025` test set, the selected model achieved:
   - Test RMSE: **2.50 m bgl**
   - Test MAE: **1.68 m bgl**
   - Test $R^2$: **0.55**
-- **Conformal Prediction:** Uses split conformal inference to calculate a distribution-free uncertainty interval ($r = 5.73\text{ m bgl}$) at 90% confidence, achieving 96.39% empirical coverage across the 2023–2025 test set.
-- **Forecast Horizons:** Pre-monsoon 2026 is evaluated as a single-step hindcast from 2025 data (with calibrated uncertainty). Pre-monsoon 2027 is a multi-step recursive projection; uncertainty is designated as unavailable to avoid false statistical precision.
+- **Conformal Prediction:** Uses split conformal inference to calculate a distribution-free uncertainty interval ($r = 5.73\text{ m bgl}$) at 90% nominal confidence, achieving 96.39% empirical coverage across the 2023–2025 test set.
+- **Forecast Horizons:** Pre-monsoon 2026 is evaluated as a single-step hindcast from 2025 data (with calibrated uncertainty). Pre-monsoon 2027 is a multi-step recursive projection; uncertainty is designated as unavailable to avoid false statistical precision. The frontend renders historical years alongside the 2027 estimate as a horizontal dot plot with explicit observation-gap separators rather than interpolating missing years.
+
+### 5. Belagavi District Rainfall Analytics & Crop Suitability Advisory (Final Phase)
+- **Belagavi-Only Geographic Scope:** Strictly limited to the **15 official taluks of Belagavi district, Karnataka** across three agro-climatic settings (UAS Dharwad / NARP mapping):
+  - **Hilly Region (Zone 9):** `Khanapur`.
+  - **Northern Transitional Region (Zone 8):** `Belagavi`, `Bailhongal`, `Chikkodi`, `Hukkeri`, plus post-2017 taluks `Kittur` (carved from Bailhongal) and `Nippani` (carved from Chikkodi).
+  - **Northern Dry Region (Zone 3):** `Athani`, `Gokak`, `Raibag`, `Ramdurg`, `Saundatti`, plus post-2017 taluks `Kagwad` (carved from Athani), `Mudalagi` (carved from Gokak), and `Yaragatti` (carved from Saundatti).
+- **Verified Observed Rainfall Analytics (`belagavi_rainfall_observations`):**
+  - Integrates **141,234** daily manual rain-gauge records (`2021-01-01` to `2025-12-31`) across **79 stations** from the National Water Data Portal (NWDP / NWIC — Karnataka SW SF) via `data/scripts/import_belagavi_rainfall.py` (`141,233` `OBSERVED` records and `1` flagged `SUSPECT_OUTLIER` excluded from aggregates).
+  - Computes seasonal totals (`Kharif` Jun–Sep, `Rabi` Oct–Feb, `Summer` Mar–May), monthly totals, rainy days ($\ge 2.5\text{ mm}$), longest consecutive dry spells, and comparisons against published CGWB Booklet normals (available for the 10 pre-2017 taluks) and observed 2021–2025 means. Missing observations are never converted to zero.
+- **Transparent Rule-Based Crop Suitability Screening (Not ML):**
+  - Evaluates taluk, agro-climatic zone, growing season, soil group, irrigation source, observed taluk rainfall, and CGWB GEC-2015 / groundwater depth trend context across **15** KVK/UAS Dharwad/ICAR-CRIDA-aligned crop profiles using explicit categorical rules (`Suitable Candidate`, `Conditional`, or `Insufficient Data` — capped at 3 candidates, with **no** suitability percentages or ML crop yield model).
+  - Provides advisory screening guidance only (not a farm-specific guarantee) and advises verification with KLE KVK Mattikoppa, ICAR-BIRDS KVK Tukkanatti, or local Raita Samparka Kendras before sowing.
 
 ---
 
 ## Why Linear Regression?
 
-During development, five model architectures were evaluated on identical historical splits. A common question is why a linear model was chosen over deep learning methods like LSTM or Spatio-Temporal Graph Neural Networks (STGNN).
+During development, five approaches were trained on 1998–2016 data and ranked on the chronological **2017–2019 validation split** ($n = 1,074$) to determine production selection, then evaluated on the **997-sample unseen test holdout (2023–2025)**:
 
-Evaluation on the 997-sample unseen test holdout (2023–2025):
-
-| Model | Test MAE (m) | Test RMSE (m) | Test $R^2$ | Status | Practical Rationale |
-| :--- | :---: | :---: | :---: | :---: | :--- |
-| **Linear Regression (OLS)** | **1.68** | **2.50** | **0.55** | **Selected** | **Lowest holdout error among eligible models; deterministic; transparent feature weights.** |
-| **Random Forest Regressor** | 1.74 | 2.57 | 0.52 | Eligible | Good baseline, but slightly higher holdout error; cannot extrapolate continuous deepening trends. |
-| **LSTM (Deep Recurrent)** | 1.68 | 2.44 | 0.57 | Disqualified | Annual series have only ~25 steps (sequence starvation); missing year 2021 required artificial imputation; high parameter initialization variance. |
-| **STGNN (Graph Neural Net)** | 2.49 | 3.20 | 0.26 | Disqualified | Wells are 15–40 km apart across fractured bedrock; distance-based graph edges fabricated connections across impermeable barriers; spatial over-smoothing. |
-| **Persistence Baseline ($y_t = y_{t-1}$)** | 2.05 | 3.01 | 0.35 | Disqualified | Simple benchmark to verify that learned models outperform a naive copy of the last reading. |
+| Model | Val MAE (m) | Test MAE (m) | Test RMSE (m) | Test $R^2$ | Status | Selection & Practical Rationale |
+| :--- | :---: | :---: | :---: | :---: | :---: | :--- |
+| **Linear Regression (OLS)** | **1.81** | **1.68** | **2.50** | **0.55** | **Selected** | **Lowest validation MAE among eligible models; deterministic; transparent feature weights.** |
+| **Random Forest Regressor** | 1.83 | 1.74 | 2.57 | 0.52 | Eligible | Slightly higher validation MAE; cannot extrapolate continuous deepening trends. |
+| **LSTM (Deep Recurrent)** | 1.80 | 1.68 | 2.44 | 0.57 | Disqualified | Annual series have only ~25 steps (sequence starvation); missing year 2021 required artificial imputation; high parameter initialization variance. |
+| **STGNN (Graph Neural Net)** | 2.60 | 2.49 | 3.20 | 0.26 | Disqualified | Wells are 15–40 km apart across fractured bedrock; distance-based graph edges fabricated connections across impermeable barriers; spatial over-smoothing. |
+| **Persistence Baseline ($y_t = y_{t-1}$)** | 2.12 | 2.05 | 3.01 | 0.35 | Disqualified | Simple benchmark verifying that learned models outperform copying the last reading. |
 
 The served Linear Regression model uses 4 historical lags ($y_{t-1}$ to $y_{t-4}$), coordinates, a 4-year non-parametric slope calculated with actual calendar years (handling the missing 2021 measurement naturally), and target year. It matches or outperforms complex alternatives on unseen data while running in less than 1 ms and offering full physical explainability.
 
@@ -94,25 +104,21 @@ The served Linear Regression model uses 4 historical lags ($y_{t-1}$ to $y_{t-4}
 
 ```mermaid
 flowchart TD
-    subgraph Data_Layer ["Data Layer"]
-        D1["CGWB 390 Wells (1994-2025)"] --> P1["Data Pipeline / Ingestion Scripts"]
-        D2["IMD Precipitation Data (Curated)"] --> P1
-        D3["DWLR Telemetry / Benchmark Grid"] --> P1
-        P1 --> DB[("PostgreSQL 15 + TimescaleDB\nHypertables: dwlr_readings\n7-day Chunks")]
-        P1 --> RD[("Redis Local Cache Engine\nConfigured Port 6379")]
+    subgraph Data_Layer ["Data & Persistence Layer"]
+        D1["CGWB 390 Wells (1994-2025)\n+ 78 Benchmark Centroids"] --> DB[("PostgreSQL 15 + TimescaleDB\nPort 5432\nstations · dwlr_readings\nbelagavi_rainfall_observations")]
+        D2["NWDP Belagavi Daily Rainfall\n79 Stations (2021-2025)\nimport_belagavi_rainfall.py"] --> DB
+        D3["CGWB / KVK / UAS-Dharwad\nStatutory & Crop Rule Registries"] --> API
+        RD[("Redis Local Service\nPort 6379 — Provisioned,\nInactive in Active API Path")]
     end
 
-    subgraph Service_Layer ["Backend Services"]
-        DB <--> API["FastAPI Core Backend (Port 8000)\nTasks 1, 2, 3 Analytics"]
-        API <--> AI["FastAPI AI Service (Port 8010)\nLinear Regression & Conformal Bounds"]
+    subgraph Service_Layer ["Backend & AI Services"]
+        DB <--> API["FastAPI Core Backend (Port 8000)\nTasks 1-3 · GEC-2015 · Belagavi Advisory · /api/ai Proxy"]
+        API <--> AI["FastAPI AI Service (Port 8010)\nOLS Regression & Conformal Intervals"]
     end
 
-    subgraph Presentation_Layer ["Frontend"]
-        API <--> UI["React 18 Single Page Application (Port 3000)"]
-        UI --> M1["Overview & Depth Screening Cards"]
-        UI --> M2["Interactive GeoJSON Base Map"]
-        UI --> M3["Groundwater Forecast (Full-Width SVG)"]
-        UI --> M4["GEC-2015 Assessment Units"]
+    subgraph Presentation_Layer ["Bilingual React Frontend (EN / ಕನ್ನಡ)"]
+        API <--> UI["React 18 SPA (Port 3000)\nOverview · Groundwater Map\nGroundwater Forecast · Crop Advisory"]
+        AI <--> UI
     end
 ```
 
@@ -120,10 +126,10 @@ flowchart TD
 
 ## Technology Stack
 
-- **Frontend:** React 18 with custom semantic HTML, CSS modules, and custom SVG charts. (Using native SVG allowed inverting the depth axis so deeper water levels physically move downwards, matching real-world intuition.)
+- **Frontend:** React 18 (Ellipsus Dark Editorial UI, bilingual English / ಕನ್ನಡ localization via shared `LanguageContext`), custom SVG maps and horizontal dot-plot charts.
 - **Backend APIs:** Python 3.10+, FastAPI, Uvicorn, SQLAlchemy ORM, and Pydantic validation.
-- **Database:** PostgreSQL 15 with TimescaleDB time-series extension (partitioned into 7-day chunks for efficient telemetry queries).
-- **Cache Service:** Redis (configured via `REDIS_URL`, provisioned for scaling).
+- **Database:** PostgreSQL 15 with TimescaleDB extension (`stations`, `dwlr_readings` hypertable, `belagavi_rainfall_observations`, and `rainfall`).
+- **Cache Service:** Redis 7 (`.local_services/redis/`, configured via `REDIS_URL`). Currently provisioned as standby infrastructure and launched by `start-jaldrishti.ps1`, but **not active in the current FastAPI API data path** (endpoints query PostgreSQL directly via SQLAlchemy).
 - **Machine Learning:** Scikit-Learn, NumPy, SciPy, Joblib.
 - **Process Orchestration:** PowerShell launch scripts (`start-jaldrishti.ps1`, `stop-jaldrishti.ps1`).
 
@@ -184,12 +190,12 @@ npm run build --prefix frontend
 .\.venv\Scripts\python.exe backend/algorithms/validate_trend_simulations.py
 ```
 
-### Verified Test Results
-- **Backend Tests:** 40 passed, 1 skipped (the skipped test is an integration test requiring a live PostgreSQL database running on port 5432).
-- **AI Tests:** 10 passed.
-- **Frontend Tests:** 13 passed across 2 suites (`app_sprint.test.js` and `map_projection.test.js`).
-- **Production Build:** Compiled cleanly with 0 errors and 0 warnings.
-- **Monte Carlo Simulations:** All 6 benchmark scenarios validated (Scenario 1 Null Type-I error: 0.0460; Scenario 2 Power: 100%; Scenario 3 Negative trend: 100% below guideline; Scenario 4 Autocorrelation: Type-I error 0.1400 vs 0.1430; Scenario 5 Tied ranks: 98.3% coverage; Scenario 6 Missing years: continuous-time Type-I error 0.0420).
+### Verified Test Results (Verified December 2, 2026)
+- **Backend Tests (`backend/tests/`):** **59 passed** with PostgreSQL active on port 5432 (`20` algorithm tests in `test_algorithms.py`, `21` API & GEC-2015 integration tests in `test_api.py`, and `18` Belagavi rainfall & crop-advisory tests in `test_belagavi_advisory.py`).
+- **AI Tests (`ai/tests/`):** **10 passed** (`69 passed` total when run together via `.\.venv\Scripts\pytest.exe ai/tests backend/tests -v`).
+- **Frontend Tests:** **47 passed** across 2 suites (`app_sprint.test.js` and `map_projection.test.js`).
+- **Production Build:** Compiled cleanly (`main.8dea507d.js` 170.13 kB, `main.5e67b9e6.css` 10.19 kB gzipped).
+- **Monte Carlo Simulations (prior baseline verification):** All 6 benchmark scenarios validated (Scenario 1 Null Type-I error: 0.0460; Scenario 2 Power: 100%; Scenario 3 Negative trend: 100% below guideline; Scenario 4 Autocorrelation: Type-I error 0.1400 vs 0.1430; Scenario 5 Tied ranks: 98.3% coverage; Scenario 6 Missing years: continuous-time Type-I error 0.0420).
 
 ---
 
@@ -197,26 +203,28 @@ npm run build --prefix frontend
 
 | Endpoint | Method | Purpose |
 | :--- | :---: | :--- |
-| `/health` | `GET` | Health check and service status |
-| `/api/stations/` | `GET` | Station list with optional state/district filters |
-| `/api/stations/{id}` | `GET` | Station metadata and most recent readings |
-| `/api/stations/{id}/readings` | `GET` | Historical water-level telemetry records |
-| `/api/task1/fluctuation` | `GET` | Water table fluctuation metrics and 7-day moving average |
-| `/api/task1/anomalies` | `GET` | Rapid drawdown detection alerts |
-| `/api/task2/recharge` | `GET` | Rainfall recharge estimate using water level recovery |
-| `/api/task3/evaluation` | `GET` | Official GEC-2015 assessment unit evaluation and SOE |
-| `/api/task3/units` | `GET` | List of administrative assessment units and status |
-| `/api/ai/forecast` | `GET` | Pre-monsoon water depth forecast with conformal interval |
+| `/api/health` | `GET` | Core backend health check and service status |
+| `/api/stations` | `GET` | Station list with optional state/district filters |
+| `/api/stations/{station_id}` | `GET` | Station metadata and historical readings |
+| `/api/task1/{station_id}` | `GET` | Water table fluctuation metrics and drawdown velocity |
+| `/api/task2/{station_id}` | `GET` | Monsoon recharge response estimate |
+| `/api/task3/{station_id}` | `GET` | Station depth screening and exploratory indicators |
+| `/api/gec/assessment-unit/{block_name}` | `GET` | Official GEC-2015 assessment unit evaluation and SOE |
+| `/api/gec/assessment-units` | `GET` | List of statutory administrative assessment units |
+| `/api/ai/forecast/{station_id}` | `GET` | Pre-monsoon water depth forecast (2026 hindcast & 2027 estimate) |
 | `/api/ai/metrics` | `GET` | Audited model evaluation metrics and split details |
+| `/api/belagavi/metadata` | `GET` | Supported Belagavi taluks (15), agro-climatic zones, and advisory options |
+| `/api/belagavi/rainfall/{taluk}` | `GET` | Observed daily/monthly/seasonal rainfall analytics for a Belagavi taluk |
+| `/api/belagavi/crop-advisory` | `GET` | Rule-based Belagavi crop suitability and water advisory |
 
 ---
 
 ## Data Provenance & Current Scope
 
-- **Groundwater Records:** 390 verified observation wells in Karnataka extracted from official CGWB yearbooks (*"Pre-monsoon Water Level Data 1994–2025"*), providing 28,544 validated station-years. 78 national benchmark nodes provide geographic continuity across 26 states for testing the interface.
-- **Precipitation Data:** Curated IMD gridded daily rainfall data ($0.25^\circ \times 0.25^\circ$) aggregated across monsoon seasons.
-- **Current Integration Scope:** Ingestion scripts in `data/scripts/` and `backend/fetch/` provide batch ingestion prototypes with local sample fallbacks. Continuous live automated streaming from India-WRIS and live IMD APIs represents a target capability requiring official ministry network credentials.
-- **Agricultural Features Scope:** The interface displays operational depth screening tiers (`0–8 m`, `8–15 m`, `15–25 m`, `>25 m`) and expected changes to assist local well awareness. Automated irrigation valve scheduling and smart solar pump integration are conceptual roadmap proposals.
+- **Measured Groundwater Observations:** 390 verified observation wells in Karnataka extracted from official CGWB yearbooks (*"Pre-monsoon Water Level Data 1994–2025"*), providing 28,544 validated station-years, alongside 78 national benchmark nodes across 26 states for interface continuity (excluded from ML training).
+- **Verified Observed Rainfall (Belagavi):** 141,234 daily manual rain-gauge records (`2021-01-01` to `2025-12-31`, 79 stations across all 15 Belagavi taluks) imported from NWDP/NWIC into `belagavi_rainfall_observations`. The legacy `rainfall` table (`(state, district, date)`) holds `0` rows, and automated continuous live India-WRIS/IMD streaming or live rainfall forecasting is not active in the current deployment.
+- **Groundwater Forecasts:** 2026 retrospective hindcasts (with calibrated split-conformal bounds) and 2027 recursive estimates generated by the OLS linear regression service (`/api/ai/forecast/{station_id}`), explicitly separated from measured readings.
+- **Rule-Based Crop Suitability Advisory:** Strictly scoped to **Belagavi district (15 taluks)** using KVK / UAS Dharwad / ICAR-CRIDA agronomic rules combined with observed taluk rainfall and local CGWB groundwater context. Advisories are screening guidance only, not guaranteed farm-specific crop yields or borewell water availability.
 
 ---
 
