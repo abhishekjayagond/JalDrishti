@@ -138,7 +138,7 @@ export const OVERVIEW_TRANSLATIONS = {
     band15_25Category: 'Deep Water Table',
     band15_25Desc: 'Water table 15–25m deep. Elevated multi-year drawdown.',
     bandGt25Label: 'Greater than 25 m bgl',
-    bandGt25Category: 'Critical Depth Threshold',
+    bandGt25Category: 'Very Deep Water Table',
     bandGt25Desc: 'Water table deeper than 25m. High seasonal drying vulnerability.',
 
     // Right Sidebar Panels
@@ -251,7 +251,7 @@ export const OVERVIEW_TRANSLATIONS = {
     band15_25Category: 'ಆಳದ ಅಂತರ್ಜಲ',
     band15_25Desc: 'ಅಂತರ್ಜಲ ಮಟ್ಟ 15-25 ಮೀಟರ್ ಆಳದಲ್ಲಿದೆ. ನೀರಿನ ಮಟ್ಟ ಕುಸಿಯುತ್ತಿದೆ.',
     bandGt25Label: '25 ಮೀ. ಬಿ.ಜಿ.ಎಲ್ ಗಿಂತ ಹೆಚ್ಚು',
-    bandGt25Category: 'ನಿರ್ಣಾಯಕ ಆಳದ ಮಿತಿ',
+    bandGt25Category: 'ಅತ್ಯಂತ ಆಳದ ಅಂತರ್ಜಲ ಮಟ್ಟ',
     bandGt25Desc: 'ಅಂತರ್ಜಲ ಮಟ್ಟ 25 ಮೀಟರ್‌ಗಿಂತ ಹೆಚ್ಚು ಆಳದಲ್ಲಿದೆ. ತೀವ್ರ ನೀರಿನ ಕೊರತೆ ಸಾಧ್ಯತೆ.',
 
     // Right Sidebar Panels
@@ -302,11 +302,11 @@ export const MAP_TRANSLATIONS = {
     loadingWells: 'Loading observation wells...',
     
     // Depth Status Filter Pills & Legend
-    statusFilterSafe: '0–8 m bgl',
-    statusFilterSemi: '8–15 m bgl',
-    statusFilterCrit: '15–25 m bgl',
-    statusFilterOver: 'Greater than 25 m bgl',
-    statusFilterGt25Short: '> 25 m bgl',
+    statusFilterSafe: 'Shallow (0–8 m)',
+    statusFilterSemi: 'Moderate (8–15 m)',
+    statusFilterCrit: 'Deep (15–25 m)',
+    statusFilterOver: 'Very Deep (>25 m)',
+    statusFilterGt25Short: 'Very Deep (>25 m)',
 
     // Selected Station Drawer / Bar
     selectedMonitoringWell: 'Selected Monitoring Well',
@@ -349,7 +349,7 @@ export const MAP_TRANSLATIONS = {
     colStationId: 'Station ID',
     colWellName: 'Well Name & Aquifer',
     colStateDistrict: 'State & District',
-    colCgwbRisk: 'CGWB Risk',
+    colCgwbRisk: 'Depth Band',
     colLatestLevel: 'Latest Level',
     colModelForecast: 'Model Forecast',
     colProvenance: 'Provenance',
@@ -379,11 +379,11 @@ export const MAP_TRANSLATIONS = {
     loadingWells: 'ವೀಕ್ಷಣಾ ಬಾವಿಗಳನ್ನು ಪಡೆಯಲಾಗುತ್ತಿದೆ...',
 
     // Depth Status Filter Pills & Legend
-    statusFilterSafe: '0–8 ಮೀ. ಬಿ.ಜಿ.ಎಲ್',
-    statusFilterSemi: '8–15 ಮೀ. ಬಿ.ಜಿ.ಎಲ್',
-    statusFilterCrit: '15–25 ಮೀ. ಬಿ.ಜಿ.ಎಲ್',
-    statusFilterOver: '25 ಮೀ. ಬಿ.ಜಿ.ಎಲ್ ಗಿಂತ ಹೆಚ್ಚು',
-    statusFilterGt25Short: '> 25 ಮೀ. ಬಿ.ಜಿ.ಎಲ್',
+    statusFilterSafe: 'ಆಳ ಕಡಿಮೆ (0–8 ಮೀ)',
+    statusFilterSemi: 'ಮಧ್ಯಮ ಆಳ (8–15 ಮೀ)',
+    statusFilterCrit: 'ಆಳ ಹೆಚ್ಚು (15–25 ಮೀ)',
+    statusFilterOver: 'ಅತ್ಯಂತ ಆಳ (>25 ಮೀ)',
+    statusFilterGt25Short: 'ಅತ್ಯಂತ ಆಳ (>25 ಮೀ)',
 
     // Selected Station Drawer / Bar
     selectedMonitoringWell: 'ಆಯ್ಕೆ ಮಾಡಿದ ಅಂತರ್ಜಲ ವೀಕ್ಷಣಾ ಬಾವಿ',
@@ -426,7 +426,7 @@ export const MAP_TRANSLATIONS = {
     colStationId: 'ಕೇಂದ್ರದ ಐಡಿ',
     colWellName: 'ಬಾವಿಯ ಹೆಸರು ಮತ್ತು ಪದರ',
     colStateDistrict: 'ರಾಜ್ಯ ಮತ್ತು ಜಿಲ್ಲೆ',
-    colCgwbRisk: 'CGWB ವರ್ಗೀಕರಣ',
+    colCgwbRisk: 'ಆಳದ ಶ್ರೇಣಿ',
     colLatestLevel: 'ಇತ್ತೀಚಿನ ಮಟ್ಟ',
     colModelForecast: 'ಮಾದರಿಯ ಮುನ್ಸೂಚನೆ',
     colProvenance: 'ಮಾಹಿತಿ ಮೂಲ',

@@ -267,26 +267,26 @@ export function Task1Detail({ station, onBack }) {
             <StatCard
               icon={<IconClock size={15} />}
               label="Hourly Velocity"
-              value={`${data.rate_per_hour > 0 ? '+' : ''}${(data.rate_per_hour || 0).toFixed(4)}`}
-              unit="m/hr"
-              color={data.rate_per_hour > 0 ? '#dc2626' : '#16a34a'}
-              sub={data.rate_per_hour > 0 ? 'Water table deepening' : 'Water table recovering'}
+              value={data.rate_per_hour != null ? `${data.rate_per_hour > 0 ? '+' : ''}${Number(data.rate_per_hour).toFixed(4)}` : '—'}
+              unit={data.rate_per_hour != null ? 'm/hr' : ''}
+              color={data.rate_per_hour == null ? '#64748b' : (data.rate_per_hour > 0 ? '#dc2626' : '#16a34a')}
+              sub={data.rate_per_hour == null ? 'Insufficient observation cadence' : (data.rate_per_hour > 0 ? 'Water table deepening' : 'Water table recovering')}
             />
             <StatCard
               icon={<IconCalendar size={15} />}
               label="Daily Rate"
-              value={`${data.rate_per_day > 0 ? '+' : ''}${(data.rate_per_day || 0).toFixed(3)}`}
-              unit="m/day"
-              color={data.rate_per_day > 0 ? '#dc2626' : '#16a34a'}
-              sub="First-derivative metric"
+              value={data.rate_per_day != null ? `${data.rate_per_day > 0 ? '+' : ''}${Number(data.rate_per_day).toFixed(3)}` : '—'}
+              unit={data.rate_per_day != null ? 'm/day' : ''}
+              color={data.rate_per_day == null ? '#64748b' : (data.rate_per_day > 0 ? '#dc2626' : '#16a34a')}
+              sub={data.rate_per_day == null ? 'Insufficient observation cadence' : 'Elapsed-time normalized metric'}
             />
             <StatCard
               icon={<IconCalendar size={15} />}
               label="Weekly Rate"
-              value={`${data.rate_per_week > 0 ? '+' : ''}${(data.rate_per_week || 0).toFixed(3)}`}
-              unit="m/wk"
-              color={data.rate_per_week > 0 ? '#dc2626' : '#16a34a'}
-              sub="Rolling 7-day velocity"
+              value={data.rate_per_week != null ? `${data.rate_per_week > 0 ? '+' : ''}${Number(data.rate_per_week).toFixed(3)}` : '—'}
+              unit={data.rate_per_week != null ? 'm/wk' : ''}
+              color={data.rate_per_week == null ? '#64748b' : (data.rate_per_week > 0 ? '#dc2626' : '#16a34a')}
+              sub={data.rate_per_week == null ? 'Insufficient observation cadence' : 'Rolling 7-day normalized velocity'}
             />
             <StatCard
               icon={<IconWave size={15} />}

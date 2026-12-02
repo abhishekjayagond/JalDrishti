@@ -23,15 +23,14 @@ JalDrishti was built to address these challenges. It currently runs on a verifie
 JalDrishti organizes groundwater analytics into four core tasks:
 
 ### 1. Water Table Fluctuation Analytics (Task 1)
-- Tracks groundwater depth observations over time and computes 7-day rolling averages to filter out daily pumping noise.
-- Calculates drawdown velocity to detect rapid local water table decline ($v_d > 0.15\text{ m/day}$).
+- Computes elapsed-UTC-time normalized water-level change velocities (`rate_per_hour`, `rate_per_day`, `rate_per_week`) and 7-day elapsed-day linear regression trends alongside 30-day daily moving averages and $3\sigma$ / sudden-drop anomaly alerts.
+- Enforces minimum observation span requirements (`rate_status = "insufficient_cadence"` with `None` rates on sparse annual records) rather than misreporting snapshot gaps as sub-daily rates.
 - Maps monitoring stations across India using an accurate vector-based base map with official state boundaries.
 
 ### 2. Dynamic Monsoon Recharge Estimation (Task 2)
-- Evaluates how aquifers recover following rainfall events by comparing pre-monsoon and post-monsoon water levels.
-- Computes seasonal water level recovery ($\Delta h_{monsoon} = h_{pre} - h_{post}$ in metres) and recovery rates across major geological formations (Alluvial, Hard Rock, Basalt, Granite, and Sandstone) using CGWB specific yield ($S_y$) values.
-- Identifies stations with zero or negative seasonal recovery where natural recharge is failing to replenish the water table.
-- *Note:* Task 2 calculates station-level water table responses. Full volumetric water balance budgeting at the block scale ($R = S_y \cdot \Delta h \cdot A + Q_{net}$) is handled under Task 3.
+- Evaluates station-level groundwater response to precipitation events using discrete daily rainfall thresholds ($\ge 10.0\text{ mm/day}$) and a `72 h` response window (lag capped at `48 h`) to report observed water-level recovery ($\text{m}$) and event recovery rate ($\text{m/day}$).
+- Computes seasonal water level recovery ($\Delta h_{monsoon} = h_{pre} - h_{post}$ in metres) and remaining storage capacity (`well_depth_m - current_level_m` in metres), identifying stations with minimal or negative recovery.
+- *Note:* Task 2 measures empirical water-table response rather than computing volumetric aquifer recharge ($R = S_y \cdot \Delta h \cdot A$) directly from formation specific yield. Statutory block-scale extraction evaluation is handled separately under Task 3.
 
 ### 3. Aquifer Assessment & Statutory GEC-2015 Categorization (Task 3)
 - **Official GEC-2015 Administrative Categorization:**
@@ -43,13 +42,13 @@ JalDrishti organizes groundwater analytics into four core tasks:
   - **Critical:** $90\% < \text{SOE} \le 100\%$
   - **Over-Exploited:** $\text{SOE} > 100\%$
 - **Scientific Integrity Rule:** Water table trends provide advisory context on whether water levels are deepening or recovering, but they **never overwrite official statutory SOE categories**. If extraction data is missing or unverified, the system marks the unit as `unassessed` rather than assuming a category.
-- **Operational Depth Screening Tiers:**
-  Separate from statutory GEC-2015 assessment, the interface displays physical depth intervals for individual monitoring wells:
-  - `0–8 m bgl`: Shallow water table near the surface.
-  - `8–15 m bgl`: Moderate depth below ground level.
-  - `15–25 m bgl`: Deep water table.
-  - `>25 m bgl`: Very deep water table.
-  *(These depth intervals are physical screening ranges for individual monitoring wells. They are never labeled as official GEC-2015 categories and do not provide pump-selection or borewell-yield recommendations.)*
+- **Operational Point-Level Depth Bands (`depth_band`):**
+  Separate from statutory GEC-2015 assessment, the API and interface classify individual monitoring-well depth observations and projections into physical `depth_band` categories (`Shallow`, `Moderate`, `Deep`, `Very Deep`, `Unavailable`):
+  - **Shallow** (`0–8 m bgl`): Water table near the surface.
+  - **Moderate** (`8–15 m bgl`): Moderate depth below ground level.
+  - **Deep** (`15–25 m bgl`): Deep water table.
+  - **Very Deep** (`>25 m bgl`): Very deep water table.
+  *(These depth bands are physical point-level labels for individual monitoring wells. They are never labeled as official GEC-2015 categories and do not provide pump-selection or borewell-yield recommendations.)*
 - **Statistical Trend Diagnostics:**
   - Hamed & Rao (1998) Modified Mann-Kendall test to account for autocorrelation in hydrological series.
   - Sen's slope estimator with Gilbert (1987) 95% confidence intervals and tied-rank adjustments.
@@ -91,12 +90,12 @@ During development, five approaches were trained on 1998–2016 data and ranked 
 | Model | Val MAE (m) | Test MAE (m) | Test RMSE (m) | Test $R^2$ | Status | Selection & Practical Rationale |
 | :--- | :---: | :---: | :---: | :---: | :---: | :--- |
 | **Linear Regression (OLS)** | **1.81** | **1.68** | **2.50** | **0.55** | **Selected** | **Lowest validation MAE among eligible models; deterministic; transparent feature weights.** |
-| **Random Forest Regressor** | 1.83 | 1.74 | 2.57 | 0.52 | Eligible | Slightly higher validation MAE; cannot extrapolate continuous deepening trends. |
+| **Random Forest Regressor** | 1.83 | 1.77 | 2.57 | 0.52 | Eligible | Slightly higher validation MAE; cannot extrapolate continuous deepening trends. |
 | **LSTM (Deep Recurrent)** | 1.80 | 1.68 | 2.44 | 0.57 | Disqualified | Annual series have only ~25 steps (sequence starvation); missing year 2021 required artificial imputation; high parameter initialization variance. |
 | **STGNN (Graph Neural Net)** | 2.60 | 2.49 | 3.20 | 0.26 | Disqualified | Wells are 15–40 km apart across fractured bedrock; distance-based graph edges fabricated connections across impermeable barriers; spatial over-smoothing. |
-| **Persistence Baseline ($y_t = y_{t-1}$)** | 2.12 | 2.05 | 3.01 | 0.35 | Disqualified | Simple benchmark verifying that learned models outperform copying the last reading. |
+| **Persistence Baseline ($y_t = y_{t-1}$)** | 2.12 | 2.16 | 3.25 | 0.24 | Disqualified | Simple benchmark verifying that learned models outperform copying the last reading. |
 
-The served Linear Regression model uses 4 historical lags ($y_{t-1}$ to $y_{t-4}$), coordinates, a 4-year non-parametric slope calculated with actual calendar years (handling the missing 2021 measurement naturally), and target year. It matches or outperforms complex alternatives on unseen data while running in less than 1 ms and offering full physical explainability.
+The served Linear Regression model uses 13 features: `latitude`, `longitude`, 4 historical pre-monsoon depth lags (`gwl_lag_1` to `gwl_lag_4`), 4 actual calendar-year lag intervals (`years_back_1` to `years_back_4`, handling missing observation years such as 2021 without synthetic imputation), 4-reading rolling mean (`gwl_mean_4`), standard deviation (`gwl_std_4`), and calendar-time slope (`gwl_slope_4`). It matches or outperforms complex alternatives on unseen data while running in less than 1 ms and offering full physical explainability.
 
 ---
 
@@ -191,10 +190,10 @@ npm run build --prefix frontend
 ```
 
 ### Verified Test Results (Verified December 2, 2026)
-- **Backend Tests (`backend/tests/`):** **59 passed** with PostgreSQL active on port 5432 (`20` algorithm tests in `test_algorithms.py`, `21` API & GEC-2015 integration tests in `test_api.py`, and `18` Belagavi rainfall & crop-advisory tests in `test_belagavi_advisory.py`).
-- **AI Tests (`ai/tests/`):** **10 passed** (`69 passed` total when run together via `.\.venv\Scripts\pytest.exe ai/tests backend/tests -v`).
+- **Backend Tests (`backend/tests/`):** **61 passed** with PostgreSQL active on port 5432 (`22` algorithm tests in `test_algorithms.py`, `21` API & GEC-2015 integration tests in `test_api.py`, and `18` Belagavi rainfall & crop-advisory tests in `test_belagavi_advisory.py`).
+- **AI Tests (`ai/tests/`):** **10 passed** (`71 passed` total when run together via `.\.venv\Scripts\pytest.exe ai/tests backend/tests -v`).
 - **Frontend Tests:** **47 passed** across 2 suites (`app_sprint.test.js` and `map_projection.test.js`).
-- **Production Build:** Compiled cleanly (`main.8dea507d.js` 170.13 kB, `main.5e67b9e6.css` 10.19 kB gzipped).
+- **Production Build:** Compiled cleanly (`main.6c92d798.js` 170.45 kB, `main.5e67b9e6.css` 10.19 kB gzipped).
 - **Monte Carlo Simulations (prior baseline verification):** All 6 benchmark scenarios validated (Scenario 1 Null Type-I error: 0.0460; Scenario 2 Power: 100%; Scenario 3 Negative trend: 100% below guideline; Scenario 4 Autocorrelation: Type-I error 0.1400 vs 0.1430; Scenario 5 Tied ranks: 98.3% coverage; Scenario 6 Missing years: continuous-time Type-I error 0.0420).
 
 ---

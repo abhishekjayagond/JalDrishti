@@ -40,9 +40,9 @@
 
 #### Q1: What is JalDrishti and what core problem does it solve?
 **Answer:** JalDrishti is a unified hydroinformatics and predictive analytics platform engineered to address groundwater management challenges in India. Developed in alignment with Central Ground Water Board (CGWB) Problem Statement #25068, it provides:
-1. Analysis of water level observations, moving averages, and seasonal recovery.
-2. Automated statutory assessments in accordance with the Ground Water Estimation Committee (GEC-2015) volumetric methodology.
-3. Multi-year pre-monsoon water table depth forecasts equipped with distribution-free conformal uncertainty intervals for seasonal planning.
+1. Analysis of water level observations, elapsed-time fluctuation rates, moving averages, and rainfall-event recovery.
+2. Automated statutory assessments in accordance with the Ground Water Estimation Committee (GEC-2015) volumetric methodology alongside Belagavi-scoped observed rainfall and rule-based crop suitability guidance.
+3. Single-step retrospective pre-monsoon depth hindcasts (`2026`) equipped with calibrated split-conformal intervals (`±5.73 m bgl`), paired with multi-step recursive `2027` point projections whose uncertainty is explicitly designated unavailable.
 
 #### Q2: What is the scale of groundwater extraction in India and why is it unsustainable?
 **Answer:** India extracts approximately 245 billion cubic meters (BCM) of groundwater annually according to CGWB national compilations. Groundwater sustains 63% of India's net irrigated agriculture and 85% of rural domestic drinking supplies. In peninsular hard-rock formations (e.g., Karnataka, Maharashtra, Tamil Nadu) and northwestern alluvial basins (Punjab, Haryana, Rajasthan), agricultural pumping frequently exceeds natural rainfall recharge. This causes deep water table decline, increased pumping energy requirements, and reduced baseflows in seasonal river systems.
@@ -93,11 +93,11 @@ $$\text{SOE} = \left( \frac{\text{Current Annual Groundwater Extraction for All 
 **Answer:** In GEC-2015, the official administrative category is legally and methodologically determined by the volumetric Stage of Extraction. While water level trends (e.g., Mann-Kendall slope) provide valuable advisory diagnostic signals about whether an aquifer is deepening or recovering, changing an official statutory categorization (e.g., declaring an Over-Exploited block "Safe" simply because a single well had a temporary post-monsoon rise) would violate statutory protocol and mislead regulatory authorities. JalDrishti treats trend diagnostics as separate advisory attributes without altering the legal SOE category.
 
 #### Q13: What are JalDrishti's four operational depth bands and how do they differ from GEC categories?
-**Answer:** The four operational depth bands are point-level physical water depth screening thresholds:
-- `0–8 m bgl`: Shallow water table near the ground surface.
-- `8–15 m bgl`: Moderate depth below ground level.
-- `15–25 m bgl`: Deep water table.
-- `>25 m bgl`: Very deep water table.
+**Answer:** The four operational point-level `depth_band` categories classify individual monitoring-well depths physically (`Unavailable` when invalid or missing):
+- **Shallow** (`0–8 m bgl`): Shallow water table near the ground surface.
+- **Moderate** (`8–15 m bgl`): Moderate depth below ground level.
+- **Deep** (`15–25 m bgl`): Deep water table.
+- **Very Deep** (`>25 m bgl`): Very deep water table.
 
 *Crucial Distinction:* These represent physical water-table depth bands at an individual monitoring well (and do not serve as pump-sizing recommendations or borewell-yield guarantees), whereas statutory GEC-2015 categories reflect the volumetric resource balance of an entire administrative block based on SOE. Monitoring wells must never be labeled as "Safe", "Semi-Critical", "Critical", or "Over-Exploited" based on water depth.
 
@@ -112,7 +112,7 @@ $$\text{SOE} = \left( \frac{\text{Current Annual Groundwater Extraction for All 
 3. **Verified Belagavi District Manual Daily Rainfall (`belagavi_rainfall_observations`):** 141,234 daily manual rain-gauge records (`2021-01-01` to `2025-12-31`) across 79 stations and all 15 Belagavi taluks imported from the National Water Data Portal (NWDP / NWIC — Karnataka SW SF), with `1` isolated suspect outlier flagged and excluded from aggregates.
 
 #### Q15: How does JalDrishti handle the missing calendar year 2021 in historical records?
-**Answer:** During May 2021, nationwide COVID-19 lockdowns prevented CGWB field engineers from taking pre-monsoon measurements across India. Rather than fabricating synthetic data through naive linear interpolation—which would distort hydrological variance—JalDrishti tracks actual calendar timestamps ($t_i$). In computing multi-year slope features ($\text{slope}_4$), the denominator uses true elapsed years ($t_i - t_{i-4}$), maintaining mathematical validity.
+**Answer:** Calendar year `2021` has no pre-monsoon measurements in the available CGWB dataset. Rather than fabricating synthetic data through naive linear interpolation—which would distort hydrological variance—JalDrishti explicitly tracks actual calendar-year intervals (`years_back_1` to `years_back_4`). In computing `gwl_slope_4`, the slope uses true elapsed calendar years ($t_i - t_{i-4}$), maintaining mathematical validity across missing years.
 
 #### Q16: How does the ingestion pipeline filter out sensor noise and faulty telemetry?
 **Answer:** The data ingestion pipeline applies three levels of validation:
@@ -128,18 +128,13 @@ $$\text{SOE} = \left( \frac{\text{Current Annual Groundwater Extraction for All 
 ### Category 5: Statistical Algorithms — Fluctuation, Mann-Kendall, Sen's Slope
 
 #### Q18: How does the Water Table Fluctuation (WTF) method operate in JalDrishti?
-**Answer:** In JalDrishti's Task 2 (`backend/algorithms/task2_recharge.py`), the WTF method evaluates seasonal water table response to precipitation events at individual stations:
-- Seasonal water level rise: $\Delta h_{monsoon} = h_{pre-monsoon} - h_{post-monsoon}$ (m).
-- Recharge rate: Rate of rise (m/day) following rainfall events.
-- Recharge lag: Time elapsed (hours) between rainfall events and observed water level rise.
-- *Methodological Distinction:* Station-level analysis computes water level response ($\Delta h_{monsoon}$ in metres). Full volumetric block-level water balance budgeting ($R = S_y \cdot \Delta h \cdot A + Q_{net}$) is conducted at the administrative assessment unit level (Task 3).
+**Answer:** In JalDrishti's Task 2 (`backend/algorithms/task2_recharge.py`), the WTF response analyzer evaluates empirical water table recovery at individual stations without computing volumetric block-scale recharge ($R = S_y \cdot \Delta h \cdot A$):
+- **Discrete Event Detection:** Flags daily rainfall events $\ge 10.0\text{ mm/day}$ and evaluates observed water-level recovery ($\text{m}$) within a `72 h` post-event window.
+- **Event Lag & Recovery Rate:** Tracks lag (capped at `48 h`) and event recovery rate (`m/day` = `recovery_m / max(lag_hours / 24, 0.1)`).
+- **Seasonal Recovery & Capacity:** Computes seasonal water level difference ($\Delta h_{monsoon} = h_{pre} - h_{post}$) and remaining storage depth (`well_depth_m - current_level_m` in metres), while Task 3 separately evaluates statutory GEC-2015 extraction balances.
 
-#### Q19: What specific yield ($S_y$) values are used in JalDrishti?
-**Answer:** JalDrishti utilizes the official CGWB hydrogeological specific yield classifications:
-- Alluvial Formations (Sand/Gravel): $0.12 - 0.20$ (default: $0.16$)
-- Hard Rock / Fissured Granite: $0.015 - 0.030$ (default: $0.020$)
-- Basalt / Deccan Trap: $0.020 - 0.035$ (default: $0.025$)
-- Sandstone / Sedimentary: $0.050 - 0.080$ (default: $0.060$)
+#### Q19: How does JalDrishti handle specific yield ($S_y$) relative to Task 2 and Task 3?
+**Answer:** Under classical CGWB hydrogeology and GEC-2015 theory, volumetric recharge is expressed as $R = S_y \cdot \Delta h \cdot A$ (with typical literature $S_y$ ranges such as `0.12–0.20` for alluvium and `0.015–0.03` for fissured hard rock). In the current JalDrishti implementation, `task2_recharge.py` deliberately stops at observed water-level recovery ($\text{m}$), lag ($\text{h}$), and recovery rate ($\text{m/day}$) rather than estimating volumetric storage from assumed regional $S_y$ values, while statutory GEC-2015 evaluations in Task 3 rely strictly on published administrative Stage of Extraction (SOE) records.
 
 #### Q20: What is the Mann-Kendall test and why is it preferred over ordinary linear regression for trend detection?
 **Answer:** The Mann-Kendall test is a rank-based non-parametric statistical test used to determine whether a monotonic upward or downward trend exists in a time series. It is preferred over ordinary least-squares regression because:
@@ -176,11 +171,11 @@ $$V^*(S) = V(S) \times \frac{n}{n^*}, \quad \text{where } \frac{n}{n^*} = 1 + \f
 4. **Zero GPU and Low Memory Footprint:** The model artifact (`linear_regression.joblib`) is under 50 KB and executes in less than 1 millisecond per station.
 
 #### Q24: What input features are fed into the Linear Regression model?
-**Answer:** The feature vector consists of:
-1. Four lagged historical pre-monsoon water level depths: $y_{t-1}, y_{t-2}, y_{t-3}, y_{t-4}$ (capturing 4-year aquifer memory).
-2. Latitude ($\phi$) and Longitude ($\lambda$) coordinates (capturing regional agro-climatic zones and elevation gradients).
-3. The 4-year non-parametric slope ($\text{slope}_4$) calculated over actual calendar elapsed years.
-4. Target calendar year ($t$) capturing decadal background shifts.
+**Answer:** The exact 13-feature vector defined in `ai/src/models.py` (`FEATURES`) consists of:
+1. Spatial coordinates: `latitude` ($\phi$) and `longitude` ($\lambda$).
+2. Four lagged pre-monsoon water level depths: `gwl_lag_1`, `gwl_lag_2`, `gwl_lag_3`, `gwl_lag_4`.
+3. Four actual calendar-year lag intervals: `years_back_1`, `years_back_2`, `years_back_3`, `years_back_4` (tracking gaps such as missing 2021 cleanly).
+4. Four-observation summary statistics and elapsed-year linear slope: `gwl_mean_4`, `gwl_std_4`, `gwl_slope_4`. (Raw target calendar year is not an input feature.)
 
 #### Q25: Why use 4 lagged years instead of 1 or 10?
 **Answer:** Autoregressive feature correlation analysis on Karnataka's 390 wells demonstrated that pre-monsoon water levels maintain significant temporal autocorrelation up to 4 preceding years (reflecting multi-year drought and recharge cycles in fractured crystalline aquifers). Extending beyond 4 lags significantly reduces the available training sample size because each additional lag requires an extra preceding observation year.
@@ -207,10 +202,10 @@ $$V^*(S) = V(S) \times \frac{n}{n^*}, \quad \text{where } \frac{n}{n^*} = 1 + \f
 - **Over-Smoothing:** Graph convolutions averaged features across hydrologically isolated valleys and plateaus, washing out localized drawdown signals.
 
 #### Q30: How did the Random Forest Regressor perform?
-**Answer:** Random Forest performed well (Test MAE: 1.74 m, Test RMSE: 2.57 m, $R^2$: 0.52) and met all production eligibility criteria. However, Linear Regression slightly outperformed it on both MAE (1.68 m vs 1.74 m) and RMSE (2.50 m vs 2.57 m). Additionally, Random Forest cannot extrapolate beyond the range of training depths, whereas Linear Regression can extrapolate moderate continuous deepening trends.
+**Answer:** Random Forest performed well (Val MAE: 1.83 m, Test MAE: 1.77 m, Test RMSE: 2.57 m, $R^2$: 0.52) and met all production eligibility criteria. However, Linear Regression achieved lower Validation MAE (1.81 m vs 1.83 m) as well as lower Test MAE (1.68 m vs 1.77 m) and Test RMSE (2.50 m vs 2.57 m). Additionally, Random Forest cannot extrapolate beyond the range of training depths, whereas Linear Regression can extrapolate moderate continuous deepening trends.
 
 #### Q31: What was the Persistence Baseline and what purpose did it serve?
-**Answer:** The Persistence Baseline predicts that next year's water level will equal the most recently observed water level ($\hat{y}_t = y_{t-1}$). It achieved Test MAE: 2.05 m, Test RMSE: 3.01 m, and $R^2$: 0.35. It served as a fundamental sanity benchmark: any machine learning model that cannot significantly outperform the persistence baseline is learning no meaningful predictive patterns. Both Linear Regression and Random Forest comfortably beat persistence.
+**Answer:** The Persistence Baseline predicts that next year's water level will equal the most recently observed water level ($\hat{y}_t = y_{t-1}$). It achieved Val MAE: 2.12 m, Test MAE: 2.16 m, Test RMSE: 3.25 m, and $R^2$: 0.24. It served as a fundamental sanity benchmark: any machine learning model that cannot significantly outperform the persistence baseline is learning no meaningful predictive patterns. Both Linear Regression and Random Forest comfortably beat persistence.
 
 #### Q32: What is Occam's Razor in the context of JalDrishti's model selection?
 **Answer:** Occam's Razor states that among competing models that predict equally well, the simplest one should be selected. Linear Regression matches or exceeds the predictive accuracy of complex deep learning alternatives on unseen data while offering complete interpretability, negligible computational requirements, and zero risk of hidden recurrent state corruption.
@@ -505,8 +500,8 @@ Where $y_{min} = 0\text{ m}$ (top of plot) and $y_{max} = \max(25\text{ m}, \tex
 
 #### Q86: What test suites are implemented in JalDrishti and what are the exact results?
 **Answer:** Verified automated test results across all layers (as of December 2, 2026):
-1. **Backend & Advisory Tests (`backend/tests/`):** **59 passed** via pytest with local PostgreSQL active on port 5432 (`20` algorithm tests, `21` API & GEC-2015 integration tests, and `18` Belagavi rainfall & rule-based crop-advisory tests).
-2. **AI Pipeline Tests (`ai/tests/`):** **10 passed** via pytest (**69 passed** combined with `backend/tests`).
+1. **Backend & Advisory Tests (`backend/tests/`):** **61 passed** via pytest with local PostgreSQL active on port 5432 (`22` algorithm tests, `21` API & GEC-2015 integration tests, and `18` Belagavi rainfall & rule-based crop-advisory tests).
+2. **AI Pipeline Tests (`ai/tests/`):** **10 passed** via pytest (**71 passed** combined with `backend/tests`).
 3. **Frontend Component & UI SSR Tests (`frontend/src/`):** **47 passed** via Jest across 2 test suites (`app_sprint.test.js`, `map_projection.test.js`).
 4. **Production Build:** Compiled successfully (`main.8dea507d.js` `170.13 kB`, `main.5e67b9e6.css` `10.19 kB` gzipped).
 5. **Monte Carlo Simulation Suite:** **All 6 scenarios validated** across 1,000 iterations.
@@ -550,7 +545,7 @@ Where $y_{min} = 0\text{ m}$ (top of plot) and $y_{max} = \max(25\text{ m}, \tex
 **Answer:** By integrating Prometheus metrics exporters into FastAPI to monitor HTTP request latency, error rates, and endpoint saturation, paired with Grafana dashboards and PostgreSQL connection pool monitoring.
 
 #### Q94: What is the deployment footprint of JalDrishti?
-**Answer:** The compiled frontend is under 150 KB gzip. The backend and AI services run efficiently within standard memory boundaries, allowing the stack to operate on standard cloud virtual machines.
+**Answer:** The compiled frontend production bundle is ~181 KB gzipped (`170.45 kB` JS + `10.19 kB` CSS). The backend and AI services run efficiently within standard memory boundaries, allowing the stack to operate on standard cloud virtual machines.
 
 ---
 
@@ -563,7 +558,7 @@ Where $y_{min} = 0\text{ m}$ (top of plot) and $y_{max} = \max(25\text{ m}, \tex
 **Answer:** While Task 2 evaluates water table responses to precipitation, localized structures (such as village check dams or farm ponds) are only reflected if a monitoring well happens to be situated within their hydraulic cone of influence.
 
 #### Q97: What happens to model accuracy during extreme, unprecedented climate anomalies?
-**Answer:** If an unprecedented multi-year drought or cloudburst occurs that falls completely outside the historical range observed between 1994 and 2025, statistical regression models will extrapolate linearly. However, the conformal prediction framework will reflect this elevated variance, widening the uncertainty bounds.
+**Answer:** If an unprecedented multi-year drought or cloudburst occurs outside the historical 1994–2025 training range, OLS extrapolates linearly and prediction errors can rise above nominal historical error. Crucially, the split-conformal radius (`±5.73 m bgl`) is a fixed half-width calibrated strictly on `2020, 2022` single-step residuals under an exchangeability assumption—it does **not** dynamically widen for unseen extremes, and calibrated uncertainty is explicitly marked **unavailable** for recursive `2027` projections.
 
 #### Q98: Why can't point well measurements perfectly represent an entire administrative block?
 **Answer:** Groundwater aquifers—especially in peninsular hard rock—are highly heterogeneous. Fractures, dykes, and weathering depths vary over short distances. A single well reflects local hydraulic conditions; therefore, administrative evaluations require aggregating multiple wells across the block, as stipulated by GEC-2015 norms.

@@ -77,14 +77,60 @@ def mock_rainfall():
 
 
 def test_task1_fluctuation(mock_station_readings):
-    """Test Task 1 water level fluctuation analytics."""
+    """Test Task 1 water level fluctuation analytics with hourly elapsed-time normalization."""
     res = analyze_fluctuations(mock_station_readings, "STN_TEST_01")
     assert res["station_id"] == "STN_TEST_01"
-    assert "rate_per_hour" in res
-    assert "rate_per_day" in res
-    assert "trend_direction" in res
-    assert "current_level_m" in res
+    assert res["rate_status"] == "computed"
+    # +0.0024 m/hr => +0.0576 m/day => +0.4032 m/week
+    assert res["rate_per_hour"] == pytest.approx(0.0024, abs=1e-4)
+    assert res["rate_per_day"] == pytest.approx(0.0576, abs=1e-3)
+    assert res["rate_per_week"] == pytest.approx(0.4032, abs=1e-3)
+    assert res["trend_direction"] == "rising"
     assert res["current_level_m"] > 7.0
+
+
+def test_task1_irregular_sampling():
+    """Verify irregular sub-daily/multi-day intervals normalize accurately by UTC elapsed time."""
+    base_time = pd.Timestamp("2025-06-01T00:00:00Z")
+    # Constant true linear rate of +0.24 m/day (+0.01 m/hr), irregularly spaced
+    hour_offsets = [0.0, 6.0, 24.0, 50.0, 100.0, 144.0, 160.0, 167.0, 168.0]
+    df = pd.DataFrame({
+        "station_id": "STN_IRREG",
+        "timestamp": [base_time + pd.Timedelta(hours=h) for h in hour_offsets],
+        "water_level_m": [10.0 + 0.01 * h for h in hour_offsets],
+        "data_quality_flag": "G",
+        "is_anomaly": False,
+    })
+    res = analyze_fluctuations(df, "STN_IRREG")
+    assert res["rate_status"] == "computed"
+    assert res["rate_per_hour"] == pytest.approx(0.01, abs=1e-4)
+    assert res["rate_per_day"] == pytest.approx(0.24, abs=1e-3)
+    assert res["rate_per_week"] == pytest.approx(1.68, abs=1e-2)
+    assert res["trend_direction"] == "rising"
+    assert res["trend_magnitude"] == pytest.approx(1.68, abs=0.05)
+
+
+def test_task1_sparse_annual_insufficient_cadence():
+    """Verify annual/sparse observations return None rates instead of distorted reading-count deltas."""
+    df = pd.DataFrame({
+        "station_id": "STN_ANNUAL",
+        "timestamp": [
+            pd.Timestamp("2022-05-01T00:00:00Z"),
+            pd.Timestamp("2023-05-01T00:00:00Z"),
+            pd.Timestamp("2024-05-01T00:00:00Z"),
+            pd.Timestamp("2025-05-01T00:00:00Z"),
+        ],
+        "water_level_m": [8.0, 9.2, 10.1, 11.4],
+        "data_quality_flag": "G",
+        "is_anomaly": False,
+    })
+    res = analyze_fluctuations(df, "STN_ANNUAL")
+    assert res["rate_per_hour"] is None
+    assert res["rate_per_day"] is None
+    assert res["rate_per_week"] is None
+    assert res["rate_status"] == "insufficient_cadence"
+    assert res["status"] == "insufficient_cadence"
+    assert "sparse observation cadence" in res["summary"].lower()
 
 
 def test_task2_recharge(mock_station_readings, mock_rainfall):

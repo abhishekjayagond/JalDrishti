@@ -163,14 +163,14 @@ async def list_stations(state: Optional[str]=Query(None), district: Optional[str
             d["forecast_year"] = fc.get("forecast_year")
             d["lower_mbgl"] = fc.get("lower_mbgl")
             d["upper_mbgl"] = fc.get("upper_mbgl")
-            d["risk"] = fc.get("risk", "Unavailable")
+            d["depth_band"] = fc.get("depth_band", "Unavailable")
         else:
             d["predicted_depth_m"] = None
             d["forecast_mbgl"] = None
             d["forecast_year"] = None
             d["lower_mbgl"] = None
             d["upper_mbgl"] = None
-            d["risk"] = "Unavailable"
+            d["depth_band"] = "Unavailable"
         res.append(d)
     return res
 
@@ -223,15 +223,15 @@ async def get_station(station_id: str, db: Session=Depends(get_db)):
             d["forecast_year"] = fc.get("forecast_year")
             d["lower_mbgl"] = fc.get("lower_mbgl")
             d["upper_mbgl"] = fc.get("upper_mbgl")
-            d["risk"] = fc.get("risk", "Unavailable")
+            d["depth_band"] = fc.get("depth_band", "Unavailable")
         else:
             d["predicted_depth_m"] = None
             d["forecast_mbgl"] = None
-            d["risk"] = "Unavailable"
+            d["depth_band"] = "Unavailable"
     except Exception:
         d["predicted_depth_m"] = None
         d["forecast_mbgl"] = None
-        d["risk"] = "Unavailable"
+        d["depth_band"] = "Unavailable"
     return d
 
 

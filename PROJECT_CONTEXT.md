@@ -19,9 +19,9 @@ JalDrishti addresses **Central Ground Water Board (CGWB) Problem Statement #2506
 Groundwater provides 63% of India's irrigation water and 85% of rural drinking supplies. Nationally, the Central Ground Water Board (CGWB) operates an automated telemetry network of over 5,260 DWLR stations under the National Hydrology Project. JalDrishti is architected to ingest this continuous telemetry stream, estimate dynamic monsoon recharge, evaluate depth vulnerability and GEC extraction norms, and forecast multi-year seasonal water levels with transparent uncertainty bounds. In its current implementation baseline, the database houses 390 verified real Karnataka CGWB observation wells (1994–2025 records) and 78 nationwide benchmark fallback stations for UI continuity.
 
 ### 1.2 Core Capabilities
-1. **Task 1: Water Table Fluctuation (WTF) Analytics:** Water depth trend analysis, 7-day moving averages, drawdown velocities, and localized rapid drawdown anomaly indicators.
-2. **Task 2: Dynamic Monsoon Recharge Estimation:** Water-level recovery response ($\Delta h_{\text{recovery}}$) and specific yield ($S_y$) across 5 geological formations (Alluvial, Hard Rock, Basalt, Granite, Sandstone).
-3. **Task 3: Aquifer Resource Evaluation & Depth Indicators:** Standardized exploratory depth screening tiers (`0–8 m`, `8–15 m`, `15–25 m`, `>25 m bgl`), Resource Availability Index (RAI), and depletion horizon diagnostics. Explicitly distinguishes point-level depth screening from statutory assessment-unit GEC-2015 extraction categorization.
+1. **Task 1: Water Table Fluctuation (WTF) Analytics:** Elapsed-UTC-time normalized hourly/daily/weekly drawdown velocities (`insufficient_cadence` on sparse annual series), 7-day elapsed-day linear trends, 30-day daily moving averages, and localized rapid drawdown anomaly indicators.
+2. **Task 2: Dynamic Monsoon Recharge Response:** Station-level rainfall-event recovery response ($\ge 10.0\text{ mm/day}$, `72 h` response window, lag $\le 48\text{ h}$), event recovery rate (`m/day`), seasonal pre/post-monsoon water-level recovery ($\text{m}$), and remaining depth capacity (`well_depth_m - current`).
+3. **Task 3: Aquifer Resource Evaluation & Depth Bands:** Standardized point-level operational depth bands (`depth_band`: `Shallow` `0–8 m`, `Moderate` `8–15 m`, `Deep` `15–25 m`, `Very Deep` `>25 m bgl`), Resource Availability Index (RAI), and depletion horizon diagnostics. Explicitly distinguishes point-level depth bands from statutory assessment-unit GEC-2015 extraction categorization.
 4. **Task 4: Seasonal Pre-Monsoon Forecasting:** Multi-year pre-monsoon water depth prediction (`2026` 1-step hindcast with calibrated split-conformal radius `5.73 m bgl`, and `2027` 2-step recursive point estimate) using Ordinary Least Squares (OLS).
 5. **Belagavi District Rainfall Analytics & Crop Suitability Advisory:** Scoped exclusively to Belagavi district's **15 official taluks** across **3 agro-climatic settings** (`Zone 9 Hilly`, `Zone 8 Northern Transitional`, `Zone 3 Northern Dry`). Integrates **141,234** verified NWDP manual daily rain-gauge observations (`2021-01-01` to `2025-12-31`, `79` stations) with transparent **rule-based** (non-ML) crop screening across **15** KVK/UAS Dharwad/ICAR-CRIDA-aligned crop profiles.
 6. **Bilingual Geospatial Console (English / ಕನ್ನಡ):** Interactive India base map, Overview station discovery, horizontal dot-plot Groundwater Forecast visualization, and Belagavi Crop Advisory console.
@@ -29,8 +29,8 @@ Groundwater provides 63% of India's irrigation water and 85% of rural drinking s
 ### 1.3 Completion & Verification Status
 | Subsystem / Feature | Implementation State | Verification Level | Notes |
 | :--- | :--- | :--- | :--- |
-| Core Backend API (FastAPI) | Complete | **Verified (2026-12-02)** | `59 passed` via pytest (`test_algorithms.py`, `test_api.py`, `test_belagavi_advisory.py`), port 8000 |
-| AI Forecasting Service (FastAPI) | Complete | **Verified (2026-12-02)** | `10 passed` via pytest (`69 passed` combined), port 8010 |
+| Core Backend API (FastAPI) | Complete | **Verified (2026-12-02)** | `61 passed` via pytest (`test_algorithms.py` [22], `test_api.py` [21], `test_belagavi_advisory.py` [18]), port 8000 |
+| AI Forecasting Service (FastAPI) | Complete | **Verified (2026-12-02)** | `10 passed` via pytest (`71 passed` combined), port 8010 |
 | Belagavi Rainfall & Crop Advisory | Complete (Belagavi Only) | **Verified (2026-12-02)** | `141,234` NWDP observations (`2021–2025`); 15 taluks; 18 rule/API tests passing |
 | Frontend Console (React 18) | Complete (EN / ಕನ್ನಡ) | **Verified (2026-12-02)** | Ellipsus Dark Editorial UI; `47 passed` (2 suites); production build passes |
 | Indian Base Map & Projection | Complete | **Verified & Working** | Authentic SVG state borders with calibrated Web Mercator (93.8% polygon containment) |
@@ -209,27 +209,23 @@ The TimescaleDB database contains **468 total groundwater stations** across **26
 
 ### Task 1: Water Table Fluctuation (WTF) Analytics
 - **File:** [`backend/algorithms/task1_fluctuation.py`](file:///D:/major-project/JalDrishti/backend/algorithms/task1_fluctuation.py)
-- **Hourly/Daily Fluctuation:** $\Delta h = h(t) - h(t - \Delta t)$.
-- **Moving Average:** Rolling 7-day window to eliminate diurnal barometric and tidal noise.
-- **Anomaly Detection:** Flags sudden extraction drawdowns exceeding $1.5\text{ m}$ in 2 hours or readings deviating $> 3\sigma$ from rolling mean.
+- **Elapsed-Time Normalized Rates:** Computes `rate_per_hour` (`1.5 h` window, $\ge 0.25\text{ h}$ span), `rate_per_day` (`24 h` window, $\ge 6\text{ h}$ span), and `rate_per_week` (`168 h` window, $\ge 24\text{ h}$ span) divided by true UTC elapsed time; returns `None` (`rate_status = "insufficient_cadence"`) when cadence is sparse/annual rather than misreporting snapshot gaps.
+- **7-Day Trend & Moving Average:** Elapsed-day linear regression trend over trailing 7 days and 30-day daily resampled average.
+- **Anomaly Detection:** Flags sudden hourly drawdowns exceeding `2.0 m` and data-cleaning statistical anomalies.
 
-### Task 2: Dynamic Monsoon Recharge Estimation
+### Task 2: Dynamic Monsoon Recharge Response
 - **File:** [`backend/algorithms/task2_recharge.py`](file:///D:/major-project/JalDrishti/backend/algorithms/task2_recharge.py)
-- **Equation:** $R = S_y \times \Delta h_{\text{recovery}} \times A$, where $S_y$ is specific yield based on aquifer formation:
-  - Alluvial: $0.12 - 0.16$
-  - Hard Rock / Basalt: $0.02 - 0.04$
-  - Granite: $0.03$
-  - Sandstone: $0.06 - 0.08$
-- **Correlation:** Computes lag-time correlation between IMD precipitation pulses and aquifer recharge response curves.
+- **Discrete Rainfall Event Response:** Identifies daily rainfall events $\ge 10.0\text{ mm/day}$, scans a `72 h` post-event response window, and records observed water-level recovery ($\text{m}$), bounded lag (`\le 48 h`), and event recovery rate ($\text{m/day}$).
+- **Seasonal & Storage Metrics:** Computes seasonal water-level recovery ($\Delta h_{monsoon} = h_{pre} - h_{post}$) and remaining storage depth capacity (`well_depth_m - current_level_m` in metres), assigning heuristic zone labels. Note: Standard GEC-2015 volumetric recharge ($R = S_y \cdot \Delta h \cdot A$) is theoretical hydrological context and is not computed in `task2_recharge.py`.
 
 ### Task 3: Point-Level Depth Screening & Statutory GEC-2015 Resource Evaluation
 - **File:** [`backend/algorithms/task3_evaluation.py`](file:///D:/major-project/JalDrishti/backend/algorithms/task3_evaluation.py)
-- **Point-Level Operational Depth Screening Tiers (Field exploratory screening for observation wells):**
-  - **Safe Depth Tier:** Water depth $< 8\text{ m bgl}$
-  - **Semi-Critical Depth Tier:** Water depth $8 - 15\text{ m bgl}$
-  - **Critical Depth Tier:** Water depth $15 - 25\text{ m bgl}$
-  - **Over-Exploited Depth Tier:** Water depth $> 25\text{ m bgl}$
-  *(Note: Depth tiers are exploratory indicators for individual wells; they are strictly distinguished from statutory CGWB assessment-unit categorizations).*
+- **Point-Level Operational Depth Bands (`depth_band` for individual monitoring wells):**
+  - **Shallow:** Water depth $< 8\text{ m bgl}$
+  - **Moderate:** Water depth $8 - <15\text{ m bgl}$
+  - **Deep:** Water depth $15 - 25\text{ m bgl}$
+  - **Very Deep:** Water depth $> 25\text{ m bgl}$
+  *(Note: Point-level depth bands are physical screening indicators for individual wells; they are never called Safe/Critical/Over-Exploited and are strictly separated from statutory CGWB GEC-2015 assessment-unit categorizations).*
 - **Statutory CGWB GEC-2015 Administrative Assessment-Unit Categorization:**
   - Evaluates contiguous administrative units (taluks/blocks) using volumetric Stage of Groundwater Extraction ($\text{SOE} = \frac{\text{Existing Gross Draft}}{\text{Annual Extractable Groundwater Resource}} \times 100\%$) and verified decadal pre/post-monsoon trend records ($\ge 2$ stations/year).
   - Categorization: Safe ($\text{SOE} \le 70\%$, no dual decline), Semi-Critical ($70\% < \text{SOE} \le 90\%$ or $\le 70\%$ with dual decline), Critical ($90\% < \text{SOE} \le 100\%$ with decline), Over-Exploited ($\text{SOE} > 100\%$).
@@ -241,14 +237,13 @@ The TimescaleDB database contains **468 total groundwater stations** across **26
 ## 6. AI & Spatial-Temporal Forecasting
 
 ### 6.1 Model Architecture & Pipeline
-- **Target Variable:** Pre-monsoon groundwater level (depth to water table, $\text{m bgl}$) for the upcoming water year ($t+1$).
-- **Spatial Graph:** 390-node spatial graph across Karnataka; edge weights computed via Gaussian distance kernel:
-  $$A_{ij} = \exp\left(-\frac{\text{dist}(i, j)^2}{2\sigma^2}\right)$$
-- **Features:**
-  - Historical water depths: $t-1, t-2, t-3$
-  - 3-year rolling mean and standard deviation
-  - Spatial neighbor weighted drawdown averages
-  - Aquifer formation one-hot encoding
+- **Target Variable:** Pre-monsoon groundwater level (depth to water table, $\text{m bgl}$) for the target May window ($t$).
+- **Served OLS Features (`13` total in `ai/src/models.py`):**
+  - Spatial coordinates: `latitude`, `longitude`
+  - 4 historical pre-monsoon depth lags: `gwl_lag_1`, `gwl_lag_2`, `gwl_lag_3`, `gwl_lag_4`
+  - 4 calendar-year lag intervals: `years_back_1`, `years_back_2`, `years_back_3`, `years_back_4`
+  - 4-reading summary statistics & elapsed-year slope: `gwl_mean_4`, `gwl_std_4`, `gwl_slope_4`
+- **Benchmarked Deep/Graph Alternatives (Disqualified):** Random Forest, LSTM, STGNN (distance-based spatial graph across 390 wells), and Persistence were evaluated on identical chronological splits for comparison.
 
 ### 6.2 Model Comparison & Selection
 - **Evaluated Models:** Linear Regression (OLS), Random Forest, LSTM, Spatio-Temporal Graph Neural Network (STGNN), and Persistence baseline.
@@ -316,7 +311,7 @@ When projecting all 468 database stations against the SVG state path boundaries:
 2. **State Name Aliases:** The SVG encodes historical/variant names (`INOR` as "Orissa", `INUT` as "Uttaranchal"). The frontend handles this via `normalizeStateName` to transparently match modern database records ("Odisha", "Uttarakhand").
 
 ### 7.6 Marker Differentiation
-- **Verified Stations:** Solid colored dots with risk-based palette (Forest Green / Safe, Amber / Warning, Crimson / Critical).
+- **Verified Stations:** Solid colored dots styled by physical `depth_band` (`Shallow` Green `<8 m`, `Moderate` Amber `8–15 m`, `Deep` Orange `15–25 m`, `Very Deep` Red `>25 m`).
 - **Benchmark Centroids:** Rendered with dashed outer rings and explicit tooltips denoting *"Approximate Benchmark Placement"*.
 
 ---
@@ -324,7 +319,7 @@ When projecting all 468 database stations against the SVG state path boundaries:
 ## 8. Frontend User Experience (Ellipsus Dark Editorial & Bilingual Support)
 
 The user interface follows an **Ellipsus Dark Editorial** visual system (`App.css` shared CSS design tokens) with synchronized **English / ಕನ್ನಡ** localization via `LanguageContext.js` and `translations.js`:
-- **Palette:** Dark charcoal surfaces (`#222327`, `#292a2e`, `#1f2024`), near-white editorial typography (`#fbfbf9`, `#e5e7eb`), muted slate borders (`#374151`), and semantic status indicators (`Safe` Green `#22c55e`, `Semi-Critical` Amber `#f59e0b`, `Critical` Orange `#f97316`, `Over-Exploited` Red `#eb5b55`, `Not Assessed` Grey `#9ca3af`).
+- **Palette:** Dark charcoal surfaces (`#222327`, `#292a2e`, `#1f2024`), near-white editorial typography (`#fbfbf9`, `#e5e7eb`), muted slate borders (`#374151`), depth-band indicators (`Shallow`, `Moderate`, `Deep`, `Very Deep`, `Unavailable`), and official GEC-2015 administrative badge indicators (`Safe` Green `#22c55e`, `Semi-Critical` Amber `#f59e0b`, `Critical` Orange `#f97316`, `Over-Exploited` Red `#eb5b55`, `Not Assessed` Grey `#9ca3af`).
 - **Active Farmer Navigation Views:**
   1. **Overview (`#overview` / `UnifiedOverview.js`):** Station search by village/taluk/district, GPS proximity lookup, operational depth band distribution cards, selected station summary, and quick-access cards to Map and Belagavi Crop Advisory.
   2. **Groundwater Map (`#map`):** Interactive India SVG map with Web Mercator projection, state/status filters, pan/zoom controls, verified vs. benchmark ring distinction, and sortable tabular directory drawer.
@@ -381,10 +376,10 @@ From PowerShell at the repository root:
 # Activate Python environment
 .\.venv\Scripts\Activate.ps1
 
-# Core backend + Belagavi advisory tests (59 passed as of 2026-12-02)
+# Core backend + Belagavi advisory tests (61 passed as of 2026-12-02)
 .\.venv\Scripts\pytest.exe backend/tests -v
 
-# AI service tests (10 passed as of 2026-12-02; 69 passed combined)
+# AI service tests (10 passed as of 2026-12-02; 71 passed combined)
 .\.venv\Scripts\pytest.exe ai/tests -v
 
 # Frontend tests (47 passed across 2 suites as of 2026-12-02)
@@ -411,7 +406,7 @@ npm --prefix frontend run build
 ## 12. Next Development Priorities
 
 1. **Ingest Additional State Datasets:** Expand raw pre-monsoon archives to include Maharashtra, Rajasthan, and Tamil Nadu.
-2. **Dynamic Specific Yield Mapping:** Replace district-level specific yield assumptions with high-resolution CGWB lithology shapefiles.
+2. **Volumetric Specific Yield ($S_y$) Recharge Budgeting:** Add GEC-2015 formation specific-yield polygons ($R = S_y \cdot \Delta h \cdot A$) to complement current Task 2 event-response tracking.
 3. **Automated Alert Notification Webhooks:** Integrate email/SMS webhooks for critical depletion notifications to regional water boards.
 4. **Offline Mobile PWA:** Enable Service Worker caching for field hydrologists with low internet connectivity.
 

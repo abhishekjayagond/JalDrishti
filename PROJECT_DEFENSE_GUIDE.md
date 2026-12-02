@@ -63,7 +63,7 @@ Historically, groundwater monitoring in India relied on manual water-level tape 
 ### 2.2 The DWLR Revolution & Its Data Science Challenges
 Under the World Bank-aided **National Hydrology Project (NHP)**, CGWB has deployed over **5,260 automated Digital Water Level Recorders (DWLR)** equipped with hydrostatic pressure transducers and cellular (4G/GPRS) or satellite telemetry modems. While telemetry provides frequent water-level readings, it introduces distinct algorithmic challenges:
 1. **Sensor drift & barometric pressure noise:** Submersible transducers require barometric compensation and outlier filtration.
-2. **Missing calendar intervals:** Power outages, SIM card signal drops, and hardware servicing cause non-uniform, irregular sampling sequences (such as the nationwide missing pre-monsoon measurement period in May 2021 during COVID-19 lockdowns).
+2. **Missing calendar intervals:** Field coverage gaps and hardware servicing cause non-uniform, irregular sampling sequences (such as the missing pre-monsoon measurement period for calendar year `2021` in the available CGWB dataset).
 3. **Complex multi-year trend detection:** Hydrogeological series exhibit strong seasonal autocorrelation, rendering standard linear regression or ordinary Mann-Kendall tests susceptible to inflated Type-I error rates (false positives).
 4. **Hydrological nonstationarity:** Climate variability, shifting monsoon onset windows, and agricultural borewell expansion complicate assumptions of stationary identical distributions.
 
@@ -143,7 +143,7 @@ JalDrishti maintains strict scientific honesty regarding data provenance:
 ### 5.3 Preprocessing & Quality Assurance Pipeline
 - **Outlier Elimination:** Extreme values outside physical plausibility ($depth < 0\text{ m}$ or $depth > 300\text{ m bgl}$) are flagged and filtered.
 - **Calendar Alignment:** Water table depths measured between May 1 and May 31 are assigned to the statutory Pre-Monsoon measurement window.
-- **Missing Year 2021 Handling:** Nationwide COVID-19 lockdowns prevented field measurements during May 2021. Rather than fabricating synthetic data or interpolating across non-stationary drought conditions, JalDrishti's feature pipeline explicitly incorporates calendar-year tracking so that the 4-year lag slope is calculated over the actual elapsed time ($t_i - t_{i-4}$), preserving mathematical validity.
+- **Missing Year 2021 Handling:** Calendar year `2021` has no pre-monsoon measurements in the available CGWB dataset. Rather than fabricating synthetic data or interpolating across non-stationary drought conditions, JalDrishti's feature pipeline explicitly tracks calendar-year intervals (`years_back_1` to `years_back_4`) and calculates `gwl_slope_4` over actual elapsed time ($t_i - t_{i-4}$), preserving mathematical validity.
 
 ---
 
@@ -152,26 +152,17 @@ JalDrishti maintains strict scientific honesty regarding data provenance:
 JalDrishti implements the statutory algorithms defined by CGWB and recognized non-parametric environmental statistics.
 
 ### 6.1 Task 1: Water Table Fluctuation (WTF) Analytics
-The Water Table Fluctuation method estimates short-term and seasonal aquifer dynamics. For any station with continuous telemetry:
-$$\Delta h(t) = h(t) - h(t - \Delta t)$$
-- **7-Day Rolling Average:** Smooths out diurnal fluctuations and sensor noise:
-  $$\bar{h}_7(t) = \frac{1}{7} \sum_{k=0}^{6} h(t - k)$$
-- **Drawdown Velocity ($v_d$):** Measures the rate of water table decline:
-  $$v_d = \frac{h(t_2) - h(t_1)}{t_2 - t_1} \quad (\text{m/day})$$
-- **Rapid Drawdown Indicator:** Flagged when $v_d > 0.15\text{ m/day}$ sustained over a 5-day rolling window.
+In `backend/algorithms/task1_fluctuation.py`, short-term water table dynamics are computed using true UTC elapsed-time normalization rather than fixed reading counts:
+$$v(\Delta t) = \frac{h(t_{\text{end}}) - h(t_{\text{start}})}{(t_{\text{end}} - t_{\text{start}}) / u}$$
+- **Elapsed-Time Velocity Windows:** Computes `rate_per_hour` (`1.5 h` window, $\ge 0.25\text{ h}$ span), `rate_per_day` (`24 h` window, $\ge 6\text{ h}$ span), and `rate_per_week` (`168 h` window, $\ge 24\text{ h}$ span). On sparse annual records lacking sub-weekly cadence, rates are suppressed as `None` (`rate_status = "insufficient_cadence"`) rather than distorting snapshot gaps into daily rates.
+- **30-Day Daily Moving Average & 7-Day Trend:** Regresses recent water levels against elapsed UTC days ($\ge 1.0\text{ day}$ span) alongside a 30-day resampled daily average.
+- **Anomaly Detection:** Flags hourly steps exceeding `2.0 m` (`sudden_drop`) alongside data-cleaning statistical anomalies.
 
-### 6.2 Task 2: Dynamic Monsoon Recharge Estimation
-In JalDrishti's Task 2 (`backend/algorithms/task2_recharge.py`), groundwater recharge is analyzed from water table response to precipitation events:
-- **Seasonal Water Level Rise ($\Delta h_{monsoon}$):**
-  $$\Delta h_{monsoon} = h_{pre-monsoon} - h_{post-monsoon} \quad (\text{m})$$
-- **Recharge Rate:** Computes the rate of water table rise in metres/day following rainfall events.
-- **Recharge Lag:** Measures the lag time (hours) between rainfall events and observed water table recovery.
-- **Formation Specific Yield ($S_y$):** Utilizes CGWB normative specific yield ranges across geological formations:
-  - Alluvial Formations: $0.12 - 0.20$ (default: $0.16$)
-  - Hard Rock / Fissured Granite: $0.015 - 0.030$ (default: $0.020$)
-  - Basalt / Deccan Trap: $0.020 - 0.035$ (default: $0.025$)
-  - Sandstone / Sedimentary: $0.050 - 0.080$ (default: $0.060$)
-- *Methodological Distinction:* Task 2 estimates station-level water table response ($\Delta h_{monsoon}$ in metres and m/day recharge rate). Full volumetric block-level water balance budgeting ($R = S_y \cdot \Delta h \cdot A + Q_{net}$) is conducted at the administrative assessment unit level (Task 3).
+### 6.2 Task 2: Dynamic Monsoon Recharge Response
+In JalDrishti's Task 2 (`backend/algorithms/task2_recharge.py`), groundwater recharge response is evaluated from observed rainfall-event and seasonal water-level behavior:
+- **Discrete Event Detection:** Identifies rainfall events $\ge 10.0\text{ mm/day}$ and evaluates the minimum depth within a `72 h` response window, reporting observed water-level recovery ($\text{m}$), response lag capped at `48 h`, and event recovery rate ($\text{m/day}$).
+- **Seasonal Pre/Post Difference & Storage Capacity:** Computes seasonal water level difference ($\Delta h_{monsoon} = h_{pre} - h_{post}$ in metres) and remaining well depth capacity (`well_depth_m - current_level_m`), assigning heuristic zone categories (`High` / `Moderate` / `Low` / `Critical` recharge response).
+- *Methodological Distinction:* Task 2 measures empirical water-table response and recovery lag at individual stations; JalDrishti does **not** implement GEC-2015 volumetric block recharge ($R = S_y \cdot \Delta h \cdot A$) from formation specific yield (standard GEC-2015 volumetric formula is background hydrological theory, while Task 3 uses official administrative SOE).
 
 ### 6.3 Task 3: Official GEC-2015 Classification vs Point-Level Depth Screening
 A central distinction in JalDrishti is the clear separation between statutory administrative categorization and point-level operational depth screening:
@@ -192,14 +183,14 @@ $$\text{SOE} = \left( \frac{\text{Current Annual Groundwater Extraction for All 
 2. Missing or unverified SOE values strictly return `unassessed` rather than guessing or defaulting to Safe.
 3. Verified official categories remain accessible even when local station real-time telemetry is offline.
 
-#### B. Point-Level Operational Depth Bands (Monitoring Well Level)
-To provide physical water-table screening context at individual monitoring stations, the interface displays operational depth bands:
-- `0–8 m bgl`: Shallow water table near ground surface.
-- `8–15 m bgl`: Moderate depth below ground level.
-- `15–25 m bgl`: Deep water table.
-- `>25 m bgl`: Very deep water table.
+#### B. Point-Level Operational Depth Bands (`depth_band`, Monitoring Well Level)
+To provide physical water-table screening context at individual monitoring stations (`classify_gwl_depth()`), the API and interface assign an explicit point-level `depth_band`:
+- **Shallow** (`0–8 m bgl`): Water table near ground surface.
+- **Moderate** (`8–15 m bgl`): Moderate depth below ground level.
+- **Deep** (`15–25 m bgl`): Deep water table.
+- **Very Deep** (`>25 m bgl`): Very deep water table (`Unavailable` when valid observation/forecast data is absent).
 
-*Crucial Rule:* Individual monitoring wells must **never** be labeled as official GEC-2015 "Safe", "Semi-Critical", "Critical", or "Over-Exploited" based on water depth, nor treated as direct farm pump-sizing or borewell-yield guarantees. Those categories are statutory administrative designations based on volumetric SOE.
+*Crucial Rule:* Individual monitoring wells must **never** be labeled as official GEC-2015 "Safe", "Semi-Critical", "Critical", or "Over-Exploited" based on water depth, nor treated as direct farm pump-sizing or borewell-yield guarantees. Those categories are statutory administrative designations sourced exclusively from official GEC-2015 volumetric SOE records.
 
 ### 6.4 Non-Parametric Trend Diagnostics & Statistical Rigor
 
@@ -240,20 +231,20 @@ To provide physical water-table screening context at individual monitoring stati
 ### 7.1 Model Selection & Disqualification Analysis
 Five candidate models were trained, calibrated, and evaluated across identical historical splits:
 
-| Model Architecture | Test MAE | Test RMSE | Test $R^2$ | Status | Decision & Scientific Rationale |
-| :--- | :--- | :--- | :--- | :--- | :--- |
-| **Linear Regression (OLS)** | **1.68 m** | **2.50 m** | **0.55** | **SELECTED** | **Selected on chronological 2017–2019 validation (MAE 1.81 m) among eligible models; deterministic and explainable.** |
-| **Random Forest Regressor** | 1.74 m | 2.57 m | 0.52 | Eligible | Slightly higher validation error (MAE 1.83 m); cannot extrapolate continuous deepening trends. |
-| **Long Short-Term Memory (LSTM)** | 1.68 m | 2.44 m | 0.57 | Disqualified | **Sequence Starvation & Non-uniform Spacing.** Annual groundwater records have only $T \approx 25$ steps. Deep recurrence requires hundreds of timesteps; missing year 2021 required synthetic imputation; high initialization variance across runs. |
-| **Spatio-Temporal Graph Neural Net (STGNN)** | 2.49 m | 3.20 m | 0.26 | Disqualified | **Spatial Graph Sparsity & Edge Fabrication.** Observation wells are spaced 15–40 km apart across discontinuous fractured rock aquifers. Constructing distance-based adjacency graphs fabricated false hydraulic connectivity between hydrologically isolated crystalline basins. |
-| **Persistence Baseline ($y_{t} = y_{t-1}$)** | 2.05 m | 3.01 m | 0.35 | Disqualified | Naive benchmark; lacks multi-year lag weighting. |
+| Model Architecture | Val MAE | Test MAE | Test RMSE | Test $R^2$ | Status | Decision & Scientific Rationale |
+| :--- | :--- | :--- | :--- | :--- | :--- | :--- |
+| **Linear Regression (OLS)** | **1.81 m** | **1.68 m** | **2.50 m** | **0.55** | **SELECTED** | **Lowest chronological 2017–2019 validation MAE among eligible models; deterministic and explainable.** |
+| **Random Forest Regressor** | 1.83 m | 1.77 m | 2.57 m | 0.52 | Eligible | Slightly higher validation error (MAE 1.83 m); cannot extrapolate continuous deepening trends. |
+| **Long Short-Term Memory (LSTM)** | 1.80 m | 1.68 m | 2.44 m | 0.57 | Disqualified | **Sequence Starvation & Non-uniform Spacing.** Annual groundwater records have only $T \approx 25$ steps. Deep recurrence requires hundreds of timesteps; missing year 2021 required synthetic imputation; high initialization variance across runs. |
+| **Spatio-Temporal Graph Neural Net (STGNN)** | 2.60 m | 2.49 m | 3.20 m | 0.26 | Disqualified | **Spatial Graph Sparsity & Edge Fabrication.** Observation wells are spaced 15–40 km apart across discontinuous fractured rock aquifers. Constructing distance-based adjacency graphs fabricated false hydraulic connectivity between hydrologically isolated crystalline basins. |
+| **Persistence Baseline ($y_{t} = y_{t-1}$)** | 2.12 m | 2.16 m | 3.25 m | 0.24 | Disqualified | Naive benchmark; lacks multi-year lag weighting. |
 
 ### 7.2 Mathematical Formulation of the Selected Model
-The served model is an Ordinary Least Squares (OLS) autoregressive formulation operating on 4 historical pre-monsoon lags, coordinates, and physical trend indicators:
-$$\hat{y}_{t} = w_0 + \sum_{k=1}^4 w_k \cdot y_{t-k} + w_{lat} \cdot \phi + w_{lon} \cdot \lambda + w_{trend} \cdot \text{slope}_4 + w_{year} \cdot t$$
-- **Lags ($y_{t-1}, y_{t-2}, y_{t-3}, y_{t-4}$):** Capture multi-year aquifer memory and delayed recharge responses.
-- **Slope Feature ($\text{slope}_4$):** Non-parametric slope over the preceding 4 observed cycles computed using actual calendar timestamps to remain robust to missing observations.
-- **Spatial Coordinates ($\phi, \lambda$):** Account for macro-scale climatic and elevation gradients across Karnataka.
+The served model is an Ordinary Least Squares (OLS) autoregressive formulation operating on the exact 13 `FEATURES` defined in `ai/src/models.py`:
+$$\hat{y}_{t} = w_0 + w_{\text{lat}}\phi + w_{\text{lon}}\lambda + \sum_{k=1}^4 w_k y_{\text{lag}, k} + \sum_{k=1}^4 w_{\Delta k}\,\Delta y_k + w_{\mu}\bar{y}_4 + w_{\sigma}s_4 + w_{\text{slope}}\,\text{slope}_4$$
+- **Spatial Coordinates (`latitude`, `longitude`):** Account for macro-scale climatic and elevation gradients across Karnataka.
+- **Lags (`gwl_lag_1` to `gwl_lag_4`) & Calendar Intervals (`years_back_1` to `years_back_4`):** Capture 4-observation aquifer memory alongside exact elapsed calendar-year spacing across missing years (such as 2021).
+- **Rolling Statistics & Elapsed-Time Slope (`gwl_mean_4`, `gwl_std_4`, `gwl_slope_4`):** Capture local level baseline, dispersion, and linear temporal slope calculated over actual calendar timestamps. (Note: raw target calendar year `t` is not an OLS input feature.)
 
 ---
 
@@ -433,16 +424,16 @@ Run backend tests using pytest (verified December 2, 2026 with PostgreSQL runnin
 ```powershell
 .\.venv\Scripts\python.exe -m pytest backend/tests -v
 ```
-- **Results:** **59 passed** (`20` algorithm tests in `test_algorithms.py`, `21` API & GEC-2015 integration tests in `test_api.py`, and `18` Belagavi rainfall & crop-advisory tests in `test_belagavi_advisory.py`).
-- Validates Water Fluctuation calculations, recharge estimators, Hamed-Rao Modified Mann-Kendall variance adjustments, Sen's slope confidence intervals, GEC-2015 statutory categorization, and Belagavi rainfall/crop-advisory guardrails.
+- **Results:** **61 passed** (`22` algorithm tests in `test_algorithms.py`, `21` API & GEC-2015 integration tests in `test_api.py`, and `18` Belagavi rainfall & crop-advisory tests in `test_belagavi_advisory.py`).
+- Validates elapsed-time fluctuation velocities (including irregular & sparse annual cadence handling), recharge response estimators, Hamed-Rao Modified Mann-Kendall variance adjustments, Sen's slope confidence intervals, GEC-2015 statutory categorization, and Belagavi rainfall/crop-advisory guardrails.
 
 ### 14.2 AI Forecasting Test Suite
 Run AI forecasting pipeline tests (verified December 2, 2026):
 ```powershell
 .\.venv\Scripts\python.exe -m pytest ai/tests -v
 ```
-- **Results:** **10 passed** (**69 passed** combined with `backend/tests`).
-- Validates model artifact loading (`linear_regression.joblib`), feature engineering pipeline, 4-lag autoregressive vector assembly, conformal interval calculation, and multi-horizon recursive projection logic.
+- **Results:** **10 passed** (**71 passed** combined with `backend/tests`).
+- Validates model artifact loading (`linear_regression.joblib`), feature engineering pipeline, 4-lag autoregressive vector assembly, conformal interval calculation, `depth_band` classification, and multi-horizon recursive projection logic.
 
 ### 14.3 Frontend Automated Test Suite
 Run frontend unit & UI SSR test suites (verified December 2, 2026):
@@ -450,14 +441,14 @@ Run frontend unit & UI SSR test suites (verified December 2, 2026):
 npm test --prefix frontend -- --watchAll=false
 ```
 - **Results:** **47 passed** across 2 test suites (`app_sprint.test.js`, `map_projection.test.js`).
-- Validates horizontal dot-plot rendering, gap separators, bilingual EN/KN localization across all 4 active tabs, GEC status styling, and Belagavi Crop Advisory rule UI rendering.
+- Validates horizontal dot-plot rendering, gap separators, bilingual EN/KN localization across all 4 active tabs, GEC status styling, `Depth Band` labels, and Belagavi Crop Advisory rule UI rendering.
 
 ### 14.4 Production Frontend Build Verification
 Verify production bundling (verified December 2, 2026):
 ```powershell
 npm run build --prefix frontend
 ```
-- **Results:** Compiled successfully (`main.8dea507d.js` `170.13 kB`, `main.5e67b9e6.css` `10.19 kB` gzipped).
+- **Results:** Compiled successfully (`main.6c92d798.js` `170.45 kB`, `main.5e67b9e6.css` `10.19 kB` gzipped).
 
 ### 14.5 Monte Carlo Statistical Simulation Suite
 Run the statistical verification suite:

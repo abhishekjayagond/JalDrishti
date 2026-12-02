@@ -52,7 +52,7 @@ def analyze_fluctuations(
         station_id  : Station to analyse
 
     Returns dict with keys:
-        station_id, rate_per_hour, rate_per_day, rate_per_week,
+        station_id, rate_per_hour, rate_per_day, rate_per_week, rate_status,
         trend_7day, current_level_m, anomalies, seasonal_phase,
         moving_average, status, summary
     """
@@ -62,7 +62,8 @@ def analyze_fluctuations(
         log.warning(f"No readings found for station {station_id}")
         return _empty_result(station_id, "No data available")
 
-    df = df.sort_values("timestamp").reset_index(drop=True)
+    df["timestamp"] = pd.to_datetime(df["timestamp"], utc=True, errors="coerce")
+    df = df.dropna(subset=["timestamp"]).sort_values("timestamp").reset_index(drop=True)
     df["data_quality_flag"] = df["data_quality_flag"].fillna("G")
     df = df[~df["data_quality_flag"].isin({"E", "M", "X", "Bad", "BAD"})]
 
@@ -87,7 +88,8 @@ def analyze_fluctuations(
         "rate_per_hour":   rates["per_hour"],
         "rate_per_day":    rates["per_day"],
         "rate_per_week":   rates["per_week"],
-        "trend_direction": trend["direction"],       # "rising" | "falling" | "stable"
+        "rate_status":     rates["rate_status"],
+        "trend_direction": trend["direction"],       # "rising" | "falling" | "stable" | "unknown"
         "trend_magnitude": trend["magnitude"],       # absolute change over 7 days
         "moving_average":  moving_avg,
         "anomalies":       anomalies,
@@ -97,9 +99,10 @@ def analyze_fluctuations(
         "summary":         _build_summary(station_id, current_level, rates, trend, anomalies),
     }
 
+    rate_log = f"{rates['per_day']:+.3f}m/day" if rates["per_day"] is not None else "insufficient_cadence"
     log.info(
         f"Task1 [{station_id}] level={current_level}m "
-        f"rate={rates['per_day']:+.3f}m/day trend={trend['direction']}"
+        f"rate={rate_log} trend={trend['direction']}"
     )
     return result
 
@@ -110,25 +113,56 @@ def analyze_fluctuations(
 
 def _compute_rates(df: pd.DataFrame) -> dict:
     """
-    Compute rate of water level change per hour, day, week.
+    Compute elapsed-time-normalized rate of water level change per hour, day, week.
     Positive = level rising (water table deepening — worsening)
     Negative = level falling (water table rising — improving)
+
+    Returns None for any window whose actual UTC observation span is too sparse
+    or missing observations within the trailing time horizon.
     """
-    def _rate_over_window(df, n_readings):
-        if len(df) < n_readings:
-            recent = df
-        else:
-            recent = df.tail(n_readings)
+    ts = pd.to_datetime(df["timestamp"], utc=True, errors="coerce")
+    valid = df.assign(_ts=ts).dropna(subset=["_ts"]).sort_values("_ts")
+    if len(valid) < 2:
+        return {
+            "per_hour": None,
+            "per_day": None,
+            "per_week": None,
+            "rate_status": "insufficient_cadence",
+        }
+
+    end_ts = valid["_ts"].iloc[-1]
+
+    def _rate_over_elapsed(window_hours: float, min_span_hours: float, unit_hours: float) -> Optional[float]:
+        cutoff = end_ts - pd.Timedelta(hours=window_hours)
+        recent = valid[valid["_ts"] >= cutoff]
         if len(recent) < 2:
-            return 0.0
-        level_change = float(recent["water_level_m"].iloc[-1]) - \
-                       float(recent["water_level_m"].iloc[0])
-        return round(level_change, 4)
+            return None
+        elapsed_hours = (recent["_ts"].iloc[-1] - recent["_ts"].iloc[0]).total_seconds() / 3600.0
+        if elapsed_hours < min_span_hours:
+            return None
+        level_change = (
+            float(recent["water_level_m"].iloc[-1])
+            - float(recent["water_level_m"].iloc[0])
+        )
+        return round(level_change / (elapsed_hours / unit_hours), 4)
+
+    per_hour = _rate_over_elapsed(window_hours=1.5, min_span_hours=0.25, unit_hours=1.0)
+    per_day = _rate_over_elapsed(window_hours=24.0, min_span_hours=6.0, unit_hours=24.0)
+    per_week = _rate_over_elapsed(window_hours=168.0, min_span_hours=24.0, unit_hours=168.0)
+
+    computed_count = sum(v is not None for v in (per_hour, per_day, per_week))
+    if computed_count == 3:
+        rate_status = "computed"
+    elif computed_count > 0:
+        rate_status = "partial"
+    else:
+        rate_status = "insufficient_cadence"
 
     return {
-        "per_hour": _rate_over_window(df, READINGS_PER_HOUR),
-        "per_day":  _rate_over_window(df, READINGS_PER_DAY),
-        "per_week": _rate_over_window(df, READINGS_PER_WEEK),
+        "per_hour": per_hour,
+        "per_day": per_day,
+        "per_week": per_week,
+        "rate_status": rate_status,
     }
 
 
@@ -138,24 +172,26 @@ def _compute_rates(df: pd.DataFrame) -> dict:
 
 def _compute_trend(df: pd.DataFrame) -> dict:
     """
-    Compute 7-day linear trend direction and magnitude.
-    Uses linear regression on the last 7 days of readings.
+    Compute 7-day linear trend direction and magnitude using elapsed UTC days.
     """
-    window = df.tail(READINGS_PER_WEEK)
-    if len(window) < 10:
-        window = df
+    ts = pd.to_datetime(df["timestamp"], utc=True, errors="coerce")
+    valid = df.assign(_ts=ts).dropna(subset=["_ts"]).sort_values("_ts")
+    if len(valid) < 2:
+        return {"direction": "unknown", "magnitude": 0.0, "slope": 0.0}
 
-    x = np.arange(len(window))
-    y = window["water_level_m"].values
+    cutoff = valid["_ts"].iloc[-1] - pd.Timedelta(days=7)
+    window = valid[valid["_ts"] >= cutoff]
+    if len(window) < 2:
+        return {"direction": "unknown", "magnitude": 0.0, "slope": 0.0}
 
-    if len(x) < 2:
-        return {"direction": "stable", "magnitude": 0.0, "slope": 0.0}
+    x_days = (window["_ts"] - window["_ts"].iloc[0]).dt.total_seconds().to_numpy() / 86400.0
+    if float(x_days[-1]) < 1.0:
+        return {"direction": "unknown", "magnitude": 0.0, "slope": 0.0}
 
-    # Linear regression slope
-    slope = float(np.polyfit(x, y, 1)[0])
+    y = window["water_level_m"].astype(float).to_numpy()
 
-    # Scale slope to metres/day
-    slope_per_day = slope * READINGS_PER_DAY
+    # Linear regression directly on elapsed days gives m/day even with irregular spacing
+    slope_per_day = float(np.polyfit(x_days, y, 1)[0])
 
     if slope_per_day > 0.05:
         direction = "rising"      # water table deepening (bad)
@@ -275,11 +311,13 @@ def _get_seasonal_phase(dt: datetime) -> str:
 # STATUS CLASSIFIER
 # ═══════════════════════════════════════════════════════════════
 
-def _classify_trend_status(rate_per_day: float, direction: str) -> str:
+def _classify_trend_status(rate_per_day: Optional[float], direction: str) -> str:
     """
-    Classify the trend as one of four status levels.
-    Based on rate of change per day.
+    Classify the trend as one of four status levels, or insufficient_cadence when
+    daily elapsed-time rate cannot be computed from sparse data.
     """
+    if rate_per_day is None or direction == "unknown":
+        return "insufficient_cadence"
     if direction == "rising" and rate_per_day > 0.5:
         return "critical_depletion"
     elif direction == "rising" and rate_per_day > 0.1:
@@ -338,6 +376,12 @@ def _build_summary(
         if anomalies else ""
     )
 
+    if rates["per_day"] is None:
+        return (
+            f"Station {station_id}: current water level {current_level}m. "
+            f"Sub-daily rate unavailable due to sparse observation cadence.{anomaly_note}"
+        )
+
     return (
         f"Station {station_id}: current water level {current_level}m. "
         f"Level is {direction_word} at {abs(rates['per_day']):.3f}m/day. "
@@ -350,9 +394,10 @@ def _empty_result(station_id: str, reason: str) -> dict:
         "station_id":      station_id,
         "current_level_m": None,
         "as_of":           None,
-        "rate_per_hour":   0.0,
-        "rate_per_day":    0.0,
-        "rate_per_week":   0.0,
+        "rate_per_hour":   None,
+        "rate_per_day":    None,
+        "rate_per_week":   None,
+        "rate_status":     "insufficient_cadence",
         "trend_direction": "unknown",
         "trend_magnitude": 0.0,
         "moving_average":  [],

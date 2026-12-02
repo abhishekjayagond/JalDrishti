@@ -40,14 +40,18 @@ const API_BASE = (process.env.REACT_APP_API_URL || 'http://localhost:8000').repl
 const API = `${API_BASE}/api`;
 const REFRESH_MS = 15 * 60 * 1000; // 15 minutes telemetry cadence
 
-// Operational Point-Level Screening Status Configuration
+// Operational Point-Level Depth Band Configuration
 const STATUS = {
-  safe:           { label: '0–8 m bgl',            dot: '#22c55e', color: '#22c55e', bg: 'var(--status-safe-bg)', text: 'var(--status-safe-text)', border: 'var(--status-safe-border)', desc: 'Water table within 8m bgl (Shallow)',   shape: 'circle' },
-  semi_critical:  { label: '8–15 m bgl',           dot: '#f59e0b', color: '#f59e0b', bg: 'var(--status-semi-bg)', text: 'var(--status-semi-text)', border: 'var(--status-semi-border)', desc: 'Water table 8–15m bgl (Moderate)', shape: 'triangle' },
-  critical:       { label: '15–25 m bgl',          dot: '#f97316', color: '#f97316', bg: 'var(--status-crit-bg)', text: 'var(--status-crit-text)', border: 'var(--status-crit-border)', desc: 'Water table 15–25m bgl (Deep)', shape: 'square' },
-  over_exploited: { label: 'Greater than 25 m bgl', dot: '#ef4444', color: '#ef4444', bg: 'var(--status-over-bg)', text: 'var(--status-over-text)', border: 'var(--status-over-border)', desc: 'Water table > 25m bgl (Very Deep)',  shape: 'diamond' },
-  unavailable:    { label: 'Unavailable',          dot: '#6b7280', color: '#6b7280', bg: 'var(--status-unknown-bg)', text: 'var(--status-unknown-text)', border: 'var(--status-unknown-border)', desc: 'No forecast data',  shape: 'circle' },
-  unknown:        { label: 'Unavailable',          dot: '#6b7280', color: '#6b7280', bg: 'var(--status-unknown-bg)', text: 'var(--status-unknown-text)', border: 'var(--status-unknown-border)', desc: 'No forecast data',  shape: 'circle' },
+  shallow:        { label: 'Shallow (0–8 m)',    dot: '#22c55e', color: '#22c55e', bg: 'var(--status-safe-bg)', text: 'var(--status-safe-text)', border: 'var(--status-safe-border)', desc: 'Water table within 8m bgl (Shallow)',   shape: 'circle' },
+  moderate:       { label: 'Moderate (8–15 m)',  dot: '#f59e0b', color: '#f59e0b', bg: 'var(--status-semi-bg)', text: 'var(--status-semi-text)', border: 'var(--status-semi-border)', desc: 'Water table 8–15m bgl (Moderate)', shape: 'triangle' },
+  deep:           { label: 'Deep (15–25 m)',     dot: '#f97316', color: '#f97316', bg: 'var(--status-crit-bg)', text: 'var(--status-crit-text)', border: 'var(--status-crit-border)', desc: 'Water table 15–25m bgl (Deep)', shape: 'square' },
+  very_deep:      { label: 'Very Deep (>25 m)',  dot: '#ef4444', color: '#ef4444', bg: 'var(--status-over-bg)', text: 'var(--status-over-text)', border: 'var(--status-over-border)', desc: 'Water table > 25m bgl (Very Deep)',  shape: 'diamond' },
+  safe:           { label: 'Shallow (0–8 m)',    dot: '#22c55e', color: '#22c55e', bg: 'var(--status-safe-bg)', text: 'var(--status-safe-text)', border: 'var(--status-safe-border)', desc: 'Water table within 8m bgl (Shallow)',   shape: 'circle' },
+  semi_critical:  { label: 'Moderate (8–15 m)',  dot: '#f59e0b', color: '#f59e0b', bg: 'var(--status-semi-bg)', text: 'var(--status-semi-text)', border: 'var(--status-semi-border)', desc: 'Water table 8–15m bgl (Moderate)', shape: 'triangle' },
+  critical:       { label: 'Deep (15–25 m)',     dot: '#f97316', color: '#f97316', bg: 'var(--status-crit-bg)', text: 'var(--status-crit-text)', border: 'var(--status-crit-border)', desc: 'Water table 15–25m bgl (Deep)', shape: 'square' },
+  over_exploited: { label: 'Very Deep (>25 m)',  dot: '#ef4444', color: '#ef4444', bg: 'var(--status-over-bg)', text: 'var(--status-over-text)', border: 'var(--status-over-border)', desc: 'Water table > 25m bgl (Very Deep)',  shape: 'diamond' },
+  unavailable:    { label: 'Unavailable',        dot: '#6b7280', color: '#6b7280', bg: 'var(--status-unknown-bg)', text: 'var(--status-unknown-text)', border: 'var(--status-unknown-border)', desc: 'No forecast data',  shape: 'circle' },
+  unknown:        { label: 'Unavailable',        dot: '#6b7280', color: '#6b7280', bg: 'var(--status-unknown-bg)', text: 'var(--status-unknown-text)', border: 'var(--status-unknown-border)', desc: 'No forecast data',  shape: 'circle' },
 };
 
 // Accessible Station Dot with Color-Independent Geometric Markers
@@ -441,16 +445,16 @@ function IndiaMap({
       <div className="map-floating-overlay">
         <div className="mfo-legend">
           <div className="mfo-item">
-            <StatusSymbol status="safe" size={10} fill="#059669" /> <span>{lang === 'kn' ? tMap.statusFilterSafe : '0–8 m bgl'}</span>
+            <StatusSymbol status="shallow" size={10} fill="#059669" /> <span>{tMap.statusFilterSafe}</span>
           </div>
           <div className="mfo-item">
-            <StatusSymbol status="semi_critical" size={10} fill="#d97706" /> <span>{lang === 'kn' ? tMap.statusFilterSemi : '8–15 m bgl'}</span>
+            <StatusSymbol status="moderate" size={10} fill="#d97706" /> <span>{tMap.statusFilterSemi}</span>
           </div>
           <div className="mfo-item">
-            <StatusSymbol status="critical" size={10} fill="#ea580c" /> <span>{lang === 'kn' ? tMap.statusFilterCrit : '15–25 m bgl'}</span>
+            <StatusSymbol status="deep" size={10} fill="#ea580c" /> <span>{tMap.statusFilterCrit}</span>
           </div>
           <div className="mfo-item">
-            <StatusSymbol status="over_exploited" size={10} fill="#dc2626" /> <span>{lang === 'kn' ? tMap.statusFilterGt25Short : '> 25 m bgl'}</span>
+            <StatusSymbol status="very_deep" size={10} fill="#dc2626" /> <span>{tMap.statusFilterGt25Short}</span>
           </div>
         </div>
 
@@ -579,7 +583,7 @@ function AccessibleStationTable({ stations, onSelect, selected, onNavigateToOver
               const st = STATUS[s.status] || STATUS.unknown;
               const isSelected = selected?.station_id === s.station_id;
               const statusDisplay = lang === 'kn'
-                ? (s.status === 'safe' ? tMap.statusFilterSafe : (s.status === 'semi_critical' ? tMap.statusFilterSemi : (s.status === 'critical' ? tMap.statusFilterCrit : (s.status === 'over_exploited' ? tMap.statusFilterOver : st.label))))
+                ? ((s.status === 'shallow' || s.status === 'safe') ? tMap.statusFilterSafe : ((s.status === 'moderate' || s.status === 'semi_critical') ? tMap.statusFilterSemi : ((s.status === 'deep' || s.status === 'critical') ? tMap.statusFilterCrit : ((s.status === 'very_deep' || s.status === 'over_exploited') ? tMap.statusFilterOver : st.label))))
                 : st.label;
               return (
                 <tr
@@ -815,14 +819,14 @@ function AppContent({ initialTab = null }) {
     };
     const descriptions = {
       overview: 'JalDrishti National Groundwater Intelligence Overview: telemetry monitoring, 5-year water table fluctuation, aquifer recharge estimates, and national well health metrics.',
-      map: 'Interactive GIS aquifer map displaying 468 observation stations across India with CGWB risk classification and localized groundwater depths.',
+      map: 'Interactive GIS aquifer map displaying 468 observation stations across India with point-level groundwater depth bands and station telemetry.',
       stations: 'Searchable directory of groundwater monitoring stations and telemetry observation wells across Indian states and Union Territories.',
       forecast: 'Machine learning groundwater level forecasting using polynomial and linear hydrogeological regression models.',
       advisory: 'Rule-based Belagavi district crop suitability and water advisory using NWDP observed daily rainfall and CGWB groundwater levels.',
       alerts: 'Real-time groundwater depletion warnings, over-exploited aquifer alerts, and critical recharge notifications across India.',
       methodology: 'Standardized CGWB Ground Water Estimation Committee (GEC-2015) methodology, Water Table Fluctuation (WTF) formula, and AI forecasting architecture.',
       task1: 'Detailed pre-monsoon and post-monsoon water table fluctuation modeling, long-term trends, and telemetry amplitude analysis.',
-      task2: 'Dynamic monsoon aquifer recharge estimation utilizing specific yield and the Water Table Fluctuation (WTF) method.',
+      task2: 'Dynamic groundwater recharge response analysis utilizing observed rainfall events and water-level recovery windows.',
       task3: 'Groundwater draft vs recharge balance evaluation, stage of extraction categorization, and depletion horizon estimation.',
       404: 'JalDrishti 404 — The requested groundwater observation route or telemetry resource could not be found.'
     };
@@ -838,17 +842,17 @@ function AppContent({ initialTab = null }) {
   const [selectedStateFilter, setSelectedStateFilter] = useState('all');
   const [provenanceFilter, setProvenanceFilter]       = useState('all');
 
-  // Assign status deterministically from PREDICTED DEPTH (CGWB Project Criteria)
+  // Assign point-level depth band deterministically from PREDICTED DEPTH
   const assignStatus = (s) => {
     const pred = s.predicted_depth_m ?? s.forecast_mbgl;
     if (pred != null && Number.isFinite(Number(pred)) && !isNaN(Number(pred))) {
       const num = Number(pred);
-      if (num < 8)   return { ...s, predicted_depth_m: num, status: 'safe' };
-      if (num < 15)  return { ...s, predicted_depth_m: num, status: 'semi_critical' };
-      if (num <= 25) return { ...s, predicted_depth_m: num, status: 'critical' };
-      return { ...s, predicted_depth_m: num, status: 'over_exploited' };
+      if (num < 8)   return { ...s, predicted_depth_m: num, status: 'shallow',   depth_band: 'Shallow' };
+      if (num < 15)  return { ...s, predicted_depth_m: num, status: 'moderate',  depth_band: 'Moderate' };
+      if (num <= 25) return { ...s, predicted_depth_m: num, status: 'deep',      depth_band: 'Deep' };
+      return { ...s, predicted_depth_m: num, status: 'very_deep', depth_band: 'Very Deep' };
     }
-    return { ...s, predicted_depth_m: null, status: 'unavailable' };
+    return { ...s, predicted_depth_m: null, status: 'unavailable', depth_band: 'Unavailable' };
   };
 
   const selectStation = useCallback(async (station) => {
@@ -914,7 +918,7 @@ function AppContent({ initialTab = null }) {
                 predicted_depth_m: aiItem.predicted_depth_m,
                 forecast_mbgl: aiItem.forecast_mbgl,
                 forecast_year: aiItem.forecast_year,
-                risk: aiItem.risk,
+                depth_band: aiItem.depth_band,
               };
             }
             return st;
@@ -1384,11 +1388,11 @@ function AppContent({ initialTab = null }) {
                 </select>
 
                 <div className="toolbar-pills" role="toolbar">
-                  {['all', 'safe', 'semi_critical', 'critical', 'over_exploited'].map(k => {
+                  {['all', 'shallow', 'moderate', 'deep', 'very_deep'].map(k => {
                     const label = k === 'all'
                       ? tMap.all
                       : (lang === 'kn'
-                          ? (k === 'safe' ? tMap.statusFilterSafe : (k === 'semi_critical' ? tMap.statusFilterSemi : (k === 'critical' ? tMap.statusFilterCrit : tMap.statusFilterOver)))
+                          ? (k === 'shallow' ? tMap.statusFilterSafe : (k === 'moderate' ? tMap.statusFilterSemi : (k === 'deep' ? tMap.statusFilterCrit : tMap.statusFilterOver)))
                           : STATUS[k]?.label);
                     return (
                       <button
@@ -1480,7 +1484,7 @@ function AppContent({ initialTab = null }) {
                     }}>
                       <StatusSymbol status={selected.status} size={10} style={{ marginRight: '4px' }} />
                       {lang === 'kn'
-                        ? (selected.status === 'safe' ? tMap.statusFilterSafe : (selected.status === 'semi_critical' ? tMap.statusFilterSemi : (selected.status === 'critical' ? tMap.statusFilterCrit : (selected.status === 'over_exploited' ? tMap.statusFilterOver : (STATUS[selected.status] || STATUS.unknown).label))))
+                        ? ((selected.status === 'shallow' || selected.status === 'safe') ? tMap.statusFilterSafe : ((selected.status === 'moderate' || selected.status === 'semi_critical') ? tMap.statusFilterSemi : ((selected.status === 'deep' || selected.status === 'critical') ? tMap.statusFilterCrit : ((selected.status === 'very_deep' || selected.status === 'over_exploited') ? tMap.statusFilterOver : (STATUS[selected.status] || STATUS.unknown).label))))
                         : (STATUS[selected.status] || STATUS.unknown).label}
                     </span>
                   </div>
@@ -1601,11 +1605,11 @@ function AppContent({ initialTab = null }) {
               </select>
 
               <div className="toolbar-pills">
-                {['all', 'safe', 'semi_critical', 'critical', 'over_exploited'].map(k => {
+                {['all', 'shallow', 'moderate', 'deep', 'very_deep'].map(k => {
                   const label = k === 'all'
                     ? tMap.allStatuses
                     : (lang === 'kn'
-                        ? (k === 'safe' ? tMap.statusFilterSafe : (k === 'semi_critical' ? tMap.statusFilterSemi : (k === 'critical' ? tMap.statusFilterCrit : tMap.statusFilterOver)))
+                        ? (k === 'shallow' ? tMap.statusFilterSafe : (k === 'moderate' ? tMap.statusFilterSemi : (k === 'deep' ? tMap.statusFilterCrit : tMap.statusFilterOver)))
                         : STATUS[k]?.label);
                   return (
                     <button

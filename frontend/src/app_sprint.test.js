@@ -1431,7 +1431,8 @@ describe('JalDrishti Farmer UI & Scientific Accuracy Tests', () => {
         district: 'Kalaburagi',
         state: 'Karnataka',
         predicted_depth_m: 6.2,
-        status: 'safe',
+        status: 'shallow',
+        depth_band: 'Shallow',
         latitude: 17.33,
         longitude: 76.83,
         data_provenance: 'historical_annual',
@@ -1568,7 +1569,8 @@ describe('JalDrishti Farmer UI & Scientific Accuracy Tests', () => {
         district: 'Kalaburagi',
         state: 'Karnataka',
         predicted_depth_m: 6.2,
-        status: 'safe',
+        status: 'shallow',
+        depth_band: 'Shallow',
         latitude: 17.33,
         longitude: 76.83,
         data_provenance: 'historical_annual',
@@ -1596,7 +1598,7 @@ describe('JalDrishti Farmer UI & Scientific Accuracy Tests', () => {
     assert(tableKnHtml.includes('ಕೇಂದ್ರದ ಐಡಿ'), 'Station ID column header in Kannada');
     assert(tableKnHtml.includes('ಬಾವಿಯ ಹೆಸರು ಮತ್ತು ಪದರ'), 'Well name column header in Kannada');
     assert(tableKnHtml.includes('ರಾಜ್ಯ ಮತ್ತು ಜಿಲ್ಲೆ'), 'State & district column header in Kannada');
-    assert(tableKnHtml.includes('CGWB ವರ್ಗೀಕರಣ'), 'CGWB risk column header in Kannada');
+    assert(tableKnHtml.includes('ಆಳದ ಶ್ರೇಣಿ'), 'Depth Band column header in Kannada');
     assert(tableKnHtml.includes('ಇತ್ತೀಚಿನ ಮಟ್ಟ'), 'Latest level column header in Kannada');
     assert(tableKnHtml.includes('ಮಾದರಿಯ ಮುನ್ಸೂಚನೆ'), 'Model forecast column header in Kannada');
     assert(tableKnHtml.includes('ಮಾಹಿತಿ ಮೂಲ'), 'Provenance column header in Kannada');
@@ -1611,7 +1613,7 @@ describe('JalDrishti Farmer UI & Scientific Accuracy Tests', () => {
     assert(mapKnHtml.includes('ಬಾವಿ ಅಥವಾ ಜಿಲ್ಲೆಯನ್ನು ಹುಡುಕಿ...'), 'Map search placeholder in Kannada');
     assert(mapKnHtml.includes('ಎಲ್ಲಾ ರಾಜ್ಯಗಳು ಮತ್ತು ಕೇಂದ್ರಾಡಳಿತ ಪ್ರದೇಶಗಳು'), 'State dropdown all-states option in Kannada');
     assert(mapKnHtml.includes('ಕೋಷ್ಟಕ ಪಟ್ಟಿ'), 'Directory button label in Kannada');
-    assert(mapKnHtml.includes('25 ಮೀ. ಬಿ.ಜಿ.ಎಲ್ ಗಿಂತ ಹೆಚ್ಚು'), 'Very deep status filter in Kannada');
+    assert(mapKnHtml.includes('ಅತ್ಯಂತ ಆಳ (&gt;25 ಮೀ)') || mapKnHtml.includes('ಅತ್ಯಂತ ಆಳ (>25 ಮೀ)'), 'Very deep status filter in Kannada');
   });
 
   test('Forecast Page Synchronization: Uses shared LanguageContext and avoids redundant local toggle', () => {
@@ -1626,7 +1628,8 @@ describe('JalDrishti Farmer UI & Scientific Accuracy Tests', () => {
             district: 'Kalaburagi',
             state: 'Karnataka',
             predicted_depth_m: 6.2,
-            status: 'safe',
+            status: 'shallow',
+            depth_band: 'Shallow',
           },
           initialForecast: {
             target_forecast_year: 2027,

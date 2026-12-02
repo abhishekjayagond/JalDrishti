@@ -334,9 +334,9 @@ export default function UnifiedOverview({
       return {
         level: lang === 'kn' ? '< 8 ಮೀ. ಬಿ.ಜಿ.ಎಲ್' : '< 8 m bgl',
         color: '#22c55e',
-        badge: lang === 'kn' ? '< 8 ಮೀ' : '< 8 m bgl',
+        badge: lang === 'kn' ? 'ಆಳ ಕಡಿಮೆ (< 8 ಮೀ)' : 'Shallow (< 8 m)',
         badgeClass: 'badge-safe',
-        statusKey: 'safe',
+        statusKey: 'shallow',
         summary: t.shallowSummary,
         recommendation: lang === 'kn' ? 'ಅಂತರ್ಜಲ ಮಟ್ಟವು ನೆಲದ ಮೇಲ್ಮೈಯಿಂದ 8 ಮೀಟರ್ ಒಳಗಿದೆ.' : 'Measured water level is within 8 metres below ground level.'
       };
@@ -344,9 +344,9 @@ export default function UnifiedOverview({
       return {
         level: lang === 'kn' ? '8–15 ಮೀ. ಬಿ.ಜಿ.ಎಲ್' : '8–15 m bgl',
         color: '#f59e0b',
-        badge: lang === 'kn' ? '8–15 ಮೀ' : '8–15 m bgl',
+        badge: lang === 'kn' ? 'ಮಧ್ಯಮ ಆಳ (8–15 ಮೀ)' : 'Moderate (8–15 m)',
         badgeClass: 'badge-semi',
-        statusKey: 'semi_critical',
+        statusKey: 'moderate',
         summary: t.moderateSummary,
         recommendation: lang === 'kn' ? 'ಅಂತರ್ಜಲ ಮಟ್ಟವು ನೆಲದ ಮೇಲ್ಮೈಯಿಂದ 8 ರಿಂದ 15 ಮೀಟರ್ ಆಳದಲ್ಲಿದೆ.' : 'Measured water level is between 8 and 15 metres below ground level.'
       };
@@ -354,9 +354,9 @@ export default function UnifiedOverview({
       return {
         level: lang === 'kn' ? '15–25 ಮೀ. ಬಿ.ಜಿ.ಎಲ್' : '15–25 m bgl',
         color: '#f97316',
-        badge: lang === 'kn' ? '15–25 ಮೀ' : '15–25 m bgl',
+        badge: lang === 'kn' ? 'ಆಳ ಹೆಚ್ಚು (15–25 ಮೀ)' : 'Deep (15–25 m)',
         badgeClass: 'badge-crit',
-        statusKey: 'critical',
+        statusKey: 'deep',
         summary: t.deepSummary,
         recommendation: lang === 'kn' ? 'ಅಂತರ್ಜಲ ಮಟ್ಟವು ನೆಲದ ಮೇಲ್ಮೈಯಿಂದ 15 ರಿಂದ 25 ಮೀಟರ್ ಆಳದಲ್ಲಿದೆ.' : 'Measured water level is between 15 and 25 metres below ground level.'
       };
@@ -364,9 +364,9 @@ export default function UnifiedOverview({
       return {
         level: lang === 'kn' ? '> 25 ಮೀ. ಬಿ.ಜಿ.ಎಲ್' : '> 25 m bgl',
         color: '#ef4444',
-        badge: lang === 'kn' ? '> 25 ಮೀ' : '> 25 m bgl',
+        badge: lang === 'kn' ? 'ಅತ್ಯಂತ ಆಳ (> 25 ಮೀ)' : 'Very Deep (> 25 m)',
         badgeClass: 'badge-over',
-        statusKey: 'over_exploited',
+        statusKey: 'very_deep',
         summary: t.criticalSummary,
         recommendation: lang === 'kn' ? 'ಅಂತರ್ಜಲ ಮಟ್ಟವು ನೆಲದ ಮೇಲ್ಮೈಯಿಂದ 25 ಮೀಟರ್‌ಗಿಂತ ಹೆಚ್ಚು ಆಳದಲ್ಲಿದೆ.' : 'Measured water level is deeper than 25 metres below ground level.'
       };

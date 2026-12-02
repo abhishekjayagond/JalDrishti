@@ -352,6 +352,7 @@ export const IconRadio = (p) => (
 // SVG Status Symbol Badge (Color-independent shapes replacing emoji)
 export const StatusSymbol = ({ status, size = 12, fill = 'currentColor', className = '', ...props }) => {
   switch (status) {
+    case 'shallow':
     case 'safe':
       // Solid Circle
       return (
@@ -359,6 +360,7 @@ export const StatusSymbol = ({ status, size = 12, fill = 'currentColor', classNa
           <circle cx="8" cy="8" r="6" fill={fill} />
         </svg>
       );
+    case 'moderate':
     case 'semi_critical':
       // Solid Triangle pointing up
       return (
@@ -366,6 +368,7 @@ export const StatusSymbol = ({ status, size = 12, fill = 'currentColor', classNa
           <polygon points="8 2 14 14 2 14" fill={fill} />
         </svg>
       );
+    case 'deep':
     case 'critical':
       // Solid Square
       return (
@@ -373,8 +376,9 @@ export const StatusSymbol = ({ status, size = 12, fill = 'currentColor', classNa
           <rect x="2.5" y="2.5" width="11" height="11" rx="1.5" fill={fill} />
         </svg>
       );
+    case 'very_deep':
     case 'over_exploited':
-      // Rotated Diamond with inner stroke
+      // Rotated Diamond
       return (
         <svg width={size} height={size} viewBox="0 0 16 16" className={className} {...props} aria-hidden="true">
           <polygon points="8 1.5 14.5 8 8 14.5 1.5 8" fill={fill} />

@@ -34,19 +34,20 @@ all_forecasts: dict[str, dict[str, Any]] = {}
 
 
 def classify_gwl_depth(depth: float | None) -> str:
-    """Apply consistent project thresholds:
-    Safe <8 m; Semi-Critical 8–<15 m; Critical 15–25 m; Over-Exploited >25 m.
+    """Classify point-level physical groundwater depth into descriptive bands:
+    Shallow <8 m; Moderate 8–<15 m; Deep 15–25 m; Very Deep >25 m.
     Missing, invalid, or failed predictions are labeled 'Unavailable'.
+    Note: Point-level depth bands are physical observations, not official GEC-2015 categories.
     """
     if depth is None or not isinstance(depth, (int, float)) or np.isnan(depth) or not np.isfinite(depth):
         return "Unavailable"
     if depth < 8.0:
-        return "Safe"
+        return "Shallow"
     if depth < 15.0:
-        return "Semi-Critical"
+        return "Moderate"
     if depth <= 25.0:
-        return "Critical"
-    return "Over-Exploited"
+        return "Deep"
+    return "Very Deep"
 
 
 def _compute_station_forecast(station_id: str) -> dict[str, Any] | None:
@@ -149,7 +150,7 @@ def _compute_station_forecast(station_id: str) -> dict[str, Any] | None:
             "uncertainty_radius_mbgl": round(radius, 3) if radius is not None else None,
             "uncertainty_status": "calibrated_conformal_interval" if radius is not None else "unavailable",
             "coverage_guarantee": "single_step_calibrated_split_conformal",
-            "risk": status1,
+            "depth_band": status1,
             "forecast_type": "1_year_rolling_forecast",
             "temporal_classification": "retrospective_estimate" if forecast_year <= 2026 else "future_projection",
             "is_future_forecast": forecast_year > 2026,
@@ -163,7 +164,7 @@ def _compute_station_forecast(station_id: str) -> dict[str, Any] | None:
             "uncertainty_radius_mbgl": None,
             "uncertainty_status": "unavailable",
             "uncertainty_note": "Multi-year recursive conformal calibration is unavailable; 1-step calibration does not provide valid coverage under recursive feedback.",
-            "risk": classify_gwl_depth(pred2),
+            "depth_band": classify_gwl_depth(pred2),
             "forecast_type": "2_year_recursive_forecast",
             "temporal_classification": "future_projection" if (forecast_year + 1) > 2026 else "retrospective_estimate",
             "is_future_forecast": (forecast_year + 1) > 2026,
@@ -178,7 +179,7 @@ def _compute_station_forecast(station_id: str) -> dict[str, Any] | None:
             "uncertainty_radius_mbgl": None,
             "uncertainty_status": "unavailable",
             "uncertainty_note": "Multi-year recursive conformal calibration is unavailable; 1-step calibration does not provide valid coverage under recursive feedback.",
-            "risk": classify_gwl_depth(pred3),
+            "depth_band": classify_gwl_depth(pred3),
             "forecast_type": "3_year_recursive_forecast",
             "temporal_classification": "future_projection" if (forecast_year + 2) > 2026 else "retrospective_estimate",
             "is_future_forecast": (forecast_year + 2) > 2026,
@@ -226,9 +227,9 @@ def _compute_station_forecast(station_id: str) -> dict[str, Any] | None:
             "Target year 2026 is evaluated as a retrospective estimate / hindcast. True future projections commence in 2027."
             if forecast_year <= 2026 else "Future pre-monsoon projection."
         ),
-        "risk": status1,
-        "risk_rule_note": "Exploratory groundwater depth indicator (<8m: Safe depth, 8–<15m: Semi-Critical depth, 15–25m: Critical depth, >25m: Over-Exploited depth). Note: Official CGWB/GEC-2015 assessment requires administrative assessment-unit extraction and recharge accounting.",
-        "assessment_type": "exploratory_depth_tier",
+        "depth_band": status1,
+        "depth_band_note": "Point-level physical groundwater depth band (<8m: Shallow, 8–<15m: Moderate, 15–25m: Deep, >25m: Very Deep). Note: Official CGWB/GEC-2015 status requires statutory administrative assessment-unit extraction and recharge accounting.",
+        "assessment_type": "exploratory_depth_band",
         "model": "calibrated_linear_regression",
         "forecast_horizon_years": 1,
         "forecast_type": "1_year_rolling_forecast",
@@ -357,11 +358,11 @@ def get_stations(limit: int = Query(500, ge=1, le=500)) -> list[dict[str, Any]]:
             r["lower_mbgl"] = fc["lower_mbgl"]
             r["upper_mbgl"] = fc["upper_mbgl"]
             r["forecast_year"] = fc["forecast_year"]
-            r["risk"] = fc["risk"]
+            r["depth_band"] = fc["depth_band"]
         else:
             r["forecast_mbgl"] = None
             r["predicted_depth_m"] = None
-            r["risk"] = "Unavailable"
+            r["depth_band"] = "Unavailable"
     return records
 
 
