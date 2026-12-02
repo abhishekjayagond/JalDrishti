@@ -14,9 +14,11 @@ const UnifiedOverviewModule = require('./UnifiedOverview');
 const UnifiedOverview = UnifiedOverviewModule.default;
 const { calculateDistanceKm } = UnifiedOverviewModule;
 const AIForecastModule = require('./AIForecastPanel');
+const BelagaviCropAdvisory = require('./BelagaviCropAdvisory').default;
 const AIForecastPanel = AIForecastModule.default;
 const {
   ForecastTimeSeriesChart,
+  buildHorizontalDotPlotLayout,
   getBaselineAndDisplacement,
   getOperationalDepthBand,
   computeGroundwaterOutlook,
@@ -260,14 +262,15 @@ describe('JalDrishti Farmer UI & Scientific Accuracy Tests', () => {
     // Historical circles: white fill
     assert(html.includes('fill="#ffffff"'), 'Historical markers must have white fill (#ffffff)');
 
-    // Forecast point: distinct amber fill (#f59e0b)
-    assert(html.includes('fill="#f59e0b"'), 'Forecast marker must have distinct amber fill (#f59e0b)');
+    // Forecast point: distinct amber diamond marker (#f59e0b)
+    assert(html.includes('<polygon') && html.includes('fill="#f59e0b"'), 'Forecast marker must be a distinct amber diamond (<polygon fill="#f59e0b">)');
+    assert(html.includes('2027 Model Projection'), 'Must clearly label 2027 Model Projection');
 
-    // Dashed connector
-    assert(html.includes('stroke-dasharray="5,4"') || html.includes('strokeDasharray="5,4"') || html.includes('5,4'), 'Must have dashed connector line between 2025 baseline and 2027 forecast');
+    // Horizontal dot plot: must NOT connect years with continuous <path> lines
+    assert(!html.includes('<path'), 'Horizontal dot plot must never connect measured years with <path> lines');
   });
 
-  test('Regression Item 8: Missing years are not fabricated (path breaks across gaps)', () => {
+  test('Regression Item 8: Missing years are not fabricated (no dots, compact gap separator, no connecting lines)', () => {
     // Historical series with a gap: 1995 observed, 1996 observed, 1997-1999 MISSING, 2000 observed, 2001 observed
     const historyWithGap = [
       { year: 1995, avg_level_m: 10.2 },
@@ -285,14 +288,11 @@ describe('JalDrishti Farmer UI & Scientific Accuracy Tests', () => {
       })
     );
 
-    // Extract path 'd' attribute
-    const match = html.match(/d="([^"]+)"/);
-    assert(match, 'SVG must contain a path element with a d attribute');
-    const pathD = match[1];
-
-    // Count occurrences of 'M' commands in path
-    const mCount = (pathD.match(/M/g) || []).length;
-    assert(mCount >= 2, `Path must contain at least 2 'M' commands to break the line across missing years (found ${mCount})`);
+    assert(!html.includes('<path'), 'Must not connect measured years with lines');
+    assert(!html.includes('>1997<') && !html.includes('>1998<') && !html.includes('>1999<'), 'Missing years must not get individual row dots');
+    const dotCount = (html.match(/<circle[^>]*fill="#ffffff"/g) || []).length;
+    assert.strictEqual(dotCount, 4, `Expected exactly 4 measured white dots, found ${dotCount}`);
+    assert(html.includes('No observations recorded: 1997–1999'), 'Must label missing-year observation gap separator');
   });
 
   test('Regression Item 9: Forecast change calculated over actual comparison interval (2025 to 2027, 2-year interval)', () => {
@@ -952,8 +952,8 @@ describe('JalDrishti Farmer UI & Scientific Accuracy Tests', () => {
     assert(html.includes('Historical Trend &amp; Projections') || html.includes('Historical Trend & Projections'), 'Must display chart header');
     assert(html.includes('Water Level History &amp; 2027 Projection') || html.includes('Water Level History & 2027 Projection'), 'Must display chart title in English');
     assert(html.includes('Measured'), 'Must display Measured legend');
-    assert(html.includes('Projected (2027)'), 'Must display Projected legend in English');
-    assert(html.includes('Groundwater depth (m bgl)'), 'Must display English Y-axis label');
+    assert(html.includes('2027 Model Projection'), 'Must display Projected legend/label in English');
+    assert(html.includes('Groundwater depth below ground (m bgl)'), 'Must display English horizontal depth axis label');
 
     // Disclaimer
     assert(html.includes('Regional Observation Reference'), 'Must display English disclaimer title');
@@ -1040,9 +1040,9 @@ describe('JalDrishti Farmer UI & Scientific Accuracy Tests', () => {
     // Chart in Kannada
     assert(html.includes('ಐತಿಹಾಸಿಕ ಪ್ರವೃತ್ತಿ ಮತ್ತು ಅಂದಾಜುಗಳು'), 'Must display chart header in Kannada');
     assert(html.includes('ಅಂತರ್ಜಲ ಮಟ್ಟದ ಇತಿಹಾಸ ಮತ್ತು 2027 ಮುನ್ಸೂಚನೆ'), 'Must display chart title in Kannada');
-    assert(html.includes('ದಾಖಲಾದ ಮಾಹಿತಿ'), 'Must display Measured legend in Kannada');
-    assert(html.includes('ಮುನ್ಸೂಚಿತ (2027)'), 'Must display Projected legend in Kannada');
-    assert(html.includes('ಅಂತರ್ಜಲದ ಆಳ (ಮೀ. ಬಿ.ಜಿ.ಎಲ್)'), 'Must display Kannada Y-axis label');
+    assert(html.includes('ದಾಖಲಾದ ಅಳತೆ'), 'Must display Measured legend in Kannada');
+    assert(html.includes('2027 ಮಾದರಿ ಅಂದಾಜು'), 'Must display Projected legend/label in Kannada');
+    assert(html.includes('ನೆಲದ ಮೇಲ್ಮೈಯಿಂದ ಅಂತರ್ಜಲ ಆಳ (ಮೀ. ಬಿ.ಜಿ.ಎಲ್)'), 'Must display Kannada horizontal depth axis label');
 
     // Regional Disclaimer in Kannada
     assert(html.includes('ಪ್ರಾದೇಶಿಕ ವೀಕ್ಷಣಾ ಉಲ್ಲೇಖ'), 'Must display Kannada disclaimer title');
@@ -1205,13 +1205,13 @@ describe('JalDrishti Farmer UI & Scientific Accuracy Tests', () => {
 
     assert(chartHtmlKn.includes('ಐತಿಹಾಸಿಕ ಪ್ರವೃತ್ತಿ ಮತ್ತು ಅಂದಾಜುಗಳು'), 'Must include Kannada trend header');
     assert(chartHtmlKn.includes('ಅಂತರ್ಜಲ ಮಟ್ಟದ ಇತಿಹಾಸ ಮತ್ತು 2027 ಮುನ್ಸೂಚನೆ'), 'Must include Kannada chart title');
-    assert(chartHtmlKn.includes('ದಾಖಲಾದ ಮಾಹಿತಿ'), 'Must include Kannada measured legend');
-    assert(chartHtmlKn.includes('ಮುನ್ಸೂಚಿತ (2027)'), 'Must include Kannada projected legend');
-    assert(chartHtmlKn.includes('ಅಂತರ್ಜಲದ ಆಳ (ಮೀ. ಬಿ.ಜಿ.ಎಲ್)'), 'Must include Kannada depth axis title');
+    assert(chartHtmlKn.includes('ದಾಖಲಾದ ಅಳತೆ'), 'Must include Kannada measured legend');
+    assert(chartHtmlKn.includes('2027 ಮಾದರಿ ಅಂದಾಜು'), 'Must include Kannada projected legend/heading');
+    assert(chartHtmlKn.includes('ನೆಲದ ಮೇಲ್ಮೈಯಿಂದ ಅಂತರ್ಜಲ ಆಳ (ಮೀ. ಬಿ.ಜಿ.ಎಲ್)'), 'Must include concise Kannada depth axis title');
     assert(chartHtmlKn.includes('0 ಮೀ') || chartHtmlKn.includes('5 ಮೀ'), 'Depth axis tick labels must use ಮೀ suffix');
-    assert(chartHtmlKn.includes('(ದಾಖಲೆ)'), 'Must include Kannada measured tick annotation');
-    assert(chartHtmlKn.includes('(ಮುನ್ಸೂಚನೆ)'), 'Must include Kannada projection tick annotation');
-    assert(chartHtmlKn.includes('ಆಳವನ್ನು ನೆಲದ ಮಟ್ಟದಿಂದ ಕೆಳಕ್ಕೆ ಅಳೆಯಲಾಗುತ್ತದೆ'), 'Must include Kannada axis footnote');
+    assert(!chartHtmlKn.includes('(ದಾಖಲೆ)'), 'Redundant multiline (ದಾಖಲೆ) tick clutter must be removed');
+    assert(!chartHtmlKn.includes('(ಮುನ್ಸೂಚನೆ)'), 'Redundant multiline (ಮುನ್ಸೂಚನೆ) tick clutter must be removed');
+    assert(chartHtmlKn.includes('ಪ್ರತಿ ಚುಕ್ಕೆಯು ಆ ವರ್ಷದ ದಾಖಲಾದ ಅಂತರ್ಜಲ ಅಳತೆಯನ್ನು ಪ್ರತಿನಿಧಿಸುತ್ತದೆ'), 'Must include concise Kannada dot-plot chart explanation');
 
     // Empty chart test
     const emptyHtmlKn = ReactDOMServer.renderToStaticMarkup(
@@ -1653,5 +1653,242 @@ describe('JalDrishti Farmer UI & Scientific Accuracy Tests', () => {
 
     // Verify redundant local toggle button is removed from forecast panel header
     assert(!forecastKnHtml.includes('lang-toggle-btn'), 'Forecast panel must NOT render redundant internal lang-toggle-btn');
+  });
+
+  test('Belagavi Crop Advisory: Navigation tab, 3 zones, irrigation modes, EN/KN, safety notices, and no suitability %', () => {
+    const appEnHtml = ReactDOMServer.renderToStaticMarkup(
+      React.createElement(App, { initialLang: 'en', initialTab: 'overview' })
+    );
+    const appKnHtml = ReactDOMServer.renderToStaticMarkup(
+      React.createElement(App, { initialLang: 'kn', initialTab: 'overview' })
+    );
+    assert(appEnHtml.includes('Crop Advisory'), 'Navigation must include Crop Advisory tab in English');
+    assert(appKnHtml.includes('ಬೆಳೆ ಸಲಹೆ'), 'Navigation must include Crop Advisory tab in Kannada');
+    assert(appEnHtml.includes('Belagavi Crop &amp; Water Advisory') || appEnHtml.includes('Belagavi Crop & Water Advisory'), 'Overview quick access card must link to Belagavi Crop Advisory');
+
+    const buildAdvisoryPayload = ({
+      taluk = 'Athani',
+      taluk_kn = 'ಅಥಣಿ',
+      zone_name_en = 'Northern Dry Zone (Zone 3)',
+      zone_name_kn = 'ಉತ್ತರ ಒಣ ವಲಯ (ವಲಯ 3)',
+      irrigation = 'rainfed',
+      advisory_status = 'Suitable Candidate',
+      gec_status = 'semi_critical',
+      station_count = 4,
+      candidates = [
+        {
+          crop_id: 'sorghum_rabi',
+          crop_name_en: 'Rabi Sorghum (Jowar)',
+          crop_name_kn: 'ಹಿಂಗಾರು ಜೋಳ',
+          label: 'Suitable Candidate',
+          water_demand_level: 'low',
+          why_suitable_en: 'Drought-tolerant staple recommended for Zone 3 black soils.',
+          why_suitable_kn: 'ವಲಯ 3ರ ಕಪ್ಪು ಮಣ್ಣಿಗೆ ಸೂಕ್ತವಾದ ಬರ ಸಹಿಷ್ಣು ಬೆಳೆ.',
+          supporting_conditions_en: ['Sufficient post-monsoon residual moisture'],
+          supporting_conditions_kn: ['ಮುಂಗಾರು ನಂತರದ ಮಣ್ಣಿನ ತೇವಾಂಶ'],
+          irrigation_requirement_en: 'Rainfed on deep black soil; 1 life-saving irrigation helpful if dry spell exceeds 21 days.',
+          irrigation_requirement_kn: 'ಆಳವಾದ ಕಪ್ಪು ಮಣ್ಣಿನಲ್ಲಿ ಮಳೆಯಾಶ್ರಿತ.',
+          limitations_en: ['Taluk rainfall is an average of gauges, not exact field rainfall.'],
+          limitations_kn: ['ತಾಲ್ಲೂಕು ಮಳೆ ಪ್ರಮಾಣವು ಮಾಪನ ಕೇಂದ್ರಗಳ ಸರಾಸರಿಯಾಗಿದೆ.'],
+          unsuitable_conditions_en: 'Avoid waterlogged low-lying patches.',
+          unsuitable_conditions_kn: 'ನೀರು ನಿಲ್ಲುವ ತಗ್ಗು ಪ್ರದೇಶಗಳಲ್ಲಿ ತಪ್ಪಿಸಿ.',
+          source_reference: 'UAS Dharwad PoP / ICAR-CRIDA Belagavi Plan',
+        },
+      ],
+      reason_en = 'Matched 1 candidate using Belagavi rules.',
+      reason_kn = 'ಬೆಳಗಾವಿ ನಿಯಮಗಳ ಅನ್ವಯ 1 ಸೂಕ್ತ ಬೆಳೆ ಗುರುತಿಸಲಾಗಿದೆ.',
+      rainfall_available = true,
+    }) => ({
+      district: 'Belagavi',
+      taluk,
+      taluk_kn,
+      agro_climatic_zone: {
+        zone_code: 'NARP-KA-3',
+        name_en: zone_name_en,
+        name_kn: zone_name_kn,
+        rainfall_regime_en: 'UAS Dharwad / NARP mapping',
+        rainfall_regime_kn: 'ಯುಎಎಸ್ ಧಾರವಾಡ / ಎನ್‌ಎಆರ್‌ಪಿ',
+      },
+      inputs: { season: 'kharif', soil_type: 'black', irrigation, year: 2025 },
+      rainfall_summary: {
+        available: rainfall_available,
+        target_year: 2025,
+        source: 'NWDP / Karnataka SW SF Manual Daily Rain Gauges',
+        station_count: 5,
+        observation_type_breakdown: { observed: 1800, suspect_outlier: 0, missing: 0 },
+        annual_summary: {
+          total_mm: 540.2,
+          documented_annual_normal_mm: 582.0,
+          deviation_vs_documented_normal_pct: -7.2,
+          observed_multi_year_annual_mean_mm: 560.4,
+        },
+        seasonal_summary: {
+          season: 'kharif',
+          total_mm: 390.5,
+          rainy_days: 28,
+          max_consecutive_dry_spell_days: 11,
+        },
+        latest_daily: { date: '2025-12-31', rainfall_mm: 0.0 },
+        monthly_totals: [
+          { month: 1, month_name: 'Jan', total_mm: 0, observed_days: 31, expected_days: 31 },
+          { month: 6, month_name: 'Jun', total_mm: 110.2, observed_days: 30, expected_days: 30 },
+        ],
+        reason: rainfall_available ? null : 'No genuine observed rainfall records for this year.',
+      },
+      groundwater_context: {
+        official_gec_status: gec_status,
+        station_count,
+        latest_depth_mean_mbgl: station_count > 0 ? 11.4 : null,
+        premonsoon_trend_direction: station_count > 0 ? 'declining' : 'insufficient_data',
+        official_note_en: 'CGWB GEC-2015 block status for Belagavi taluk.',
+        official_note_kn: 'ಬೆಳಗಾವಿ ತಾಲ್ಲೂಕಿನ ಸಿಜಿಡಬ್ಲ್ಯೂಬಿ ಜಿಇಸಿ-2015 ಸ್ಥಿತಿ.',
+        safety_note_en: 'Station water level does not guarantee individual borewell yield on your farm.',
+        safety_note_kn: 'ಮಾಪನ ಕೇಂದ್ರದ ಆಳವು ನಿಮ್ಮ ಜಮೀನಿನ ಕೊಳವೆಬಾವಿ ನೀರಿನ ಲಭ್ಯತೆಯನ್ನು ಖಚಿತಪಡಿಸುವುದಿಲ್ಲ.',
+      },
+      advisory_status,
+      reason_en,
+      reason_kn,
+      candidates,
+      kvk_disclaimer_en: 'Verify locally with KLE KVK Mattikoppa, ICAR-BIRDS KVK Tukkanatti, or Raita Samparka Kendra before sowing.',
+      kvk_disclaimer_kn: 'ಬಿತ್ತನೆಗೂ ಮುನ್ನ ಕೆಎಲ್‌ಇ ಕೆವಿಕೆ ಮತ್ತಿಕೊಪ್ಪ, ಐಸಿಎಆರ್-ಬರ್ಡ್ಸ್ ಕೆವಿಕೆ ತುಕ್ಕಾನಟ್ಟಿ ಅಥವಾ ರೈತ ಸಂಪರ್ಕ ಕೇಂದ್ರವನ್ನು ಸಂಪರ್ಕಿಸಿ.',
+    });
+
+    // Test 1: Dry Zone Rainfed (EN) + typography tokens + no percentages
+    const dryEnHtml = ReactDOMServer.renderToStaticMarkup(
+      React.createElement(
+        LanguageProvider,
+        { initialLang: 'en' },
+        React.createElement(BelagaviCropAdvisory, {
+          initialAdvisoryData: buildAdvisoryPayload({ taluk: 'Athani', irrigation: 'rainfed', gec_status: 'semi_critical' }),
+        })
+      )
+    );
+    assert(dryEnHtml.includes('Northern Dry Zone (Zone 3)'), 'Must render Dry Zone name');
+    assert(dryEnHtml.includes('Rabi Sorghum (Jowar)'), 'Must render crop candidate');
+    assert(dryEnHtml.includes('Semi-Critical'), 'Must render Semi-Critical GEC badge');
+    assert(dryEnHtml.includes('Station water level does not guarantee individual borewell yield'), 'Must render groundwater safety note');
+    assert(dryEnHtml.includes('KLE KVK Mattikoppa'), 'Must render KVK disclaimer');
+    assert(dryEnHtml.includes('--type-hero-title-size'), 'Must use standardized Overview typography variable');
+    assert(!/suitability\s*%/i.test(dryEnHtml), 'Must never fabricate percentage suitability scores');
+
+    // Test 2: Transitional Zone Borewell (KN)
+    const transKnHtml = ReactDOMServer.renderToStaticMarkup(
+      React.createElement(
+        LanguageProvider,
+        { initialLang: 'kn' },
+        React.createElement(BelagaviCropAdvisory, {
+          initialAdvisoryData: buildAdvisoryPayload({
+            taluk: 'Belagavi',
+            taluk_kn: 'ಬೆಳಗಾವಿ',
+            zone_name_en: 'Northern Transitional Zone (Zone 8)',
+            zone_name_kn: 'ಉತ್ತರ ಪರಿವರ್ತನ ವಲಯ (ವಲಯ 8)',
+            irrigation: 'borewell',
+            gec_status: 'safe',
+          }),
+        })
+      )
+    );
+    assert(transKnHtml.includes('ಬೆಳಗಾವಿ ಬೆಳೆ ಮತ್ತು ನೀರು ಸಲಹೆ'), 'Must render Kannada Advisory Hero Title');
+    assert(transKnHtml.includes('ಉತ್ತರ ಪರಿವರ್ತನ ವಲಯ (ವಲಯ 8)'), 'Must render Kannada Zone 8 label');
+    assert(transKnHtml.includes('ಹಿಂಗಾರು ಜೋಳ'), 'Must render Kannada crop name');
+    assert(transKnHtml.includes('ಸುರಕ್ಷಿತ'), 'Must render Safe status in Kannada');
+    assert(transKnHtml.includes('ರೈತ ಸಂಪರ್ಕ ಕೇಂದ್ರ'), 'Must render Kannada KVK disclaimer');
+
+    // Test 3: Hilly Zone Canal
+    const hillyCanalHtml = ReactDOMServer.renderToStaticMarkup(
+      React.createElement(
+        LanguageProvider,
+        { initialLang: 'en' },
+        React.createElement(BelagaviCropAdvisory, {
+          initialAdvisoryData: buildAdvisoryPayload({
+            taluk: 'Khanapur',
+            zone_name_en: 'Hilly Zone (Zone 9)',
+            irrigation: 'canal',
+            gec_status: 'safe',
+          }),
+        })
+      )
+    );
+    assert(hillyCanalHtml.includes('Hilly Zone (Zone 9)'), 'Must render Hilly Zone');
+
+    // Test 4: Missing rainfall & zero CGWB stations -> Insufficient Data fallback
+    const insufficientHtml = ReactDOMServer.renderToStaticMarkup(
+      React.createElement(
+        LanguageProvider,
+        { initialLang: 'en' },
+        React.createElement(BelagaviCropAdvisory, {
+          initialAdvisoryData: buildAdvisoryPayload({
+            taluk: 'Kagwad',
+            advisory_status: 'Insufficient Data',
+            station_count: 0,
+            gec_status: 'unassessed',
+            candidates: [],
+            rainfall_available: false,
+            reason_en: 'Insufficient verified rainfall or soil/irrigation information for reliable crop screening.',
+          }),
+        })
+      )
+    );
+    assert(insufficientHtml.includes('Insufficient Data'), 'Must render Insufficient Data status');
+    assert(insufficientHtml.includes('Insufficient Data for Reliable Crop Recommendation'), 'Must render fallback heading');
+    assert(insufficientHtml.includes('No CGWB monitoring station is recorded in this taluk.'), 'Must warn when 0 CGWB stations are mapped');
+  });
+
+  test('Horizontal Dot-Plot Reference Redesign: Continuous, Multi-Gap, Sparse, Missing Latest, With & Without 2027 Forecast', () => {
+    // 1. Multiple missing-year intervals (1994-2000, gap 2001-2004, 2005-2018, gap 2019-2021, 2022-2025) + valid dynamic 2027 projection
+    const multiGapHistory = [];
+    for (let y = 1994; y <= 2000; y++) multiGapHistory.push({ year: y, depth_mbgl: 8.5 + (y % 3) * 0.5 });
+    for (let y = 2005; y <= 2018; y++) multiGapHistory.push({ year: y, depth_mbgl: 10.2 + (y % 4) * 0.6 });
+    for (let y = 2022; y <= 2025; y++) multiGapHistory.push({ year: y, depth_mbgl: 12.1 + (y - 2022) * 0.4 });
+
+    const multiGapLayout = buildHorizontalDotPlotLayout(multiGapHistory, { targetYear: 2027, predictedValue: 13.45 });
+    assert.strictEqual(multiGapLayout.gaps.length, 3, 'Must detect 2001-2004, 2019-2021, and pre-2027 (2026) gaps');
+    assert.strictEqual(multiGapLayout.gaps[0].startYear, 2001);
+    assert.strictEqual(multiGapLayout.gaps[0].endYear, 2004);
+    assert.strictEqual(multiGapLayout.gaps[1].startYear, 2019);
+    assert.strictEqual(multiGapLayout.gaps[1].endYear, 2021);
+    assert.strictEqual(multiGapLayout.gaps[2].startYear, 2026);
+    assert.strictEqual(multiGapLayout.gaps[2].endYear, 2026);
+    assert.strictEqual(multiGapLayout.xTicks[0].value, 0, 'Horizontal depth axis must start at 0 m on the left');
+    assert(multiGapLayout.fcPoint.cx > multiGapLayout.histPoints[0].cx, 'Deeper 2027 projection must sit farther right than shallower 1994 point');
+
+    const multiGapHtml = ReactDOMServer.renderToStaticMarkup(
+      React.createElement(ForecastTimeSeriesChart, { historyPoints: multiGapHistory, targetYear: 2027, predictedValue: 13.45, lang: 'en' })
+    );
+    assert(multiGapHtml.includes('No observations recorded: 2001–2004'), 'Must dynamically display first gap separator');
+    assert(multiGapHtml.includes('No observations recorded: 2019–2021'), 'Must dynamically display second gap separator');
+    assert(multiGapHtml.includes('No observations recorded: 2026'), 'Must dynamically indicate 2026 gap without creating 2026 dot');
+    assert(multiGapHtml.includes('13.45 m'), 'Must display API predicted value 13.45 m without hardcoding 10.26');
+    assert(multiGapHtml.includes('Groundwater depth below ground (m bgl)'), 'Must display required horizontal axis label');
+    assert(multiGapHtml.includes('Each dot represents a recorded groundwater measurement for that year.'), 'Must display required footnote');
+    assert(!multiGapHtml.includes('<path'), 'Dot plot must never connect years with <path> lines');
+
+    // 2. Continuous historical records (1994-2025, 0 internal gaps)
+    const continuousHistory = [];
+    for (let y = 1994; y <= 2025; y++) continuousHistory.push({ year: y, depth_mbgl: 5.0 + (y - 1994) * 0.15 });
+    const contLayout = buildHorizontalDotPlotLayout(continuousHistory, { targetYear: 2027, predictedValue: null });
+    assert.strictEqual(contLayout.gaps.length, 0, 'Continuous historical series without forecast must have 0 gaps');
+    assert.strictEqual(contLayout.histPoints.length, 32, 'Must plot 1 dot row per observed year');
+
+    // 3. Sparse station records (1 point) -> valid geometry, zero NaN
+    const sparseHtml = ReactDOMServer.renderToStaticMarkup(
+      React.createElement(ForecastTimeSeriesChart, { historyPoints: [{ year: 2024, depth_mbgl: 8.2 }], targetYear: 2027, predictedValue: 8.65, lang: 'en' })
+    );
+    assert(!sparseHtml.includes('NaN'), 'Sparse single-year observation chart must never produce NaN');
+    assert(sparseHtml.includes('>2024<') && sparseHtml.includes('8.65 m'), 'Sparse chart must render observed year and 2027 prediction');
+    assert(sparseHtml.includes('No observations recorded: 2025–2026'), 'Missing latest observation (2025) must show 2025-2026 gap before 2027');
+
+    // 4. Missing latest observation (ends 2023) and NO valid 2027 prediction
+    const noFcHtml = ReactDOMServer.renderToStaticMarkup(
+      React.createElement(ForecastTimeSeriesChart, {
+        historyPoints: [{ year: 2021, depth_mbgl: 4.1 }, { year: 2022, depth_mbgl: 4.5 }, { year: 2023, depth_mbgl: 4.9 }],
+        targetYear: 2027,
+        predictedValue: null,
+        lang: 'en',
+      })
+    );
+    assert(!noFcHtml.includes('2027 Model Projection'), 'Must not render 2027 Model Projection when predictedValue is null');
+    assert(!noFcHtml.includes('<polygon'), 'Must not render amber diamond when predictedValue is null');
+    assert(noFcHtml.includes('>2021<') && noFcHtml.includes('>2023<'), 'Must render available historical years when projection is missing');
   });
 });

@@ -44,10 +44,17 @@ dump.rdb
 
 # ── Environment & Secrets ────────────────────────────────────────────────────
 .env
+.env.*
+*/.env
+*/.env.*
+**/.env
+**/.env.*
 .env.local
 .env.*.local
+.env.development
 .env.production
 !.env.example
+!*/.env.example
 
 # ── Scraper Temp & Raw Data ──────────────────────────────────────────────────
 data/raw/

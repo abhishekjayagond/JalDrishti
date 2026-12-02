@@ -2326,10 +2326,10 @@
   background: var(--bg-card);
   border: 1px solid var(--color-border);
   border-radius: var(--radius-md);
-  padding: 22px 24px;
+  padding: 20px 24px;
   display: flex;
   flex-direction: column;
-  gap: 16px;
+  gap: 14px;
   box-shadow: none;
 }
 
@@ -2339,7 +2339,23 @@
   border: 1px solid var(--color-border);
   border-radius: var(--radius-md);
   position: relative;
-  overflow: hidden;
+  overflow-x: auto;
+  overflow-y: hidden;
+  -webkit-overflow-scrolling: touch;
+  padding: 6px 4px;
+}
+
+.forecast-chart-svg {
+  width: 100%;
+  height: auto;
+  display: block;
+  min-width: 540px;
+}
+
+@media (max-width: 640px) {
+  .forecast-chart-card {
+    padding: 16px 14px;
+  }
 }
 
 /* ── AI Forecast Panel ───────────────────────────────────────────────────────── */

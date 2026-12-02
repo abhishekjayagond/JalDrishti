@@ -26,6 +26,11 @@ from app.services.assessment_unit import (
     evaluate_block_administrative_unit,
     list_administrative_assessment_units,
 )
+from app.services.belagavi_rainfall import get_belagavi_taluk_rainfall
+from app.services.belagavi_crop_advisory import (
+    evaluate_belagavi_crop_advisory,
+    get_belagavi_metadata,
+)
 
 log    = logging.getLogger("jaldrishti.api")
 router = APIRouter()
@@ -473,3 +478,41 @@ def export_readings_csv(station_id: str, limit: int=Query(5000), db: Session=Dep
         w.writerow([station.station_id, station.station_name, station.state, station.district, r.timestamp.isoformat() if r.timestamp else "", r.water_level_m, r.data_quality_flag, r.is_anomaly, r.anomaly_reason or ""])
     out.seek(0)
     return StreamingResponse(iter([out.getvalue()]), media_type="text/csv", headers={"Content-Disposition": f"attachment; filename={station_id}_{station.state}_readings.csv"})
+
+
+# ── Belagavi-Only Rainfall & Crop Suitability Advisory ────────────────────────
+@router.get("/belagavi/metadata", tags=["Belagavi Crop & Rainfall Advisory"])
+def belagavi_metadata():
+    """Return Belagavi-only 15-taluk metadata, agro-climatic zones, seasons, soils, and irrigation options."""
+    return get_belagavi_metadata()
+
+
+@router.get("/belagavi/rainfall/{taluk}", tags=["Belagavi Crop & Rainfall Advisory"])
+def belagavi_taluk_rainfall(
+    taluk: str,
+    season: str = Query("kharif", description="Season: kharif, rabi, or summer"),
+    year: Optional[int] = Query(None, description="Observation year (defaults to latest observed year)"),
+    db: Session = Depends(get_db),
+):
+    """Return observed taluk rainfall analytics (daily, monthly, seasonal, rainy days, dry spell, documented normal)."""
+    return get_belagavi_taluk_rainfall(taluk_name=taluk, db=db, season=season, target_year=year)
+
+
+@router.get("/belagavi/crop-advisory", tags=["Belagavi Crop & Rainfall Advisory"])
+def belagavi_crop_advisory(
+    taluk: str = Query(..., description="Validated Belagavi taluk name"),
+    season: str = Query("kharif", description="Growing season: kharif, rabi, or summer"),
+    soil_type: str = Query("unknown", description="Soil type: black, red_loam, lateritic, or unknown"),
+    irrigation: str = Query("other_unknown", description="Irrigation: rainfed, borewell, canal, or other_unknown"),
+    year: Optional[int] = Query(None, description="Observation rainfall year (defaults to latest observed year)"),
+    db: Session = Depends(get_db),
+):
+    """Return rule-based Belagavi crop suitability advisory combining zone, rainfall, soil, irrigation, and groundwater context."""
+    return evaluate_belagavi_crop_advisory(
+        taluk_name=taluk,
+        season=season,
+        soil_type=soil_type,
+        irrigation=irrigation,
+        db=db,
+        target_year=year,
+    )

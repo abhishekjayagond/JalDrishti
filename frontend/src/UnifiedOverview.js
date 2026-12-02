@@ -11,6 +11,7 @@ import {
   IconCompass,
   IconRotateCcw,
   IconCheck,
+  IconSprout,
   StatusSymbol
 } from './icons';
 
@@ -805,6 +806,25 @@ export default function UnifiedOverview({
               style={{ width: '100%', justifyContent: 'center', fontFamily: 'var(--font-farmer)' }}
             >
               <IconMap size={14} style={{ marginRight: '6px' }} /> {t.openInteractiveMap}
+            </button>
+          </div>
+
+          {/* Belagavi Crop & Water Advisory Card */}
+          <div className="as-card">
+            <span className="eyebrow" style={{ fontFamily: 'var(--font-farmer)' }}>{t.belagaviCropEyebrow}</span>
+            <div style={{ fontSize: 'var(--type-card-title-size)', fontWeight: 600, color: 'var(--color-neutral)', marginTop: '2px', fontFamily: 'var(--font-farmer)' }}>
+              {t.belagaviCropTitle}
+            </div>
+            <p style={{ fontSize: 'var(--type-caption-size)', color: 'var(--text-muted)', margin: '6px 0 12px 0', lineHeight: 1.45, fontFamily: 'var(--font-farmer)' }}>
+              {t.belagaviCropDesc}
+            </p>
+            <button
+              type="button"
+              className="btn btn-secondary btn-sm"
+              onClick={() => onNavigate('advisory')}
+              style={{ width: '100%', justifyContent: 'center', fontFamily: 'var(--font-farmer)' }}
+            >
+              <IconSprout size={14} style={{ marginRight: '6px' }} /> {t.openCropAdvisory}
             </button>
           </div>
         </div>

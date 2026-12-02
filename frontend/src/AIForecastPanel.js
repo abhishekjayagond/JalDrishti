@@ -172,20 +172,24 @@ export const FORECAST_TRANSLATIONS = {
     // Historical Chart & Projections
     chartHistoricalTrend: 'Historical Trend & Projections',
     chartTitle: 'Water Level History & 2027 Projection',
-    chartSubtitle: 'Monitoring observations for this station and model projection for 2027.',
+    chartSubtitle: 'Recorded annual groundwater depth observations by year alongside the 2027 model estimate.',
     chartEmptyTitle: 'Historical readings are not available for this station.',
     chartEmptyDesc: 'The 2027 predicted groundwater depth is displayed separately above. A historical trend chart cannot be established without multi-year monitoring records.',
     legendMeasured: 'Measured',
-    legendProjected: 'Projected ({year})',
+    legendGap: 'Observation gap',
+    legendProjected: '{year} Model Projection',
+    projectedLabel: '{year} Model Projection',
+    noObservationsGap: 'No observations recorded: {range}',
     axisYear: 'Year',
-    axisDepth: 'Groundwater depth (m bgl)',
-    chartDepthNote: 'Depth is measured downwards from ground level (0 m at top). Higher m bgl values mean water is farther below the surface. Discontinuous line segments indicate unrecorded monitoring years.',
-    tickMeasured: '(Measured)',
-    tickProjected: '(Projection)',
+    axisDepth: 'Groundwater depth below ground (m bgl)',
+    chartDepthNote: 'Each dot represents a recorded groundwater measurement for that year. Gaps indicate years without recorded observations. The 2027 diamond represents a model estimate, not a measured reading. Higher values mean groundwater is farther below the ground surface.',
     tooltipMeasured: 'Measured',
-    tooltipProjected: '2027 Forecast',
+    tooltipProjected: 'Model Estimate (not a measured reading)',
+    tooltipYearLabel: 'Year',
+    tooltipDepthLabel: 'Groundwater depth',
+    tooltipStatusLabel: 'Status',
     measuredTick: 'Measured',
-    projectedBadge: '2027 Projection',
+    projectedBadge: '{year} Model Projection',
 
     // Regional Observation Disclaimer
     disclaimerTitle: 'Regional Observation Reference',
@@ -330,20 +334,24 @@ export const FORECAST_TRANSLATIONS = {
     // Historical Chart & Projections
     chartHistoricalTrend: 'ಐತಿಹಾಸಿಕ ಪ್ರವೃತ್ತಿ ಮತ್ತು ಅಂದಾಜುಗಳು',
     chartTitle: 'ಅಂತರ್ಜಲ ಮಟ್ಟದ ಇತಿಹಾಸ ಮತ್ತು 2027 ಮುನ್ಸೂಚನೆ',
-    chartSubtitle: 'ಈ ಕೇಂದ್ರದ ವೀಕ್ಷಣಾ ದಾಖಲೆಗಳು ಮತ್ತು 2027 ರ AI ಮುನ್ಸೂಚನೆ.',
+    chartSubtitle: 'ಪ್ರತಿ ವರ್ಷದ ದಾಖಲಾದ ಅಂತರ್ಜಲ ಆಳ ಮತ್ತು 2027ರ ಮಾದರಿ ಅಂದಾಜು.',
     chartEmptyTitle: 'ಈ ಕೇಂದ್ರಕ್ಕೆ ಐತಿಹಾಸಿಕ ವೀಕ್ಷಣೆಗಳು ಲಭ್ಯವಿಲ್ಲ.',
     chartEmptyDesc: '2027 ರ ಅಂದಾಜು ಅಂತರ್ಜಲದ ಆಳವನ್ನು ಮೇಲಿನ ಕಾರ್ಡ್‌ನಲ್ಲಿ ಪ್ರತ್ಯೇಕವಾಗಿ ಪ್ರದರ್ಶಿಸಲಾಗಿದೆ. ಐತಿಹಾಸಿಕ ದಾಖಲೆಗಳ ಕೊರತೆಯಿಂದಾಗಿ ಟ್ರೆಂಡ್ ಗ್ರಾಫ್ ಲಭ್ಯವಿಲ್ಲ.',
-    legendMeasured: 'ದಾಖಲಾದ ಮಾಹಿತಿ',
-    legendProjected: 'ಮುನ್ಸೂಚನೆ ({year})',
+    legendMeasured: 'ದಾಖಲಾದ ಅಳತೆ',
+    legendGap: 'ದಾಖಲೆ ರಹಿತ ಅವಧಿ',
+    legendProjected: '{year} ಮಾದರಿ ಅಂದಾಜು',
+    projectedLabel: '{year} ಮಾದರಿ ಅಂದಾಜು',
+    noObservationsGap: 'ದಾಖಲಾದ ವೀಕ್ಷಣೆಗಳಿಲ್ಲ: {range}',
     axisYear: 'ವರ್ಷ',
-    axisDepth: 'ಅಂತರ್ಜಲದ ಆಳ (ಮೀ. ಬಿ.ಜಿ.ಎಲ್)',
-    chartDepthNote: 'ಆಳವನ್ನು ನೆಲದ ಮಟ್ಟದಿಂದ ಕೆಳಕ್ಕೆ ಅಳೆಯಲಾಗುತ್ತದೆ (ಮೇಲ್ಭಾಗದಲ್ಲಿ 0 ಮೀ). ಮೀ. ಬಿ.ಜಿ.ಎಲ್ ಸಂಖ್ಯೆ ಹೆಚ್ಚಾದಂತೆ ಅಂತರ್ಜಲವು ನೆಲದಿಂದ ಇನ್ನಷ್ಟು ಆಳದಲ್ಲಿದೆ ಎಂದರ್ಥ. ರೇಖೆಯ ಬಿಡುವುಗಳು ದಾಖಲಾಗದ ವರ್ಷಗಳನ್ನು ಸೂಚಿಸುತ್ತವೆ.',
-    tickMeasured: '(ದಾಖಲೆ)',
-    tickProjected: '(ಮುನ್ಸೂಚನೆ)',
+    axisDepth: 'ನೆಲದ ಮೇಲ್ಮೈಯಿಂದ ಅಂತರ್ಜಲ ಆಳ (ಮೀ. ಬಿ.ಜಿ.ಎಲ್)',
+    chartDepthNote: 'ಪ್ರತಿ ಚುಕ್ಕೆಯು ಆ ವರ್ಷದ ದಾಖಲಾದ ಅಂತರ್ಜಲ ಅಳತೆಯನ್ನು ಪ್ರತಿನಿಧಿಸುತ್ತದೆ. ನಡುವಿನ ಬಿಡುವುಗಳು ದಾಖಲಾದ ವೀಕ್ಷಣೆಗಳಿಲ್ಲದ ವರ್ಷಗಳನ್ನು ಸೂಚಿಸುತ್ತವೆ. 2027ರ ವಜ್ರಾಕೃತಿ ಚಿಹ್ನೆಯು ಮಾದರಿ ಅಂದಾಜು ಮಾತ್ರ, ಅಳತೆ ಮಾಡಿದ ದಾಖಲೆಯಲ್ಲ. ಹೆಚ್ಚಿನ ಮೌಲ್ಯಗಳು ಅಂತರ್ಜಲವು ನೆಲದ ಮೇಲ್ಮೈಯಿಂದ ಇನ್ನಷ್ಟು ಆಳದಲ್ಲಿದೆ ಎಂದು ಸೂಚಿಸುತ್ತವೆ.',
     tooltipMeasured: 'ದಾಖಲಾದ ಅಳತೆ',
-    tooltipProjected: '2027 ಮುನ್ಸೂಚನೆ',
-    measuredTick: 'ದಾಖಲಾದ ಮಾಹಿತಿ',
-    projectedBadge: '2027 ಮುನ್ಸೂಚನೆ',
+    tooltipProjected: 'ಮಾದರಿ ಅಂದಾಜು (ಅಳತೆಯಲ್ಲ)',
+    tooltipYearLabel: 'ವರ್ಷ',
+    tooltipDepthLabel: 'ಅಂತರ್ಜಲ ಆಳ',
+    tooltipStatusLabel: 'ಸ್ಥಿತಿ',
+    measuredTick: 'ದಾಖಲಾದ ಅಳತೆ',
+    projectedBadge: '{year} ಮಾದರಿ ಅಂದಾಜು',
 
     // Regional Observation Disclaimer
     disclaimerTitle: 'ಪ್ರಾದೇಶಿಕ ವೀಕ್ಷಣಾ ಉಲ್ಲೇಖ',
@@ -673,9 +681,182 @@ export function getOperationalDepthBand(depth) {
 /**
  * Large, Responsive SVG Groundwater History & Forecast Time-Series Chart.
  * Fully translated in English and Kannada.
- * Inverted depth axis (0m at top, increasing depth downward).
- * Missing years are NOT connected continuously; line breaks cleanly across unobserved gaps.
- * Tick labels are staggered to completely prevent collision between 2025 and 2027.
+ * Reference-style Horizontal Dot Plot for Groundwater History & 2027 Model Projection.
+ * Layout matches a clean Cleveland / dot-plot hierarchy adapted to JalDrishti's dark editorial theme:
+ *  - Vertical axis: individual observed calendar years (ordered chronologically top-to-bottom),
+ *    dynamically omitting missing years and inserting compact "No observations recorded: YYYY–YYYY"
+ *    separators across gaps.
+ *  - Horizontal axis: groundwater depth below ground (m bgl), starting at 0 m on the left and
+ *    increasing rightward with subtle vertical gridlines and consistent scale across measured & projected data.
+ *  - Never connects year rows with lines and never fabricates missing years or a 2026 observation.
+ */
+export function buildHorizontalDotPlotLayout(
+  historyPoints = [],
+  {
+    targetYear = 2027,
+    predictedValue = null,
+    chartWidth = 820,
+    padding = { top: 18, right: 32, bottom: 56, left: 74 },
+  } = {}
+) {
+  const deduped = new Map();
+  if (Array.isArray(historyPoints)) {
+    historyPoints.forEach((p) => {
+      const yr = p?.year || (p?.date ? parseInt(String(p.date).slice(0, 4), 10) : null);
+      const rawVal = p?.depth_mbgl ?? p?.avg_level_m ?? p?.water_level_m ?? p?.depth ?? p?.water_level_mbgl;
+      if (yr != null && Number.isFinite(yr) && yr <= 2025 && rawVal != null && Number.isFinite(Number(rawVal))) {
+        deduped.set(yr, {
+          year: yr,
+          depth: Number(Number(rawVal).toFixed(2)),
+          isForecast: false,
+          date: p.date || `${yr}-05`,
+        });
+      }
+    });
+  }
+
+  const histPoints = Array.from(deduped.values()).sort((a, b) => a.year - b.year);
+  const fcPoint = (predictedValue != null && Number.isFinite(Number(predictedValue)))
+    ? {
+        year: targetYear,
+        depth: Number(Number(predictedValue).toFixed(2)),
+        isForecast: true,
+      }
+    : null;
+
+  if (histPoints.length === 0) {
+    return {
+      empty: true,
+      histPoints: [],
+      fcPoint,
+      rows: [],
+      gaps: [],
+      xTicks: [],
+      maxDepth: 20,
+      chartWidth,
+      chartHeight: 200,
+      padding,
+      plotX0: padding.left,
+      plotX1: chartWidth - padding.right,
+      plotW: chartWidth - padding.left - padding.right,
+      plotTop: padding.top,
+      plotBottom: padding.top,
+    };
+  }
+
+  const plotX0 = padding.left;
+  const plotX1 = chartWidth - padding.right;
+  const plotW = Math.max(120, plotX1 - plotX0);
+
+  // Horizontal axis: 0 m on left, increasing depth rightward using clean intervals.
+  const allDepths = histPoints.map((p) => p.depth);
+  if (fcPoint) allDepths.push(fcPoint.depth);
+  const maxObsDepth = Math.max(...allDepths, 5);
+  const step = maxObsDepth > 120 ? 25 : (maxObsDepth > 50 ? 10 : 5);
+  const maxDepth = Math.max(15, Math.ceil((maxObsDepth + step * 0.35) / step) * step);
+  const scaleX = (depth) => plotX0 + (Math.max(0, depth) / maxDepth) * plotW;
+
+  const xTicks = [];
+  for (let d = 0; d <= maxDepth; d += step) {
+    xTicks.push({ value: d, x: scaleX(d) });
+  }
+
+  const obsRowH = 23;
+  const gapRowH = 26;
+  const fcRowH = 30;
+
+  const rows = [];
+  const gaps = [];
+  let cursorY = padding.top;
+
+  histPoints.forEach((pt, idx) => {
+    if (idx > 0) {
+      const prev = histPoints[idx - 1];
+      if (pt.year - prev.year - 1 >= 1) {
+        const gapObj = {
+          type: 'gap',
+          startYear: prev.year + 1,
+          endYear: pt.year - 1,
+          isPreForecast: false,
+          y: cursorY,
+          height: gapRowH,
+          cy: cursorY + gapRowH / 2,
+        };
+        rows.push(gapObj);
+        gaps.push(gapObj);
+        cursorY += gapRowH;
+      }
+    }
+    rows.push({
+      type: 'obs',
+      year: pt.year,
+      depth: pt.depth,
+      date: pt.date,
+      isLatest: idx === histPoints.length - 1,
+      isForecast: false,
+      y: cursorY,
+      height: obsRowH,
+      cy: cursorY + obsRowH / 2,
+      cx: scaleX(pt.depth),
+    });
+    cursorY += obsRowH;
+  });
+
+  const lastObs = histPoints[histPoints.length - 1];
+  let plottedFcRow = null;
+  if (fcPoint) {
+    if (targetYear - lastObs.year - 1 >= 1) {
+      const preGap = {
+        type: 'gap',
+        startYear: lastObs.year + 1,
+        endYear: targetYear - 1,
+        isPreForecast: true,
+        y: cursorY,
+        height: gapRowH,
+        cy: cursorY + gapRowH / 2,
+      };
+      rows.push(preGap);
+      gaps.push(preGap);
+      cursorY += gapRowH;
+    }
+    plottedFcRow = {
+      type: 'forecast',
+      year: targetYear,
+      depth: fcPoint.depth,
+      isForecast: true,
+      y: cursorY,
+      height: fcRowH,
+      cy: cursorY + fcRowH / 2,
+      cx: scaleX(fcPoint.depth),
+    };
+    rows.push(plottedFcRow);
+    cursorY += fcRowH;
+  }
+
+  const plotBottom = cursorY + 6;
+  const chartHeight = plotBottom + padding.bottom;
+
+  return {
+    empty: false,
+    histPoints: rows.filter((r) => r.type === 'obs'),
+    fcPoint: plottedFcRow,
+    rows,
+    gaps,
+    xTicks,
+    maxDepth,
+    chartWidth,
+    chartHeight,
+    padding,
+    plotX0,
+    plotX1,
+    plotW,
+    plotTop: padding.top,
+    plotBottom,
+  };
+}
+
+/**
+ * Horizontal Dot-Plot Water Level History & 2027 Model Projection Chart.
  */
 export function ForecastTimeSeriesChart({
   historyPoints = [],
@@ -686,432 +867,380 @@ export function ForecastTimeSeriesChart({
   const [hoveredPoint, setHoveredPoint] = useState(null);
   const t = FORECAST_TRANSLATIONS[lang] || FORECAST_TRANSLATIONS.en;
 
-  const chartWidth = 1080;
-  const chartHeight = 360;
-  const padding = { top: 40, right: 100, bottom: 65, left: lang === 'kn' ? 84 : 68 };
+  const padding = useMemo(
+    () => ({ top: 18, right: 32, bottom: 56, left: 74 }),
+    []
+  );
 
-  const plotW = chartWidth - padding.left - padding.right;
-  const plotH = chartHeight - padding.top - padding.bottom;
+  const layout = useMemo(
+    () =>
+      buildHorizontalDotPlotLayout(historyPoints, {
+        targetYear,
+        predictedValue,
+        chartWidth: 820,
+        padding,
+      }),
+    [historyPoints, targetYear, predictedValue, padding]
+  );
 
-  // Process historical observation points (<= 2025)
-  const histPoints = useMemo(() => {
-    if (!Array.isArray(historyPoints) || historyPoints.length === 0) return [];
-    const pts = [];
-    historyPoints.forEach(p => {
-      const yr = p.year || (p.date ? parseInt(String(p.date).slice(0, 4), 10) : null);
-      const rawVal = p.depth_mbgl ?? p.avg_level_m ?? p.water_level_m ?? p.depth ?? p.water_level_mbgl;
-      if (yr != null && yr <= 2025 && rawVal != null && Number.isFinite(Number(rawVal))) {
-        pts.push({
-          year: yr,
-          depth: Number(Number(rawVal).toFixed(2)),
-          isForecast: false,
-          date: p.date || `${yr}-05`,
-        });
-      }
-    });
-    pts.sort((a, b) => a.year - b.year);
-    return pts;
-  }, [historyPoints]);
-
-  // Target forecast point
-  const fcPoint = useMemo(() => {
-    if (predictedValue == null || !Number.isFinite(Number(predictedValue))) return null;
-    return {
-      year: targetYear,
-      depth: Number(Number(predictedValue).toFixed(2)),
-      isForecast: true,
-    };
-  }, [predictedValue, targetYear]);
-
-  // If NO historical points are available, show clean empty state card
-  if (histPoints.length === 0) {
+  if (layout.empty) {
     return (
       <div className="as-card" style={{ padding: '28px 24px', textAlign: 'center', background: 'var(--bg-card-alt)', border: '1px solid var(--color-border)', borderRadius: 'var(--radius-md)' }}>
         <IconChart size={24} style={{ color: 'var(--text-subtle)', marginBottom: '8px' }} />
-        <h3 style={{ fontSize: '15px', fontWeight: 600, color: 'var(--color-neutral)', margin: '0 0 6px 0' }}>
+        <h3 style={{ fontSize: 'var(--type-card-title-size)', fontWeight: 600, color: 'var(--color-neutral)', margin: '0 0 6px 0' }}>
           {t.chartEmptyTitle}
         </h3>
-        <p style={{ fontSize: '13px', color: 'var(--text-muted)', margin: 0, maxWidth: '520px', marginInline: 'auto', lineHeight: 1.5 }}>
+        <p style={{ fontSize: 'var(--type-sub-size)', color: 'var(--text-muted)', margin: 0, maxWidth: '520px', marginInline: 'auto', lineHeight: 1.5 }}>
           {t.chartEmptyDesc}
         </p>
       </div>
     );
   }
 
-  // Domain scaling
-  const allYears = useMemo(() => {
-    const yrs = histPoints.map(p => p.year);
-    if (fcPoint) yrs.push(fcPoint.year);
-    return yrs;
-  }, [histPoints, fcPoint]);
+  const {
+    rows,
+    gaps,
+    fcPoint,
+    xTicks,
+    chartWidth,
+    chartHeight,
+    plotX0,
+    plotX1,
+    plotW,
+    plotTop,
+    plotBottom,
+  } = layout;
 
-  const minYear = allYears.length ? Math.min(1994, ...allYears) : 1994;
-  const maxYear = allYears.length ? Math.max(2027, ...allYears) : 2027;
+  const hasAnyGap = gaps.length > 0;
+  const formatGapRange = (startYr, endYr) => (startYr === endYr ? `${startYr}` : `${startYr}–${endYr}`);
+  const projectedHeading = (t.projectedLabel || '{year} Model Projection').replace('{year}', String(targetYear));
 
-  const allDepths = useMemo(() => {
-    const d = histPoints.map(p => p.depth);
-    if (fcPoint) d.push(fcPoint.depth);
-    return d;
-  }, [histPoints, fcPoint]);
+  // Position 2027 inline amber value callout safely without clipping right edge
+  const fcInlineLabel = fcPoint
+    ? (() => {
+        const text = `${fcPoint.depth.toFixed(2)} ${t.meterShort}`;
+        const badgeW = 66;
+        const badgeH = 20;
+        const fitsRight = fcPoint.cx + 14 + badgeW <= plotX1;
+        const x = fitsRight ? fcPoint.cx + 12 : Math.max(plotX0 + 4, fcPoint.cx - badgeW - 12);
+        const y = fcPoint.cy - badgeH / 2;
+        return { x, y, w: badgeW, h: badgeH, text };
+      })()
+    : null;
 
-  const maxDepth = Math.max(25, Math.ceil((Math.max(...allDepths, 15) + 3) / 5) * 5);
-
-  const scaleX = (year) => {
-    if (maxYear === minYear) return padding.left + plotW / 2;
-    return padding.left + ((year - minYear) / (maxYear - minYear)) * plotW;
-  };
-
-  const scaleY = (depth) => {
-    return padding.top + (Math.max(0, depth) / maxDepth) * plotH;
-  };
-
-  // Historical path: breaks cleanly across gaps in missing monitoring years
-  const histPathD = (() => {
-    if (histPoints.length < 2) return '';
-    let pathStr = '';
-    for (let i = 0; i < histPoints.length; i++) {
-      const p = histPoints[i];
-      const x = scaleX(p.year);
-      const y = scaleY(p.depth);
-      if (i === 0 || p.year !== histPoints[i - 1].year + 1) {
-        pathStr += ` M ${x} ${y}`;
-      } else {
-        pathStr += ` L ${x} ${y}`;
-      }
-    }
-    return pathStr.trim();
-  })();
-
-  const lastObs = histPoints.length > 0 ? histPoints[histPoints.length - 1] : null;
-
-  // Depth ticks (every 5m: 0, 5, 10, 15, 20, 25...)
-  const depthTicks = [];
-  for (let d = 0; d <= maxDepth; d += 5) {
-    depthTicks.push(d);
-  }
-
-  // Regular five-year interval ticks (1995, 2000, 2005, 2010, 2015, 2020)
-  // Omits 2025 if lastObs is 2025 to allow dedicated clear rendering
-  const regularYearTicks = [];
-  const end = (lastObs && lastObs.year >= 2024) ? 2020 : 2025;
-  for (let y = 1995; y <= end; y += 5) {
-    if (y >= minYear) {
-      regularYearTicks.push(y);
-    }
-  }
-
-  // Forecast annotation badge
-  const fcBadge = (() => {
-    if (!fcPoint) return null;
-    const x = scaleX(fcPoint.year);
-    const y = scaleY(fcPoint.depth);
-    const badgeW = lang === 'kn' ? 88 : 78;
-    const badgeH = 26;
-    const badgeX = Math.min(chartWidth - padding.right - badgeW, x + 12);
-    const badgeY = Math.max(padding.top + 2, Math.min(chartHeight - padding.bottom - badgeH - 2, y - badgeH / 2));
-    return { x: badgeX, y: badgeY, w: badgeW, h: badgeH, val: fcPoint.depth };
-  })();
-
-  // Collision detection between last measured observation and forecast tick
-  const isTickClose = lastObs && fcPoint && (scaleX(fcPoint.year) - scaleX(lastObs.year) < 70);
+  // Non-clipping interactive tooltip showing Year, Depth, and Status
+  const tooltipGeom = hoveredPoint
+    ? (() => {
+        const yearLine = `${t.tooltipYearLabel || 'Year'}: ${hoveredPoint.year}`;
+        const depthLine = `${t.tooltipDepthLabel || 'Groundwater depth'}: ${hoveredPoint.depth.toFixed(2)} ${t.depthUnit}`;
+        const statusVal = hoveredPoint.isForecast ? t.tooltipProjected : t.tooltipMeasured;
+        const statusLine = `${t.tooltipStatusLabel || 'Status'}: ${statusVal}`;
+        const maxChars = Math.max(yearLine.length, depthLine.length, statusLine.length);
+        const boxW = Math.max(200, Math.min(320, maxChars * 6.8 + 24));
+        const boxH = 58;
+        const rawX = hoveredPoint.cx - boxW / 2;
+        const x = Math.max(plotX0 + 4, Math.min(chartWidth - boxW - 8, rawX));
+        const aboveY = hoveredPoint.cy - boxH - 12;
+        const y = aboveY >= 6 ? aboveY : Math.min(chartHeight - boxH - 6, hoveredPoint.cy + 14);
+        return { x, y, w: boxW, h: boxH, yearLine, depthLine, statusLine };
+      })()
+    : null;
 
   return (
-    <div style={{ position: 'relative', width: '100%', display: 'flex', flexDirection: 'column', gap: '16px', fontFamily: 'var(--font-farmer)' }}>
-      {/* Chart Header & High-Readability Legend */}
-      <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', flexWrap: 'wrap', gap: '14px' }}>
-        <div>
-          <span style={{ fontSize: 'var(--type-eyebrow-size)', fontWeight: 'var(--type-eyebrow-weight)', color: 'var(--color-muted)', textTransform: 'uppercase', letterSpacing: 'var(--type-eyebrow-spacing)', fontFamily: 'var(--font-sans)' }}>
-            {t.chartHistoricalTrend}
-          </span>
-          <h2 style={{ fontSize: 'var(--type-section-title-size)', fontWeight: 'var(--type-section-title-weight)', color: 'var(--color-neutral)', margin: '4px 0 0 0', letterSpacing: '0', fontFamily: 'var(--font-serif)' }}>
-            {lang === 'kn' ? `ಅಂತರ್ಜಲ ಮಟ್ಟದ ಇತಿಹಾಸ ಮತ್ತು ${targetYear} ಮುನ್ಸೂಚನೆ` : `Water Level History & ${targetYear} Projection`}
-          </h2>
-          <p style={{ fontSize: 'var(--type-sub-size)', color: 'var(--text-muted)', margin: '4px 0 0 0', lineHeight: 1.5, fontFamily: 'var(--font-sans)' }}>
-            {t.chartSubtitle}
-          </p>
-        </div>
-        <div style={{ display: 'flex', alignItems: 'center', gap: '18px', fontSize: 'var(--type-sub-size)', color: 'var(--text-secondary)', fontFamily: 'var(--font-sans)' }}>
-          <span style={{ display: 'flex', alignItems: 'center', gap: '8px' }}>
-            <span style={{ width: '10px', height: '10px', borderRadius: '50%', background: '#ffffff', border: '1px solid var(--color-border)', display: 'inline-block' }} />
-            <span>{t.legendMeasured}</span>
-          </span>
-          {fcPoint && (
-            <span style={{ display: 'flex', alignItems: 'center', gap: '8px' }}>
-              <span style={{ width: '10px', height: '10px', borderRadius: '50%', background: '#f59e0b', display: 'inline-block' }} />
-              <span>{lang === 'kn' ? `ಮುನ್ಸೂಚಿತ (${targetYear})` : `Projected (${targetYear})`}</span>
-            </span>
-          )}
-        </div>
+    <div style={{ position: 'relative', width: '100%', display: 'flex', flexDirection: 'column', gap: '12px', fontFamily: 'var(--font-farmer)' }}>
+      {/* Editorial Title & Subtitle */}
+      <div style={{ borderBottom: '1px solid var(--color-border)', paddingBottom: '12px' }}>
+        <span style={{ fontSize: 'var(--type-eyebrow-size)', fontWeight: 'var(--type-eyebrow-weight)', color: 'var(--color-muted)', textTransform: 'uppercase', letterSpacing: 'var(--type-eyebrow-spacing)', fontFamily: 'var(--font-sans)' }}>
+          {t.chartHistoricalTrend}
+        </span>
+        <h2 style={{ fontSize: 'var(--type-section-title-size)', fontWeight: 'var(--type-section-title-weight)', color: 'var(--color-neutral)', margin: '4px 0 0 0', letterSpacing: '0', fontFamily: 'var(--font-serif)' }}>
+          {lang === 'kn' ? `ಅಂತರ್ಜಲ ಮಟ್ಟದ ಇತಿಹಾಸ ಮತ್ತು ${targetYear} ಮುನ್ಸೂಚನೆ` : `Water Level History & ${targetYear} Projection`}
+        </h2>
+        <p style={{ fontSize: 'var(--type-sub-size)', color: 'var(--text-muted)', margin: '4px 0 0 0', lineHeight: 1.5, fontFamily: 'var(--font-sans)' }}>
+          {t.chartSubtitle}
+        </p>
       </div>
 
-      {/* SVG Canvas - Full Available Width */}
-      <div className="forecast-chart-canvas-wrap">
-        <svg viewBox={`0 0 ${chartWidth} ${chartHeight}`} preserveAspectRatio="xMidYMid meet" style={{ width: '100%', height: 'auto', display: 'block', minHeight: '300px', maxHeight: '400px' }} aria-label={t.chartTitle}>
-          {/* Vertical Depth Axis Gridlines */}
-          {depthTicks.map(d => {
-            const y = scaleY(d);
-            return (
-              <g key={`y-${d}`}>
-                <line
-                  x1={padding.left}
-                  y1={y}
-                  x2={chartWidth - padding.right}
-                  y2={y}
-                  stroke="#27272a"
-                  strokeWidth={d === 0 ? 1.5 : 0.8}
-                  strokeDasharray={d === 0 ? 'none' : '2,2'}
-                />
-                <text
-                  x={padding.left - 12}
-                  y={y + 4}
-                  fill="#d4d4d8"
-                  fontSize="13"
-                  textAnchor="end"
-                  fontFamily="monospace"
-                  fontWeight="500"
-                >
-                  {d}{lang === 'kn' ? ' ಮೀ' : 'm'}
-                </text>
-              </g>
-            );
-          })}
+      {/* Inline Reference-Style Legend */}
+      <div style={{ display: 'flex', alignItems: 'center', flexWrap: 'wrap', gap: '18px', fontSize: 'var(--type-sub-size)', color: 'var(--text-secondary)', fontFamily: 'var(--font-sans)' }}>
+        <span style={{ display: 'inline-flex', alignItems: 'center', gap: '7px' }}>
+          <span style={{ width: '9px', height: '9px', borderRadius: '50%', background: '#ffffff', border: '1px solid #3f3f46', display: 'inline-block' }} />
+          <span>{t.legendMeasured}</span>
+        </span>
+        {hasAnyGap && (
+          <span style={{ display: 'inline-flex', alignItems: 'center', gap: '7px', color: 'var(--text-muted)' }}>
+            <span style={{ width: '14px', height: '10px', borderRadius: '2px', border: '1px dashed #52525b', display: 'inline-block' }} />
+            <span>{t.legendGap}</span>
+          </span>
+        )}
+        {fcPoint && (
+          <span style={{ display: 'inline-flex', alignItems: 'center', gap: '7px' }}>
+            <span style={{ width: '9px', height: '9px', background: '#f59e0b', transform: 'rotate(45deg)', display: 'inline-block' }} />
+            <span style={{ color: '#fbbf24' }}>{projectedHeading}</span>
+          </span>
+        )}
+      </div>
 
-          {/* Depth Axis Title */}
+      {/* Horizontal Dot-Plot SVG Surface */}
+      <div className="forecast-chart-canvas-wrap">
+        <svg
+          className="forecast-chart-svg"
+          viewBox={`0 0 ${chartWidth} ${chartHeight}`}
+          preserveAspectRatio="xMidYMid meet"
+          aria-label={t.chartTitle}
+        >
+          {/* Subtle Vertical Depth Gridlines & Bottom Depth Axis Ticks (0 m on Left -> Increasing Right) */}
+          {xTicks.map((tk) => (
+            <g key={`xt-${tk.value}`}>
+              <line
+                x1={tk.x}
+                y1={plotTop}
+                x2={tk.x}
+                y2={plotBottom}
+                stroke={tk.value === 0 ? '#3f424a' : '#2c2e34'}
+                strokeWidth={tk.value === 0 ? 1.1 : 0.85}
+              />
+              <text
+                x={tk.x}
+                y={plotBottom + 18}
+                fill="#a1a1aa"
+                fontSize="11.5"
+                textAnchor="middle"
+                fontFamily="var(--font-mono)"
+              >
+                {tk.value}{lang === 'kn' ? ' ಮೀ' : ' m'}
+              </text>
+            </g>
+          ))}
+
+          {/* Centered Horizontal Axis Title */}
           <text
-            x={18}
-            y={chartHeight / 2}
+            x={(plotX0 + plotX1) / 2}
+            y={plotBottom + 42}
             fill="#d4d4d8"
-            fontSize="13"
-            fontFamily="var(--font-farmer)"
-            fontWeight="600"
+            fontSize="12"
+            fontWeight="500"
             textAnchor="middle"
-            transform={`rotate(-90 18 ${chartHeight / 2})`}
+            fontFamily="var(--font-sans)"
           >
             {t.axisDepth}
           </text>
 
-          {/* Regular Year Gridlines & Labels */}
-          {regularYearTicks.map(yr => {
-            const x = scaleX(yr);
+          {/* Individual Year Rows, Dynamic Gap Separators, and 2027 Projection Row */}
+          {rows.map((row) => {
+            if (row.type === 'gap') {
+              const rangeStr = formatGapRange(row.startYear, row.endYear);
+              const gapLabel = (t.noObservationsGap || 'No observations recorded: {range}').replace('{range}', rangeStr);
+              return (
+                <g key={`gap-${row.startYear}-${row.endYear}`} aria-label={gapLabel}>
+                  <rect
+                    x={plotX0 + 1}
+                    y={row.cy - 10}
+                    width={plotW - 2}
+                    height={20}
+                    rx="4"
+                    fill="#a1a1aa"
+                    fillOpacity="0.04"
+                    stroke="#3f424a"
+                    strokeWidth="0.9"
+                    strokeDasharray="3,3"
+                  />
+                  <text
+                    x={(plotX0 + plotX1) / 2}
+                    y={row.cy + 3.5}
+                    fill="#9ca3af"
+                    fontSize="11"
+                    fontWeight="500"
+                    textAnchor="middle"
+                    fontFamily="var(--font-sans)"
+                  >
+                    {gapLabel}
+                  </text>
+                </g>
+              );
+            }
+
+            if (row.type === 'forecast') {
+              const trackW = Math.max(4, row.cx - plotX0);
+              return (
+                <g key={`fc-${row.year}`}>
+                  <rect
+                    x={plotX0 + 1}
+                    y={row.cy - 12}
+                    width={plotW - 2}
+                    height={24}
+                    rx="4"
+                    fill="#f59e0b"
+                    fillOpacity="0.06"
+                  />
+                  <text
+                    x={plotX0 - 12}
+                    y={row.cy + 4}
+                    fill="#f59e0b"
+                    fontSize="12"
+                    fontWeight="700"
+                    textAnchor="end"
+                    fontFamily="var(--font-mono)"
+                  >
+                    {row.year}
+                  </text>
+                  <rect
+                    x={plotX0}
+                    y={row.cy - 4}
+                    width={trackW}
+                    height={8}
+                    rx="4"
+                    fill="#f59e0b"
+                    fillOpacity="0.22"
+                  />
+                  <polygon
+                    points={`${row.cx},${row.cy - 7} ${row.cx + 7},${row.cy} ${row.cx},${row.cy + 7} ${row.cx - 7},${row.cy}`}
+                    fill="#f59e0b"
+                    stroke="#18191d"
+                    strokeWidth="1.8"
+                  />
+                  <circle
+                    cx={row.cx}
+                    cy={row.cy}
+                    r="11"
+                    fill="transparent"
+                    tabIndex={0}
+                    style={{ cursor: 'pointer' }}
+                    aria-label={`${row.year}: ${row.depth} ${t.depthUnit} (${t.tooltipProjected})`}
+                    onMouseEnter={() => setHoveredPoint(row)}
+                    onMouseLeave={() => setHoveredPoint(null)}
+                    onFocus={() => setHoveredPoint(row)}
+                    onBlur={() => setHoveredPoint(null)}
+                    onClick={() => setHoveredPoint((prev) => (prev?.isForecast ? null : row))}
+                  />
+                  {fcInlineLabel && (
+                    <g transform={`translate(${fcInlineLabel.x}, ${fcInlineLabel.y})`} style={{ pointerEvents: 'none' }}>
+                      <rect
+                        x="0"
+                        y="0"
+                        width={fcInlineLabel.w}
+                        height={fcInlineLabel.h}
+                        rx="4"
+                        fill="#18191d"
+                        stroke="#f59e0b"
+                        strokeWidth="1"
+                      />
+                      <text
+                        x={fcInlineLabel.w / 2}
+                        y="13.5"
+                        fill="#fbbf24"
+                        fontSize="11"
+                        fontWeight="700"
+                        textAnchor="middle"
+                        fontFamily="var(--font-mono)"
+                      >
+                        {fcInlineLabel.text}
+                      </text>
+                    </g>
+                  )}
+                </g>
+              );
+            }
+
+            // Measured observation row (dot only; no connecting lines across years)
+            const trackW = Math.max(4, row.cx - plotX0);
+            const isHovered = hoveredPoint && !hoveredPoint.isForecast && hoveredPoint.year === row.year;
             return (
-              <g key={`yr-${yr}`}>
-                <line
-                  x1={x}
-                  y1={padding.top}
-                  x2={x}
-                  y2={chartHeight - padding.bottom}
-                  stroke="#27272a"
-                  strokeWidth="0.8"
-                  strokeDasharray="2,2"
-                />
+              <g key={`obs-${row.year}`}>
                 <text
-                  x={x}
-                  y={chartHeight - padding.bottom + 22}
-                  fill="#d4d4d8"
-                  fontSize="13"
-                  textAnchor="middle"
-                  fontFamily="monospace"
+                  x={plotX0 - 12}
+                  y={row.cy + 4}
+                  fill={row.isLatest || isHovered ? '#ffffff' : '#c4c7d0'}
+                  fontSize="11.5"
+                  fontWeight={row.isLatest || isHovered ? '600' : '400'}
+                  textAnchor="end"
+                  fontFamily="var(--font-mono)"
                 >
-                  {yr}
+                  {row.year}
                 </text>
-              </g>
-            );
-          })}
-
-          {/* Dedicated Last Measured Observation Tick (e.g. 2025) */}
-          {lastObs && lastObs.year >= 2024 && (
-            <g>
-              <line
-                x1={scaleX(lastObs.year)}
-                y1={padding.top}
-                x2={scaleX(lastObs.year)}
-                y2={chartHeight - padding.bottom}
-                stroke="#52525b"
-                strokeWidth="1.2"
-              />
-              <text
-                x={scaleX(lastObs.year)}
-                y={chartHeight - padding.bottom + 22}
-                fill="#ffffff"
-                fontSize="13"
-                textAnchor="middle"
-                fontFamily="monospace"
-                fontWeight="700"
-              >
-                {lastObs.year}
-              </text>
-              <text
-                x={scaleX(lastObs.year)}
-                y={chartHeight - padding.bottom + 36}
-                fill="#d4d4d8"
-                fontSize="11"
-                textAnchor="middle"
-                fontFamily="var(--font-farmer)"
-              >
-                {t.tickMeasured}
-              </text>
-            </g>
-          )}
-
-          {/* Forecast Year Axis Tick (Staggered downwards if close to 2025 to completely avoid overlap) */}
-          {fcPoint && (
-            <g>
-              <line
-                x1={scaleX(fcPoint.year)}
-                y1={padding.top}
-                x2={scaleX(fcPoint.year)}
-                y2={chartHeight - padding.bottom}
-                stroke="#f59e0b"
-                strokeWidth="1.2"
-                strokeDasharray="3,3"
-              />
-              <text
-                x={scaleX(fcPoint.year)}
-                y={isTickClose ? chartHeight - padding.bottom + 22 : chartHeight - padding.bottom + 22}
-                fill="#f59e0b"
-                fontSize="13"
-                textAnchor="middle"
-                fontFamily="monospace"
-                fontWeight="700"
-              >
-                {fcPoint.year}
-              </text>
-              <text
-                x={scaleX(fcPoint.year)}
-                y={chartHeight - padding.bottom + 36}
-                fill="#f59e0b"
-                fontSize="11"
-                textAnchor="middle"
-                fontFamily="var(--font-farmer)"
-                fontWeight="600"
-              >
-                {t.tickProjected}
-              </text>
-            </g>
-          )}
-
-          {/* Historical Water Level Path (Breaks cleanly across missing years) */}
-          {histPathD && (
-            <path
-              d={histPathD}
-              fill="none"
-              stroke="#e4e4e7"
-              strokeWidth="2.4"
-              strokeLinejoin="round"
-              strokeLinecap="round"
-            />
-          )}
-
-          {/* Subtle Dashed Forecast Connector */}
-          {lastObs && fcPoint && (
-            <line
-              x1={scaleX(lastObs.year)}
-              y1={scaleY(lastObs.depth)}
-              x2={scaleX(fcPoint.year)}
-              y2={scaleY(fcPoint.depth)}
-              stroke="#f59e0b"
-              strokeWidth="2.0"
-              strokeDasharray="5,4"
-              opacity="0.9"
-            />
-          )}
-
-          {/* Historical Observation Markers (White Circles) */}
-          {histPoints.map((p) => {
-            const cx = scaleX(p.year);
-            const cy = scaleY(p.depth);
-            const isLatest = lastObs && p.year === lastObs.year;
-            return (
-              <g key={`pt-${p.year}`}>
+                <rect
+                  x={plotX0}
+                  y={row.cy - 4}
+                  width={trackW}
+                  height={8}
+                  rx="4"
+                  fill={isHovered ? '#3a3d46' : '#2b2d34'}
+                />
                 <circle
-                  cx={cx}
-                  cy={cy}
-                  r={isLatest ? 5.5 : 4.0}
+                  cx={row.cx}
+                  cy={row.cy}
+                  r={row.isLatest || isHovered ? 5.2 : 4.5}
                   fill="#ffffff"
-                  stroke="#18181b"
-                  strokeWidth="1.5"
+                  stroke="#18191d"
+                  strokeWidth="1.4"
+                />
+                <circle
+                  cx={row.cx}
+                  cy={row.cy}
+                  r="10"
+                  fill="transparent"
+                  tabIndex={0}
                   style={{ cursor: 'pointer' }}
-                  onMouseEnter={() => setHoveredPoint(p)}
+                  aria-label={`${row.year}: ${row.depth} ${t.depthUnit} (${t.tooltipMeasured})`}
+                  onMouseEnter={() => setHoveredPoint(row)}
                   onMouseLeave={() => setHoveredPoint(null)}
+                  onFocus={() => setHoveredPoint(row)}
+                  onBlur={() => setHoveredPoint(null)}
+                  onClick={() => setHoveredPoint((prev) => (!prev?.isForecast && prev?.year === row.year ? null : row))}
                 />
               </g>
             );
           })}
 
-          {/* Future Forecast Point Marker (Distinct Amber) */}
-          {fcPoint && (
-            <g>
-              <circle
-                cx={scaleX(fcPoint.year)}
-                cy={scaleY(fcPoint.depth)}
-                r="7.5"
-                fill="#f59e0b"
-                stroke="#222327"
-                strokeWidth="2"
-                style={{ cursor: 'pointer' }}
-                onMouseEnter={() => setHoveredPoint(fcPoint)}
-                onMouseLeave={() => setHoveredPoint(null)}
-              />
-            </g>
-          )}
-
-          {/* Forecast Value Badge */}
-          {fcBadge && (
-            <g transform={`translate(${fcBadge.x}, ${fcBadge.y})`}>
+          {/* Hover / Tap Interactive Tooltip */}
+          {tooltipGeom && (
+            <g transform={`translate(${tooltipGeom.x}, ${tooltipGeom.y})`} style={{ pointerEvents: 'none' }}>
               <rect
                 x="0"
                 y="0"
-                width={fcBadge.w}
-                height={fcBadge.h}
-                rx="6"
-                fill="#222327"
-                stroke="#f59e0b"
-                strokeWidth="1.2"
-              />
-              <text
-                x={fcBadge.w / 2}
-                y="18"
-                fill="#f59e0b"
-                fontSize="13"
-                fontWeight="700"
-                textAnchor="middle"
-                fontFamily="var(--font-farmer)"
-              >
-                {fcBadge.val} {t.meterShort}
-              </text>
-            </g>
-          )}
-
-          {/* Interactive Hover Tooltip */}
-          {hoveredPoint && (
-            <g transform={`translate(${scaleX(hoveredPoint.year)}, ${Math.max(20, scaleY(hoveredPoint.depth) - 36)})`}>
-              <rect
-                x="-80"
-                y="-18"
-                width="160"
-                height="30"
+                width={tooltipGeom.w}
+                height={tooltipGeom.h}
                 rx="4"
-                fill="#18181b"
-                stroke="#3f3f46"
+                fill="#141518"
+                stroke={hoveredPoint.isForecast ? '#f59e0b' : '#52525b'}
                 strokeWidth="1"
               />
               <text
-                x="0"
-                y="2"
-                fill="#ffffff"
-                fontSize="12"
-                fontWeight="600"
-                textAnchor="middle"
-                fontFamily="var(--font-farmer)"
+                x="11"
+                y="16"
+                fill={hoveredPoint.isForecast ? '#fbbf24' : '#ffffff'}
+                fontSize="11.5"
+                fontWeight="700"
+                fontFamily="var(--font-mono)"
               >
-                {hoveredPoint.year}: {hoveredPoint.depth} {t.depthUnit} ({hoveredPoint.isForecast ? t.tooltipProjected : t.tooltipMeasured})
+                {tooltipGeom.yearLine}
+              </text>
+              <text
+                x="11"
+                y="32"
+                fill="#e4e4e7"
+                fontSize="11"
+                fontWeight="500"
+                fontFamily="var(--font-mono)"
+              >
+                {tooltipGeom.depthLine}
+              </text>
+              <text
+                x="11"
+                y="47"
+                fill={hoveredPoint.isForecast ? '#fbbf24' : '#a1a1aa'}
+                fontSize="10.5"
+                fontWeight="500"
+                fontFamily="var(--font-sans)"
+              >
+                {tooltipGeom.statusLine}
               </text>
             </g>
           )}
         </svg>
       </div>
 
-      {/* Axis Interpretation Note for Farmers */}
+      {/* Clear Plain-Language Explanation Below Chart */}
       <div style={{ fontSize: 'var(--type-sub-size)', color: 'var(--text-secondary)', background: 'var(--bg-card-alt)', padding: '12px 16px', borderRadius: 'var(--radius-sm)', border: '1px solid var(--color-border)', lineHeight: 1.5, fontFamily: 'var(--font-farmer)' }}>
         {t.chartDepthNote}
       </div>

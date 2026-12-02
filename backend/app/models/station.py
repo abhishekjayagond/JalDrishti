@@ -68,3 +68,26 @@ class Rainfall(Base):
     district     = Column(String, primary_key=True)
     date         = Column(Date,   primary_key=True)
     rainfall_mm  = Column(Float)
+
+
+class BelagaviRainfallObservation(Base):
+    """Station-level daily rainfall observations for Belagavi district (NWDP / Karnataka SW SF)."""
+    __tablename__ = "belagavi_rainfall_observations"
+
+    station_code       = Column(String, primary_key=True)
+    observation_date   = Column(Date, primary_key=True)
+    station_name       = Column(String)
+    state              = Column(String, nullable=False, default="Karnataka")
+    district           = Column(String, nullable=False, default="Belagavi")
+    taluk              = Column(String, nullable=False, index=True)
+    raw_block_name     = Column(String)
+    gp_name            = Column(String)
+    latitude           = Column(Float)
+    longitude          = Column(Float)
+    rainfall_mm        = Column(Float)
+    units              = Column(String, nullable=False, default="mm")
+    source             = Column(String, nullable=False)
+    observation_type   = Column(String, nullable=False, default="observed")
+    quality_flag       = Column(String, nullable=False, default="OBSERVED")
+    retrieval_metadata = Column(Text)
+    imported_at        = Column(DateTime(timezone=True), default=datetime.utcnow)

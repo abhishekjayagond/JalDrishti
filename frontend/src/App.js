@@ -4,6 +4,7 @@ import UnifiedOverview from './UnifiedOverview';
 import AlertsView from './AlertsView';
 import MethodologyView from './MethodologyView';
 import AIForecastPanel from './AIForecastPanel';
+import BelagaviCropAdvisory from './BelagaviCropAdvisory';
 import NotFoundView from './NotFoundView';
 import ApplicationFooter from './ApplicationFooter';
 import { Task1Detail, Task2Detail, Task3Detail } from './TaskDetail';
@@ -27,6 +28,7 @@ import {
   IconAlert,
   IconInfo,
   IconChart,
+  IconSprout,
   IconMenu,
   IconCopy,
   IconPhone,
@@ -730,7 +732,7 @@ function AppContent({ initialTab = null }) {
 
   // Farmer-facing navigation: 'overview' | 'map' | 'forecast' | 'alerts'
   // Technical section 'methodology' is redirected gracefully to 'overview'.
-  const FARMER_TABS = ['overview', 'map', 'forecast', 'alerts', 'stations'];
+  const FARMER_TABS = ['overview', 'map', 'forecast', 'advisory', 'alerts', 'stations'];
   const HIDDEN_REDIRECT_TABS = ['methodology'];
 
   const getInitialTab = () => {
@@ -803,6 +805,7 @@ function AppContent({ initialTab = null }) {
       map: 'JalDrishti | National Aquifer & Groundwater Map',
       stations: 'JalDrishti | Monitoring Wells & Telemetry Directory',
       forecast: 'JalDrishti | AI Groundwater Level Forecast',
+      advisory: 'JalDrishti | Belagavi Rainfall & Crop Suitability Advisory',
       alerts: 'JalDrishti | Aquifer Depletion Alerts & Critical Zones',
       methodology: 'JalDrishti | Scientific Methodology & CGWB Framework',
       task1: 'JalDrishti | Task 1: Water Table Fluctuation Analysis',
@@ -815,6 +818,7 @@ function AppContent({ initialTab = null }) {
       map: 'Interactive GIS aquifer map displaying 468 observation stations across India with CGWB risk classification and localized groundwater depths.',
       stations: 'Searchable directory of groundwater monitoring stations and telemetry observation wells across Indian states and Union Territories.',
       forecast: 'Machine learning groundwater level forecasting using polynomial and linear hydrogeological regression models.',
+      advisory: 'Rule-based Belagavi district crop suitability and water advisory using NWDP observed daily rainfall and CGWB groundwater levels.',
       alerts: 'Real-time groundwater depletion warnings, over-exploited aquifer alerts, and critical recharge notifications across India.',
       methodology: 'Standardized CGWB Ground Water Estimation Committee (GEC-2015) methodology, Water Table Fluctuation (WTF) formula, and AI forecasting architecture.',
       task1: 'Detailed pre-monsoon and post-monsoon water table fluctuation modeling, long-term trends, and telemetry amplitude analysis.',
@@ -1139,6 +1143,15 @@ function AppContent({ initialTab = null }) {
             {tNav.groundwaterForecast}
           </button>
 
+          <button
+            className={`nav-tab-btn ${activeTab === 'advisory' ? 'active' : ''}`}
+            onClick={() => setActiveTab('advisory')}
+            style={{ fontFamily: 'var(--font-farmer)' }}
+          >
+            <IconSprout size={15} />
+            {tNav.cropAdvisory}
+          </button>
+
           <span style={{ display: 'none' }} aria-hidden="true">{tNav.alerts}</span>
         </nav>
 
@@ -1244,6 +1257,7 @@ function AppContent({ initialTab = null }) {
                 { id: 'overview', label: tNav.overview, icon: IconHome },
                 { id: 'map', label: tNav.groundwaterMap, icon: IconMap },
                 { id: 'forecast', label: tNav.groundwaterForecast, icon: IconChart },
+                { id: 'advisory', label: tNav.cropAdvisory, icon: IconSprout },
               ].map((item) => {
                 const ItemIcon = item.icon;
                 return (
@@ -1640,6 +1654,10 @@ function AppContent({ initialTab = null }) {
             ═════════════════════════════════════════════════════════════════════ */}
         {activeTab === 'forecast' && (
           <AIForecastPanel selectedStation={selected} onSelectStation={selectStation} onToast={showToast} />
+        )}
+
+        {activeTab === 'advisory' && (
+          <BelagaviCropAdvisory selectedStation={selected} />
         )}
 
         {/* ═════════════════════════════════════════════════════════════════════
